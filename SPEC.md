@@ -178,7 +178,7 @@ TDD for logic. Colocate component tests with the component. The Playwright WebKi
 
 - **Always:** run unit tests and lint before committing, keep all UI strings in i18n files, use semantic tokens, add loading/error/empty states for every screen, validate lesson data with the script, keep hints optional and never mark a move "wrong" automatically.
 - **Ask first:** adding a dependency, changing the stack, changing the IndexedDB schema (needs a migration), adding anything that sends data off the device, changing the license, adding a backend.
-- **Never:** commit secrets, add analytics or tracking, add accounts, add competitive elements (ratings, leaderboards, kid-vs-kid comparison), show red "mistake" marking, remove failing tests without approval, push or merge without being asked.
+- **Never:** use or mention the user's employer, work registries or work accounts (this is a private family project: install only from the public npm registry, see `.npmrc` and `npm run lint`), commit secrets, add analytics or tracking, add accounts, add competitive elements (ratings, leaderboards, kid-vs-kid comparison), show red "mistake" marking, remove failing tests without approval, push or merge without being asked.
 
 ## Build Order (slices)
 
