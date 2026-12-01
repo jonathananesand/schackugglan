@@ -37,6 +37,11 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    # Microsoft's image already has the browsers and the system libraries they need. Installing
+    # those on the runner took between 1 and 10 minutes, depending on the apt mirror. The tag must
+    # match the Playwright version in package-lock.json, which the "Check the image" step enforces.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,20 +49,13 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The browsers are a big download, so keep them between runs. The key is the Playwright
-      # version: a new version means new browsers and a fresh download.
-      - id: playwright-version
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-      - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium webkit
-      # Cached browsers still need the system libraries they run on, which are not cached.
-      - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium webkit
+      - name: Check the image matches the Playwright version
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          grep -q "playwright:v${version}-" .github/workflows/ci.yml || {
+            echo "::error::package.json uses Playwright ${version}, but the e2e container image in ci.yml is for another version. Update the image tag."
+            exit 1
+          }
       # Playwright builds the site with the /schackugglan/ base path and serves it with `vite preview`.
       - run: npm run e2e
       - uses: actions/upload-artifact@v7
