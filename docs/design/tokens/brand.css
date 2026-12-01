@@ -1,0 +1,98 @@
+/*
+ * Schackugglan brand tokens.
+ * Fonts are self-hosted via @fontsource (imported in the app entry), never from a CDN.
+ * Contrast notes are against --su-is (page) unless stated; AA = 4.5:1 for body text.
+ */
+:root {
+  /* Palette */
+  --su-midnatt: #22306b; /* owl body; primary text and primary buttons (11:1 on Is) */
+  --su-midnatt-deep: #1a2452; /* pressed states, pupils, pawn foot */
+  --su-skymning: #5068cf; /* owl face disc; decoration only (4.4:1, fails small text) */
+  --su-skymning-text: #3a4fb8; /* links and interactive text (6.3:1) */
+  --su-wing: #33479e; /* secondary buttons, toolbar */
+  --su-solros: #ffc53d; /* brand ground: app icon, hero, highlights */
+  --su-solros-deep: #f4b225; /* board pattern on Solros, hover on Solros */
+  --su-nabb: #ff8a1f; /* beak/feet; small accents only, never text */
+  --su-vanilj: #ffe9a8; /* owl belly; soft surfaces, icon colour on --su-wing */
+  --su-is: #eef2fc; /* page background */
+  --su-white: #ffffff; /* cards, coach speech bubble */
+  --su-text-muted: #4a5578; /* secondary text (6.5:1) */
+
+  /* Feedback: use the -text shade for words, the fill shade for icons/badges with Midnatt or white text checked */
+  --su-gran: #2f9e6e;
+  --su-gran-text: #1f7a52; /* 4.7:1 */
+  --su-lingon: #e2445c;
+  --su-lingon-text: #b8283f; /* 5.5:1 */
+
+  /* Semantic */
+  --su-bg: var(--su-is);
+  --su-surface: var(--su-white);
+  --su-text: var(--su-midnatt);
+  --su-link: var(--su-skymning-text);
+  --su-accent: var(--su-solros);
+  --su-focus: var(--su-skymning-text);
+
+  /* Type */
+  --su-font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --su-font-body: 'Nunito', system-ui, sans-serif;
+  --su-text-sm: 0.9375rem; /* 15px */
+  --su-text-md: 1.125rem; /* 18px, default body for kids */
+  --su-text-lg: 1.375rem; /* 22px, coach messages */
+  --su-text-xl: 2rem; /* section headings */
+  --su-text-2xl: 3rem; /* page titles, praise */
+
+  /* Shape and space */
+  --su-radius-sm: 12px;
+  --su-radius-md: 20px;
+  --su-radius-lg: 28px;
+  --su-space-1: 4px;
+  --su-space-2: 8px;
+  --su-space-3: 12px;
+  --su-space-4: 16px;
+  --su-space-6: 24px;
+  --su-space-8: 32px;
+  --su-tap: 48px; /* minimum touch target for kids (larger than the usual 44) */
+}
+
+/*
+ * Suggested base rules. Merge with the app's existing global styles rather than
+ * pasting blindly; keep anything chessground needs.
+ */
+body {
+  background: var(--su-bg);
+  color: var(--su-text);
+  font-family: var(--su-font-body);
+  font-size: var(--su-text-md);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--su-font-display);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+a {
+  color: var(--su-link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--su-focus);
+  outline-offset: 2px;
+}
+
+/* Icons from assets/icons use currentColor. Size with font-size or width/height. */
+.su-icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .su-owl {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<style>
+/* Self-hosted @font-face rules are injected on the next line by the render script */
+{{FONT_FACES}}
+html, body { margin: 0; }
+.card {
+  width: {{W}}px; height: {{H}}px; display: flex; overflow: hidden;
+  background: #FFC53D; color: #22306B; font-family: 'Nunito', sans-serif;
+}
+.board { width: {{BOARD_W}}px; height: 100%; position: relative; flex-shrink: 0; }
+.board::before {
+  content: ""; position: absolute; inset: 0; opacity: 0.55;
+  background: repeating-conic-gradient(#F4B225 0 25%, #FFC53D 0 50%) 0 0 / {{SQ2}}px {{SQ2}}px;
+}
+.board svg { position: absolute; left: 4%; top: 9%; width: 98%; height: auto; }
+.text { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: {{GAP}}px; padding: 0 5.5% 0 3%; }
+h1 { margin: 0; font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: {{H1}}px; line-height: 0.95; letter-spacing: -0.02em; }
+.lead { margin: 0; font-size: {{LEAD}}px; font-weight: 700; line-height: 1.25; }
+.sub { margin: 0; font-size: {{SUB}}px; font-weight: 600; line-height: 1.35; }
+.url { margin: 0.5em 0 0; font-size: {{URL}}px; font-weight: 600; color: #3A3A1F; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="board">{{OWL}}</div>
+  <div class="text">
+    <h1>Schackugglan</h1>
+    <p class="lead">Gratis schackcoach för barn.</p>
+    <p class="sub">Öppen källkod i webbläsaren. Inga konton, ingen spårning.</p>
+    <p class="url">github.com/jonathananesand/schackugglan</p>
+  </div>
+</div>
+</body>
+</html>
