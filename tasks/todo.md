@@ -112,7 +112,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D4
 
 ### Checkpoint B2: design chosen
-- [x] **User picks a variant** — done 2026-12-01 after the kids tried it: Home B, play C with the green board, one Meny button, keyboard move panel removed. ADR 0003 is accepted. D9 is cancelled. D6, D7 and the new D10 build the winners.
+- [x] **User picks a variant** — done 2026-12-01 after the kids tried it: Home B, play C with the green board, one Meny button, keyboard move panel removed. ADR 0003 is accepted. D6, D7, D9 and the new D10 build the winners.
 
 - [ ] **D6: Owl component and moods** (M, TDD) — handoff phase 4
   - `Owl` takes `mood` and `size`, imports all five SVGs so switching never flashes, and sets `data-mood`. Event-to-mood mapping as a pure function: `neutral` in play, `hurra` on checkmate, `glad` on Home and a drawn game, nothing for ordinary moves. Placed beside the status text, not inside the live region (sizes are set by the chosen layouts in D10). A hop of at most 250 ms on a mood change, `transform` only, off under `prefers-reduced-motion`. Alt text through i18n, decorative beside text.
@@ -136,7 +136,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D2, D3
   - Files: `package.json`, `docs/design/scripts/render-social-preview.mjs`, `public/og-image.png`, `README.md`
 
-- [~] **D9: Board colours** (S) — handoff phase 7. **Cancelled at B2**: the board stays green and cream.
+- [x] **D9: Board colours** (S) — handoff phase 7, done 2026-12-01. The kids first liked green, but the user then decided blue and yellow fits the brand better. Highlights reworked as solid colours with shapes, capture ring kept inside the square, new `glow` token for check. Checked on screenshots: selected, last move, legal dots, capture ring (pawn and queen) and check, on cream and blue squares.
   - Recolour `cg-board` (the brief proposes `#FFF3CF` light and `#7C8DD6` dark) through tokens. Check that last-move, check, selected-square and legal-move highlights are clearly visible on both square colours. Screenshots for the user. The pieces stay.
   - Acceptance: highlights are visible on both colours and use shape as well as colour.
   - Depends on: B2

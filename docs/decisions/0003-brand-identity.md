@@ -22,9 +22,17 @@ Apply the owl identity in `docs/design/` (palette, Baloo 2 and Nunito, owl moods
 The two children tried the D5 prototype (branch `prototype/kid-appeal`, commit `fcf7070`, kept as the primary source and never merged).
 
 - **Home: variant B.** Sunny Solros ground, a huge owl, a huge title and one big play button. "A home run."
-- **Play: variant C with the green board.** The board takes all the room it can. The owl, a speech bubble with the status and one button are a slim strip beside or below it. The handoff's blue-and-yellow board is not used, so D9 (board colours) is cancelled and the board keeps its green and cream.
+- **Play: variant C.** The board takes all the room it can. The owl, a speech bubble with the status and one button are a slim strip beside or below it. At first the kids preferred the green board, but later the user decided the handoff's blue-and-yellow board fits the brand a lot better, so **D9 is back on: light squares `#FFF3CF`, dark squares `#7C8DD6`.** Highlights were reworked for it (see below).
 - **One Meny button.** Vänd brädan, Nytt parti and Till startsidan move into a menu dialog, so the strip stays small.
 - **The keyboard move panel ("Flytta med tangentbordet") is removed.** The user's call, made after being told it was the only way to move without a pointer and that it was a SPEC requirement. Consequence: the board is now pointer-only (finger or mouse), and a person who cannot use a pointer cannot make a move. This is a known gap against WCAG 2.1.1 and the old T7 and T23 acceptance wording, both amended. The `aria-live` move announcements stay. If it is ever needed again, the panel is in git history (`MoveInput.tsx`, before this change) and an accessible board is a project of its own.
+
+## Board colours and highlights (D9)
+
+The old highlights were see-through yellow tints. Over the blue squares they turned muddy brown (seen on a selected pawn), and the capture ring was clipped by the square's edge. Now every highlight is a solid colour that does not depend on the square under it, and each one has a shape as well as a colour:
+
+- **Last move:** solid Solros. **Selected piece:** solid Solros with a Midnatt frame inside the square, so it is not mistaken for the last move.
+- **Legal move:** a dot. **Capture:** a ring that stays inside the square (`closest-side` gradients).
+- **King in check:** an orange glow (new token `glow`, the brand's Näbb), never red.
 
 ## Consequences
 

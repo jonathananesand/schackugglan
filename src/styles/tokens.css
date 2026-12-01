@@ -82,9 +82,11 @@
   --color-accent: #ffc53d; /* Solros */
   --color-on-accent: #22306b;
   --color-focus: #3a4fb8; /* Skymning text shade */
-  /* The board keeps its green and cream until the board colours are decided (D9). */
-  --color-board-light: #f1e4c3;
-  --color-board-dark: #6f9c63;
+  /* The board: warm cream and Skymning-family blue, chosen by the user over green. */
+  --color-board-light: #fff3cf;
+  --color-board-dark: #7c8dd6;
+  /* Näbb orange: the glow under a king in check. A small accent, never text, never red. */
+  --color-glow: #ff8a1f;
   --color-overlay: color-mix(in srgb, var(--color-ink) 50%, transparent);
 
   /* One radius scale. */
