@@ -7,6 +7,13 @@
     "close": "Stäng",
     "retry": "Försök igen"
   },
+  "owl": {
+    "neutral": "Schackugglan",
+    "glad": "Ugglan är glad",
+    "tanker": "Ugglan tänker",
+    "hurra": "Ugglan jublar",
+    "oj": "Ugglan säger oj"
+  },
   "language": {
     "label": "Språk",
     "sv": "Svenska",

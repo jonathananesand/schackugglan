@@ -7,6 +7,13 @@
     "close": "Close",
     "retry": "Try again"
   },
+  "owl": {
+    "neutral": "Schackugglan",
+    "glad": "The owl is happy",
+    "tanker": "The owl is thinking",
+    "hurra": "The owl is cheering",
+    "oj": "The owl says oops"
+  },
   "language": {
     "label": "Language",
     "sv": "Svenska",

@@ -95,6 +95,14 @@
 
   /* Rounded fonts that support å, ä, ö. Self-hosted, so they work offline. */
   --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  /* The owl's hop when its mood changes. Used as motion-safe:animate-owl-hop. */
+  --animate-owl-hop: owl-hop 250ms ease-out;
+  @keyframes owl-hop {
+    40% {
+      transform: translateY(-14px);
+    }
+  }
+
   --font-display: 'Baloo 2', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
 }
 
