@@ -42,12 +42,6 @@ export async function move(
   if (!promotion) await expect(status).not.toHaveText(before ?? '');
 }
 
-/** The Meny button opens the dialog with flip, new game and the way home. */
-export async function openMenu(page: Page) {
-  await page.getByRole('button', { name: 'Meny' }).click();
-  return page.getByRole('dialog', { name: 'Meny' });
-}
-
 /** The "Nytt parti" dialog that opens first on #/play: pick who to play, then start. */
 export function setupDialog(page: Page) {
   return page.getByRole('dialog', { name: 'Nytt parti' });
@@ -65,14 +59,6 @@ export async function startGame(
   await expect(dialog).toBeHidden();
 }
 
-/** Closes the "Nytt parti" dialog without starting anything: the game for two is ready. */
-export async function dismissSetup(page: Page) {
-  const dialog = setupDialog(page);
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Stäng' }).click();
-  await expect(dialog).toBeHidden();
-}
-
 /** Opens #/play and starts a game for two on one device. */
 export async function openPlay(page: Page) {
   await page.goto('#/play');
@@ -80,10 +66,11 @@ export async function openPlay(page: Page) {
   await expect(page.locator('cg-board piece')).toHaveCount(32);
 }
 
-/** Starts again from the menu. The menu opens the setup dialog, so say who to play. */
+/**
+ * Starts again with a fresh page load. The play screen has no menu: a new game comes from the
+ * start page, or after a game ends. A reload empties the game, so the setup dialog opens first.
+ */
 export async function newGame(page: Page, opponent: Parameters<typeof startGame>[1] = 'En kompis') {
-  const menu = await openMenu(page);
-  await menu.getByRole('button', { name: 'Nytt parti' }).click();
-  await expect(menu).toBeHidden();
+  await page.reload();
   await startGame(page, opponent);
 }

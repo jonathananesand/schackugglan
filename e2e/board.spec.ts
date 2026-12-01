@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openMenu, openPlay, squareCentre, tap } from './helpers';
+import { openPlay, squareCentre, tap } from './helpers';
 
 // Exercises the board on #/play with real pointer and touch input, on desktop and on the
 // tablet projects (see playwright.config.ts). Squares are addressed by their centre on screen.
@@ -40,19 +40,6 @@ test('both sides can move in turn and a game can end in checkmate', async ({ pag
   await page.getByRole('dialog').getByRole('button', { name: 'Stäng' }).click();
   await tap(page, 'a2');
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(0);
-});
-
-test('flipping the board turns it around and taps still hit the right squares', async ({
-  page,
-}) => {
-  const menu = await openMenu(page);
-  await menu.getByRole('button', { name: 'Vänd brädan' }).click();
-  await expect(menu).toBeHidden();
-  await expect(page.locator('coords.files')).toHaveClass(/black/); // files run h to a
-  await tap(page, 'e2', true);
-  await expect(page.locator('cg-board square.move-dest')).toHaveCount(2);
-  await tap(page, 'e4', true);
-  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
 });
 
 test('a piece can be dragged to its square with the pointer', async ({ page, hasTouch }) => {

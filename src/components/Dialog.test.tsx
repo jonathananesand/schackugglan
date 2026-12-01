@@ -25,7 +25,40 @@ describe('Dialog', () => {
     expect(screen.getByText('Innehåll')).toBeInTheDocument();
   });
 
-  it('closes with the translated close button', async () => {
+  it('has an icon-only X button named Stäng, with the same tooltip and no visible text', () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Ny match">
+        Innehåll
+      </Dialog>,
+    );
+    const close = screen.getByRole('button', { name: 'Stäng' });
+    expect(close).toHaveAttribute('title', 'Stäng');
+    expect(close).toHaveTextContent('');
+    expect(close.querySelector('[data-icon="stang"]')).toBeInTheDocument();
+    expect(close).toHaveClass('size-12');
+    expect(close).toHaveClass('absolute');
+  });
+
+  it('has no text button for closing at the bottom', () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Ny match">
+        Innehåll
+      </Dialog>,
+    );
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByText('Stäng')).not.toBeInTheDocument();
+  });
+
+  it('keeps the title clear of the X', () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Ny match">
+        Innehåll
+      </Dialog>,
+    );
+    expect(screen.getByRole('heading', { name: 'Ny match' })).toHaveClass('pr-10');
+  });
+
+  it('closes with the X button', async () => {
     const onOpenChange = vi.fn();
     render(
       <Dialog open onOpenChange={onOpenChange} title="Ny match">

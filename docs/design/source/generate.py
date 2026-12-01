@@ -128,6 +128,8 @@ ICONS = {
  "ljud": ("Ljud", '<path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z"></path><path d="M15.5 9A4 4 0 0 1 15.5 15"></path><path d="M18 6.5A7.5 7.5 0 0 1 18 17.5"></path>'),
  "ljud-av": ("Ljud av", '<path d="M4 9.5H7.5L12 5.5V18.5L7.5 14.5H4Z"></path><path d="M16 9.5L21 14.5"></path><path d="M21 9.5L16 14.5"></path>'),
  "installningar": ("Inställningar", '<path d="M4 7H13"></path><path d="M17 7H20"></path><circle cx="15" cy="7" r="2"></circle><path d="M4 17H7"></path><path d="M11 17H20"></path><circle cx="9" cy="17" r="2"></circle>'),
+ "tillbaka": ("Tillbaka", '<path d="M19 12H5"></path><path d="M11 6L5 12L11 18"></path>'),
+ "stang": ("Stäng", '<path d="M18 6L6 18"></path><path d="M6 6L18 18"></path>'),
  "hem": ("Hem", '<path d="M4 11L12 4L20 11"></path><path d="M6 9.5V20H18V9.5"></path><path d="M10 20V15H14V20"></path>'),
 }
 
