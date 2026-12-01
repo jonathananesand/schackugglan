@@ -62,7 +62,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 
 - [x] **T7: Board and two-player game screen** (M)
   - `Board` component wrapping the chosen library (tap and drag, legal dots, last-move highlight, flip, promotion picker). `useGame` Zustand store around chess.js. Game screen with landscape (board left, panel right) and portrait layouts. Game-over dialog.
-  - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region. A keyboard and screen-reader way to make a move exists beside the board (chessground is pointer-only). When a move is held back, for example during promotion, the board is re-set to the real position.
+  - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region. ~~A keyboard and screen-reader way to make a move exists beside the board~~ (dropped at B2: the board is pointer-only by the user's decision, ADR 0003). When a move is held back, for example during promotion, the board is re-set to the real position.
   - Verify: unit tests for the store; Playwright test for a short game (Scholar's mate) and a promotion.
   - Depends on: T5, T6
   - Files: `src/features/play/Board.tsx`, `GameScreen.tsx`, `game-store.ts`, tests, `e2e/play.spec.ts`
@@ -112,18 +112,18 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D4
 
 ### Checkpoint B2: design chosen
-- [ ] **User picks a variant** (ideally after the kids have tried them on a tablet or laptop). ADR 0003 moves from provisional to accepted. **Human review.**
+- [x] **User picks a variant** — done 2026-12-01 after the kids tried it: Home B, play C with the green board, one Meny button, keyboard move panel removed. ADR 0003 is accepted. D9 is cancelled. D6, D7 and the new D10 build the winners.
 
 - [ ] **D6: Owl component and moods** (M, TDD) — handoff phase 4
-  - `Owl` takes `mood` and `size`, imports all five SVGs so switching never flashes, and sets `data-mood`. Event-to-mood mapping as a pure function: `neutral` in play, `hurra` on checkmate, `glad` on Home and a drawn game, nothing for ordinary moves. Placed beside the status text, not inside the live region. 140 to 180 px on desktop, 72 to 96 px on a phone. A hop of at most 250 ms on a mood change, `transform` only, off under `prefers-reduced-motion`. Alt text through i18n, decorative beside text.
-  - Acceptance: unit tests cover the mapping. An e2e plays Scholar's mate through the keyboard path and asserts the owl goes from `neutral` to `hurra`. `tanker` and `oj` exist but are unconnected, and the summary says why.
+  - `Owl` takes `mood` and `size`, imports all five SVGs so switching never flashes, and sets `data-mood`. Event-to-mood mapping as a pure function: `neutral` in play, `hurra` on checkmate, `glad` on Home and a drawn game, nothing for ordinary moves. Placed beside the status text, not inside the live region (sizes are set by the chosen layouts in D10). A hop of at most 250 ms on a mood change, `transform` only, off under `prefers-reduced-motion`. Alt text through i18n, decorative beside text.
+  - Acceptance: unit tests cover the mapping. An e2e plays Scholar's mate by tapping the board and asserts the owl goes from `neutral` to `hurra`. `tanker` and `oj` exist but are unconnected, and the summary says why.
   - Verify: `npm test`, `npm run e2e`.
   - Skills: tdd, codebase-design.
   - Depends on: B2
   - Files: `src/components/Owl.tsx`, `src/features/play/owl-mood.ts`, `src/i18n/*.json`, tests, `e2e/play.spec.ts`
 
 - [ ] **D7: Interface icons** (S) — handoff phase 5
-  - One `Icon` component that inlines the SVG with `?raw`, `aria-hidden`, 20 px inline or 24 px in toolbars. Mapping: Home "Spela två" and "Nytt parti" use `spela`, "Vänd brädan" uses `vand-bradet`, "Till startsidan" uses `hem`. Visible labels stay and buttons stay at least 48×48. No `pokal` or `stjarna` yet. Icons for controls that do not exist yet are not added.
+  - One `Icon` component that inlines the SVG with `?raw`, `aria-hidden`, 20 px inline or 24 px in toolbars. Mapping: Home "Spela två" and "Nytt parti" use `spela`, "Vänd brädan" uses `vand-bradet`, "Till startsidan" uses `hem`, and the Meny button uses `meny`, a three-line icon drawn for this task in the same style because the set has none. Visible labels stay and buttons stay at least 48×48. No `pokal` or `stjarna` yet. Icons for controls that do not exist yet are not added.
   - Acceptance: every mapped control shows its icon, e2e finds the same buttons by the same names, no control lost its name.
   - Verify: `npm run e2e`, screenshots.
   - Skill: codebase-design.
@@ -136,11 +136,18 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D2, D3
   - Files: `package.json`, `docs/design/scripts/render-social-preview.mjs`, `public/og-image.png`, `README.md`
 
-- [ ] **D9: Board colours** (S) — handoff phase 7, **only if the user says yes at B2**
+- [~] **D9: Board colours** (S) — handoff phase 7. **Cancelled at B2**: the board stays green and cream.
   - Recolour `cg-board` (the brief proposes `#FFF3CF` light and `#7C8DD6` dark) through tokens. Check that last-move, check, selected-square and legal-move highlights are clearly visible on both square colours. Screenshots for the user. The pieces stay.
   - Acceptance: highlights are visible on both colours and use shape as well as colour.
   - Depends on: B2
   - Files: `src/styles/tokens.css`, `src/features/play/board/board.css`
+
+- [ ] **D10: Build the chosen layouts** (M) — new, from the B2 verdict
+  - Home B: full-bleed Solros with the checker, `Owl` (glad) beside a huge title, one big play button, language switch. Home moves out of the centred `AppShell`. Play C: the board takes the room, the aside is a slim strip (owl, speech bubble with the `aria-live` status, one Meny button). The Meny dialog holds Vänd brädan, Nytt parti and Till startsidan. `MoveInput` and its i18n strings are deleted. `BrandMark` shrinks to the compact lockup used on the 404 page. e2e tests move through taps instead of the keyboard panel.
+  - Acceptance: no horizontal scroll at 360, 768, 1024, 1440 and 740×360. Whole board visible in landscape. Every button 48 px or more. The status stays in one `aria-live` region and the owl is outside it. Owl goes `neutral` to `hurra` on Scholar's mate. No request leaves the origin.
+  - Verify: `npm test`, `npm run e2e`, screenshots at 1280, 1024 and 390.
+  - Depends on: D6, D7
+  - Files: `src/app/*`, `src/features/play/*`, `src/components/BrandMark.tsx`, `src/i18n/*.json`, `e2e/*`
 
 ### Final check and summary
 - [ ] All five commands pass. Screenshots of every route at 1280 and 390 px next to `docs/design/reference/overview.png`. No request leaves the origin. Every control reachable by Tab with a visible focus ring. Nothing animates under reduced motion. A summary phase by phase: icons per control, mood events connected and not, colours left alone, icons drawn, the GitHub social-preview upload. **Human review before T8.**
@@ -284,7 +291,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/assets/sounds/*`, `src/features/play/sounds.ts`, `src/features/parent/InstallGuide.tsx`, `docs/credits.md`
 
 - [ ] **T23: Accessibility and responsive pass** (M)
-  - Axe checks on every screen via Playwright, viewport matrix (360, 768, 1024, 1440; landscape and portrait tablet), `prefers-reduced-motion`, contrast audit of tokens, keyboard path through a game (including the move input from T7), empty/loading/error state review.
+  - Axe checks on every screen via Playwright, viewport matrix (360, 768, 1024, 1440; landscape and portrait tablet), `prefers-reduced-motion`, contrast audit of tokens, keyboard reachability of every control (the board is pointer-only, ADR 0003), empty/loading/error state review.
   - Acceptance: zero axe violations, contrast 4.5:1 or better, no horizontal scroll, tap targets 48px or larger.
   - Verify: `npm run e2e`.
   - Depends on: T22

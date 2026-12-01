@@ -154,10 +154,10 @@ export const matIEttDrag01: Exercise = {
 
 ## UX and Accessibility Requirements
 
-- Layout: landscape tablet first (board left as the largest square, owl/coach panel right). Portrait: board on top, panel below. Phones usable down to 360px. Verified at 360, 768, 1024, 1440px.
+- Layout: landscape tablet first (board left as the largest square, a slim owl strip right). Portrait: board on top, panel below. Phones usable down to 360px. Verified at 360, 768, 1024, 1440px.
 - Tap targets of at least 48px. Moves by tap or drag.
-- Visual direction: the owl identity in `docs/design/`, applied per `docs/decisions/0003-brand-identity.md`. Flat, light-only. Is (page), Midnatt (text and primary), Solros (accent), Baloo 2 headings over Nunito body, one radius scale and one spacing scale, fonts that support å, ä, ö. The board stays green and cream until the user decides on a recolour. No purple gradients or heavy shadows. (Replaces the earlier cream, green and amber direction.)
-- WCAG 2.1 AA. Text contrast of at least 4.5:1. Nothing conveyed by color alone (dots, icons plus text). Keyboard and screen reader usable (labelled buttons, `aria-live` move and hint announcements). `prefers-reduced-motion` respected. No flashing and no timers.
+- Visual direction: the owl identity in `docs/design/`, applied per `docs/decisions/0003-brand-identity.md`. Flat, light-only. Is (page), Midnatt (text and primary), Solros (accent), Baloo 2 headings over Nunito body, one radius scale and one spacing scale, fonts that support å, ä, ö. The board stays green and cream (the user rejected the blue-and-yellow recolour). No purple gradients or heavy shadows. (Replaces the earlier cream, green and amber direction.)
+- WCAG 2.1 AA. Text contrast of at least 4.5:1. Nothing conveyed by color alone (dots, icons plus text). Labelled buttons, keyboard-reachable controls and `aria-live` move and hint announcements. The board itself is pointer-only (finger or mouse): the keyboard move panel was removed by the user's decision, see `docs/decisions/0003-brand-identity.md`. `prefers-reduced-motion` respected. No flashing and no timers.
 - Every screen has loading, error and empty states. Stockfish loads lazily ("Ugglan vaknar…" with a skeleton board). If the engine fails, show a friendly error with retry, and lessons keep working.
 - Safari/iPad: single-threaded engine only (no cross-origin isolation needed). IndexedDB can be evicted after about a week of non-use unless the app is on the Home Screen, so the Parent area guides installation and offers file backup.
 - Art: open-licensed piece set. The owl, app icons and interface icons are the final artwork in `docs/design/assets/`, used as supplied. Avatars and stickers follow the same flat style.
