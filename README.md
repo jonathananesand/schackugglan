@@ -4,7 +4,7 @@
 
 # Schackugglan
 
-A free, open-source Swedish chess coach for kids. It runs in the browser with no backend, no accounts and no tracking.
+A free, open-source chess coach for kids, in Swedish and English. It runs in the browser with no backend, no accounts and no tracking.
 
 Live site: https://jonathananesand.github.io/schackugglan/
 
