@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "Schackugglan",
+    "tagline": "Learn chess with the owl."
+  },
+  "common": {
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "language": {
+    "label": "Language",
+    "sv": "Svenska",
+    "en": "English"
+  },
+  "errors": {
+    "generic": {
+      "title": "Oops, something went wrong",
+      "body": "Reload the page and we'll try again.",
+      "reload": "Reload"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "This page doesn't exist.",
+      "home": "Back to start"
+    }
+  }
+}

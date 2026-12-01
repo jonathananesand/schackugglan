@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+/*
+ * Nunito (OFL-1.1), self-hosted via @fontsource-variable/nunito. Only the Latin subsets are
+ * declared: Swedish (å, ä, ö) needs Latin, Latin Extended covers unusual letters in kids' names.
+ * Skipping Cyrillic and Vietnamese keeps the offline precache about 60 kB smaller.
+ */
+@font-face {
+  font-family: 'Nunito Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../../node_modules/@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Nunito Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url('../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Design tokens. This is the only place raw colors live (enforced by tokens.test.ts).
+ * Components use semantic names: bg-page, text-ink, bg-primary, ...
+ * Visual direction: warm, flat, light only. Cream, green, amber.
+ */
+@theme {
+  /* Remove Tailwind's default palette so only semantic colors can be used. */
+  --color-*: initial;
+
+  --color-page: #fff8e8;
+  --color-surface: #fffdf6;
+  --color-surface-alt: #fbefd0;
+  --color-border: #d9c690;
+  --color-ink: #2a2722;
+  --color-ink-muted: #5b5548;
+  --color-primary: #2f6b3f;
+  --color-primary-hover: #265834;
+  --color-on-primary: #fffdf6;
+  --color-accent: #f2a93b;
+  --color-on-accent: #2a2722;
+  --color-focus: #2a2722;
+  --color-board-light: #f1e4c3;
+  --color-board-dark: #6f9c63;
+  --color-overlay: color-mix(in srgb, var(--color-ink) 50%, transparent);
+
+  /* One radius scale. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Rounded font that supports å, ä, ö. Self-hosted, so it works offline. */
+  --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink;
+  }
+}

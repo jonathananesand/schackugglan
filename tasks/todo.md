@@ -15,7 +15,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Depends on: none
   - Files: `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, `src/main.tsx`
 
-- [ ] **T2: App shell, i18n, UI kit and tokens** (M)
+- [x] **T2: App shell, i18n, UI kit and tokens** (M) — done 2026-12-01 (HashRouter chosen for GitHub Pages; Nunito Latin subsets self-hosted; Dialog verified in jsdom only, not yet used by a screen)
   - React Router shell, i18next with `sv.json` default and `en.json`, Tailwind v4 semantic tokens (cream, green, amber, radius and spacing scales, rounded font with å/ä/ö), `Button`, `Card`, `Dialog` (Radix), a simple 404/error boundary.
   - Acceptance: switching language changes visible text. No hex values outside the token file. Buttons are at least 48px tall. A test checks that a missing i18n key fails.
   - Verify: `npm test`, visual check at 360 and 1024px.

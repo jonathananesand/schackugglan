@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "Schackugglan",
+    "tagline": "Lär dig schack med ugglan."
+  },
+  "common": {
+    "close": "Stäng",
+    "retry": "Försök igen"
+  },
+  "language": {
+    "label": "Språk",
+    "sv": "Svenska",
+    "en": "English"
+  },
+  "errors": {
+    "generic": {
+      "title": "Hoppsan, något gick snett",
+      "body": "Ladda om sidan så försöker vi igen.",
+      "reload": "Ladda om"
+    },
+    "notFound": {
+      "title": "Hittar inte sidan",
+      "body": "Den här sidan finns inte.",
+      "home": "Till startsidan"
+    }
+  }
+}
