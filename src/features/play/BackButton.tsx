@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { cx } from '../../components/cx';
 import { Icon } from '../../components/Icon';
+import { ICON_BUTTON_CLASS } from '../../components/iconButtonClass';
 
 /**
  * The way back to the start page: an arrow with no text, so it takes no room beside the board.
@@ -16,7 +18,7 @@ export function BackButton({ className }: { className?: string }) {
       aria-label={label}
       title={label}
       onClick={() => void navigate('/')}
-      className={`inline-flex size-12 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink/8 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${className ?? ''}`}
+      className={cx(ICON_BUTTON_CLASS, className)}
     >
       <Icon name="tillbaka" className="size-7" />
     </button>

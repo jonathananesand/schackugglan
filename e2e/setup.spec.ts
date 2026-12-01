@@ -28,6 +28,45 @@ test('every visit to the play screen opens the chooser, even with a game under w
   await expect(page.locator('cg-board piece')).toHaveCount(32);
 });
 
+test('the chooser has an icon-only Stäng X in its top-right corner', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('#/play');
+  const dialog = setupDialog(page);
+  await expect(dialog).toBeVisible();
+  const close = dialog.getByRole('button', { name: 'Stäng' });
+  await expect(close).toHaveAttribute('title', 'Stäng');
+  await expect(close).toHaveText('');
+  await expect(dialog.getByText('Stäng')).toHaveCount(0);
+
+  const box = (await dialog.boundingBox())!;
+  const closeBox = (await close.boundingBox())!;
+  expect(closeBox.width).toBeCloseTo(48, 0);
+  expect(closeBox.height).toBeCloseTo(48, 0);
+  // In the top-right corner of the panel, inside it.
+  expect(box.x + box.width - (closeBox.x + closeBox.width)).toBeLessThan(16);
+  expect(closeBox.y - box.y).toBeLessThan(16);
+  expect(closeBox.x).toBeGreaterThan(box.x + box.width / 2);
+  expect(closeBox.y + closeBox.height).toBeLessThan(box.y + box.height / 2);
+
+  // The title stays clear of it.
+  const titleRight = await dialog
+    .getByRole('heading', { name: 'Nytt parti' })
+    .evaluate((heading) => {
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      return range.getBoundingClientRect().right;
+    });
+  expect(titleRight).toBeLessThanOrEqual(closeBox.x);
+  // Even with the longest title it could get, the heading's own box ends before the X begins.
+  const headingStyle = await dialog
+    .getByRole('heading', { name: 'Nytt parti' })
+    .evaluate((heading) => {
+      const r = heading.getBoundingClientRect();
+      return r.right - parseFloat(getComputedStyle(heading).paddingRight);
+    });
+  expect(headingStyle).toBeLessThanOrEqual(closeBox.x);
+});
+
 test('Stäng in the chooser leads to the start page', async ({ page }) => {
   await page.goto('#/play');
   await setupDialog(page).getByRole('button', { name: 'Stäng' }).click();
@@ -76,10 +115,13 @@ test('on a phone on its side the whole chooser can be reached by scrolling', asy
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(360);
 
-  await dialog.getByRole('button', { name: 'Starta' }).scrollIntoViewIfNeeded();
+  // The X sits at the top of the panel's content, so it is in reach at the start and again
+  // after scrolling back up from Starta at the bottom.
   const close = dialog.getByRole('button', { name: 'Stäng' });
+  await dialog.getByRole('button', { name: 'Starta' }).scrollIntoViewIfNeeded();
   await close.scrollIntoViewIfNeeded();
   const closeBox = (await close.boundingBox())!;
+  expect(closeBox.y).toBeGreaterThanOrEqual(0);
   expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(360);
 
   // Both can be clicked: Starta first (the dialog closes and the game starts).

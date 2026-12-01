@@ -1,10 +1,11 @@
 import { cx } from './cx';
 import spela from '../assets/brand/icons/spela.svg?raw';
+import stang from '../assets/brand/icons/stang.svg?raw';
 import tillbaka from '../assets/brand/icons/tillbaka.svg?raw';
 
 // Inlined, not `<img>`, because the icons draw with `currentColor` and an image would not take
 // the text colour. Add an icon to the interface only together with the control that uses it.
-const ICONS = { spela, tillbaka };
+const ICONS = { spela, stang, tillbaka };
 
 export type IconName = keyof typeof ICONS;
 

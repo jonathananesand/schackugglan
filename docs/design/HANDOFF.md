@@ -138,6 +138,7 @@ Use the icons on controls that already exist. Mapping:
 | `installningar.svg` | Inställningar (settings) |
 | `hem.svg` | Hem / start |
 | `tillbaka.svg` | Tillbaka (icon-only back button on the play screen) |
+| `stang.svg` | Stäng (the X in the top-right corner of every dialog) |
 | `spela.svg` | Spela (play against the computer, new game) |
 | `lektioner.svg` | Lektioner (lessons) |
 | `pussel.svg` | Pussel / taktik (puzzles) |
