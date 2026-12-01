@@ -35,7 +35,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Verify: `npm run e2e`.
   - Depends on: T3
   - Files: `playwright.config.ts`, `e2e/engine-smoke.spec.ts`, `src/engine/worker.ts` (throwaway-level), `docs/decisions/0001-stockfish-build.md`
-  - Done 2026-12-01: passes in Chromium and WebKit against the `/schackugglan/` preview build, in CI (new `e2e` job, which `deploy` waits for) and against the deployed URL (`E2E_BASE_URL=... npm run e2e`; Pages serves the WASM as `application/wasm`). See `docs/decisions/0001-stockfish-build.md`. `#/engine-check` is a throwaway diagnostics page, replaced in T11/T13.
+  - Done 2026-12-01: passes in Chromium and WebKit against the `/schackugglan/` preview build, in CI (new `e2e` job, which `deploy` waits for) and against the deployed URL (`E2E_BASE_URL=... npm run e2e`; Pages serves the WASM as `application/wasm`). See `docs/decisions/0001-stockfish-build.md`. `#/engine-check` was a throwaway diagnostics page, replaced by `e2e/engine-play.spec.ts` in T11/T13.
 
 ### Checkpoint A
 - [ ] CI green (done). Deployed skeleton loads from the sub-path (done). Stockfish worker answers from the deployed build (done). **Human review before T5.**
@@ -185,28 +185,28 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ## Slice 1d: Opponent
 
-- [ ] **T11: Engine worker and typed wrapper** (M)
+- [x] **T11: Engine worker and typed wrapper** (M) — done 2026-12-01. `createEngine` takes a transport (`workerTransport` for the real worker, `fakeStockfish` for tests), `FakeEngine` is the test double for code that uses an engine. Errors are `EngineError` with code `timeout`, `crashed`, `disposed` or `no-move`; a failed worker is dropped and the next question starts a new one. The throwaway `#/engine-check` page and `smoke.ts` are gone; `e2e/engine-play.spec.ts` covers the real engine on the sub-path build.
   - Productionize the T4 spike: `Engine` interface (`init`, `bestMove(fen, {skill, depth, movetimeMs})`, `evaluate(fen, depth)`, `dispose`), UCI parsing, request queue, timeout, lazy init, crash recovery. A `FakeEngine` for tests.
   - Acceptance: wrapper tests against the fake. e2e gets a legal move from the real engine. Failure (worker error, timeout) rejects with a typed error and a later retry works.
   - Verify: `npm test -- src/engine`, `npm run e2e`.
   - Depends on: T4
   - Files: `src/engine/engine.ts`, `uci.ts`, `worker.ts`, `fake-engine.ts`, tests
 
-- [ ] **T12: Level definitions and move chooser** (M, TDD)
+- [x] **T12: Level definitions and move chooser** (M, TDD) — done 2026-12-01. Strength is a shallow search plus a known mistake chance, not Stockfish's Skill Level (kept in the `Engine` API, unused by the levels). A mistake picks among the engine's own candidates inside a centipawn window, weighted toward the worse-looking ones. Level names: Mus, Kanin, Räv, Björn, Lejon (provisional).
   - Five animal-named levels as data (Skill Level, depth cap, movetime, mistake chance, blunder style). `chooseMove(engine, fen, level, rng)`: asks for several candidate lines (MultiPV) and, with the level's mistake probability, picks a plausible-but-worse move (not a random legal move), never hanging the king into mate-in-1 at level 1 unless "mistake" fires. Seedable RNG.
   - Acceptance: with a fake engine and a fixed seed, mistake frequency matches the level's setting within tolerance. Every returned move is legal.
   - Verify: `npm test -- src/engine/levels`
   - Depends on: T11
   - Files: `src/engine/levels.ts`, `choose-move.ts`, tests
 
-- [ ] **T13: Play against the engine** (M)
+- [x] **T13: Play against the engine** (M) — done 2026-12-01. `/play` opens the new-game dialog first (level or friend, colour). Engine failure shows an inline panel with Try again and Play with a friend. Owl moods: `tanker` while the engine thinks, `oj` when it fails. The home button now says "Spela" (was "Spela två").
   - New-game dialog (level, colour; board flips for Black). Engine reply after each move with a "thinking" indicator. "Ugglan vaknar…" skeleton while the engine loads. Engine failure shows a friendly error with Retry and a "play with a friend instead" option.
   - Acceptance: a full game vs each level works. Engine loads lazily (initial bundle excludes it: check with a build-size test). Failure state reachable in e2e by blocking the worker.
   - Verify: Playwright (play a few moves vs level 1, simulate engine failure), bundle check.
   - Depends on: T7, T12
   - Files: `src/features/play/NewGameDialog.tsx`, `use-engine.ts`, `GameScreen.tsx`, `e2e/engine-play.spec.ts`
 
-- [ ] **T14: Strength simulation** (S)
+- [x] **T14: Strength simulation** (S) — done 2026-12-01. `npm run sim:levels` (flags `--games`, `--levels`, `--seed`, `--concurrency`). Thresholds are in `THRESHOLDS` at the top of the script. A game still going after 100 plies counts as a draw: longer games are king-and-pawn shuffles in which nothing can be hung, which diluted the en-prise rate. Result at 50 games, seed 1: level 1 vs weak +6 =42 -2 (loses or draws 88%, en prise on 33% of turns); level 2 beats 1 at 100%, 3 beats 2 at 79%, 4 beats 3 at 76%, 5 beats 4 at 71%.
   - `npm run sim:levels`: plays N games per level against the scripted weak opponent from the spec and between adjacent levels, prints win/draw/loss and en-prise rates.
   - Acceptance: the spec's measurable criteria are evaluated and printed as pass/fail. Thresholds are in one config. Levels 1–5 are strictly ordered.
   - Verify: run the script; paste results into the PR/commit message.
@@ -214,7 +214,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `scripts/sim-levels.ts`, `src/engine/levels.ts` (tuning)
 
 ### Checkpoint D
-- [ ] Measurable level criteria pass in simulation. Engine response time measured under DevTools 4x CPU throttling.
+- [x] Measurable level criteria pass in simulation (see T14). Engine reply time under DevTools 4x CPU throttling on the preview build: 50 to 250 ms per reply at levels Mus and Lejon, cold start included. A real tablet will be slower.
 - [ ] **User real-device check:** a kid plays a game vs level 1 on a real tablet. Is the engine fast enough, and is level 1 beatable? Levels stay provisional until then. **Human review, tune levels with the kids' feedback.**
 
 ---

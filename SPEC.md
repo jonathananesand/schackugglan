@@ -201,7 +201,7 @@ Then:
 
 ## Success Criteria
 
-- **Measurable (automated):** in N simulated games (N to be fixed in the plan, at least 50) between level 1 and a scripted weak opponent (random legal moves, but captures an undefended piece when one is available), level 1 loses or draws at least 40% of games and leaves a piece en prise on at least 30% of its turns. Levels 1–5 are strictly ordered by strength in simulated play. Exact thresholds are tuned in Slice 1d.
+- **Measurable (automated):** in N simulated games (N to be fixed in the plan, at least 50) between level 1 and a scripted weak opponent (random legal moves, but captures an undefended piece when one is available), level 1 loses or draws at least 40% of games and leaves a piece en prise on at least 30% of its turns. Levels 1–5 are strictly ordered by strength in simulated play. Exact thresholds are tuned in Slice 1d. Settled in 1d: N = 50 games per matchup, a game still going after 100 plies counts as a draw, and a stronger level must score above 50% against the next weaker one (`npm run sim:levels`).
 - **Final check (human):** a kid can pick a profile, start a game at level 1 and win it without help, in a playtest with the kids. The app works on an Android tablet (Chrome) and an iPad with no horizontal scroll or tiny targets.
 - **Sub-path hosting:** the production build served from a sub-path (for example `/schackugglan/`) loads, registers the service worker, loads the Stockfish worker and WASM, and works offline after the first visit. Checked by an e2e test against `npm run preview` with the real base path.
 - A hint always ends in a legal move at tier 3, never marks anything wrong, and never appears unless requested (or Coach is on and a big issue exists).

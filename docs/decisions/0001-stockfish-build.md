@@ -8,7 +8,7 @@ Use the **`stockfish` npm package, version 19.0.1**, and ship only its **lite, s
 
 - `stockfish-19-lite-single.js` (28 KB) and `stockfish-19-lite-single.wasm` (1.8 MB).
 - It reports itself as `Stockfish 19 Lite WASM`.
-- Loaded in a classic Web Worker, only from the lazy `#/engine-check` route for now (T11 turns this into the real engine wrapper).
+- Loaded in a classic Web Worker, only from the lazy game screen, through the engine wrapper in `src/engine/engine.ts` (T11).
 
 ## Why this build
 
@@ -35,8 +35,8 @@ This is a documented behaviour of the package, not a patch. **Negative control:*
 
 ## What was verified
 
-- `npm run e2e` (Chromium and WebKit) builds with `VITE_BASE=/schackugglan/`, serves it with `vite preview`, and on `#/engine-check` the worker answers `uci`, `isready`, a legal first move at `go depth 1`, and `a1a8` in a mate-in-1 position at `go depth 2`. Both browsers pass in about 1 to 2 seconds including the WASM load.
-- The engine code is only in the lazy `EngineCheckPage` chunk (2 KB) plus two assets. The entry bundle (319 KB) does not contain it.
+- `npm run e2e` (Chromium and WebKit) builds with `VITE_BASE=/schackugglan/`, serves it with `vite preview`, and, in the spike (T4), a diagnostics page showed that the worker answered `uci`, `isready`, a legal first move at `go depth 1`, and `a1a8` in a mate-in-1 position at `go depth 2`. Both browsers pass in about 1 to 2 seconds including the WASM load.
+- The engine code is only in lazy chunks plus two assets (`e2e/engine-play.spec.ts` checks that a game for two never requests them). The entry bundle (319 KB) does not contain it.
 - The lite build exposes `Skill Level` (0–20), `MultiPV` (1–256), `Hash`, `Move Overhead`, `UCI_LimitStrength` and `UCI_Elo`. `Threads` is fixed at 1.
 - **Consequence for T12:** `UCI_Elo` has a minimum of 1320, which is still too strong for a 6-year-old. The lowest levels must therefore combine `Skill Level`, a depth cap and our own random-mistake chance (as already planned), not rely on `UCI_Elo`.
 
