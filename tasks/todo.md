@@ -44,12 +44,13 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 
 ## Slice 1b: Board
 
-- [ ] **T5: Chess helpers** (S, TDD)
+- [x] **T5: Chess helpers** (S, TDD)
   - `legalDestinations(fen, square)`, `gameResult(fen/pgn)` (mate, stalemate, draw reasons), `isPromotion(move)`. Thin typed wrappers over chess.js.
   - Acceptance: tests cover castling, en passant, promotion, pinned piece, check evasion, stalemate, threefold and fifty-move.
   - Verify: `npm test -- src/chess`
   - Depends on: T1
   - Files: `src/chess/moves.ts`, `src/chess/result.ts`, tests
+  - Done 2026-12-01: `chess.js` 1.4.0 (BSD-2-Clause, exact-pinned). `legalDestinations(fen, square)`, `isPromotion(fen, from, to)` and `gameResult({fen} | {pgn})` returning `ongoing`, `checkmate` (with winner) or `draw` (stalemate, insufficient-material, threefold-repetition, fifty-move). Threefold needs the move history, so it only works from a PGN, not a FEN. Resignation and agreed draws are T16. 22 tests.
 
 - [ ] **T6: Board library trial and decision** (S)
   - Minimal throwaway page with `chessground` and `react-chessboard`: tap-to-move, drag, dots, flip, touch size, bundle size. Claude tests both under Chrome DevTools touch emulation (tablet viewports). Pick the piece set (check license). Record in an ADR. Remove the loser.
