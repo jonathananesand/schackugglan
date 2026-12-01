@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
@@ -14,25 +14,59 @@ interface NewGameDialogProps {
 
 type Choice = 'friend' | LevelId;
 
+const LEVEL_COUNT = LEVELS.length;
+
+/** Dots that fill up with the level, so the order shows without reading. Hidden from screen readers, which hear the description instead. */
+function Dots({ filled }: { filled: number }) {
+  return (
+    <span aria-hidden className="flex gap-1">
+      {Array.from({ length: LEVEL_COUNT }, (_, index) => (
+        <span
+          key={index}
+          data-filled={index < filled}
+          className="size-3 rounded-full border-2 border-current data-[filled=true]:bg-current"
+        />
+      ))}
+    </span>
+  );
+}
+
 /** One choice in a group. A pressed look and `aria-pressed` say which one is picked. */
 function Option({
   pressed,
   onPress,
+  level,
   children,
 }: {
   pressed: boolean;
   onPress: () => void;
+  /** For an animal: how hard it is, shown as dots and read out as a description. */
+  level?: number;
   children: string;
 }) {
+  const { t } = useTranslation();
+  const descriptionId = useId();
   return (
-    <Button
-      variant={pressed ? 'primary' : 'secondary'}
-      size="lg"
-      aria-pressed={pressed}
-      onClick={onPress}
-    >
-      {children}
-    </Button>
+    // `contents` keeps the wrapper out of the grid. The description is a sibling, not a child,
+    // so it does not become part of the button's name.
+    <div className="contents">
+      <Button
+        variant={pressed ? 'primary' : 'secondary'}
+        size="lg"
+        aria-pressed={pressed}
+        aria-describedby={level ? descriptionId : undefined}
+        onClick={onPress}
+        className={level ? 'flex-col gap-1' : undefined}
+      >
+        {children}
+        {level && <Dots filled={level} />}
+      </Button>
+      {level && (
+        <span id={descriptionId} className="sr-only">
+          {t('play.setup.levelOf', { level, total: LEVEL_COUNT })}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -54,7 +88,7 @@ export function NewGameDialog({ open, onOpenChange, onStart }: NewGameDialogProp
           <legend className="mb-2 text-lg font-bold">{t('play.setup.opponent')}</legend>
           <div className="grid grid-cols-2 gap-2">
             {LEVELS.map(({ id }) => (
-              <Option key={id} pressed={choice === id} onPress={() => setChoice(id)}>
+              <Option key={id} level={id} pressed={choice === id} onPress={() => setChoice(id)}>
                 {t(`play.level.${id}`)}
               </Option>
             ))}

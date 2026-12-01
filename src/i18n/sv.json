@@ -107,7 +107,8 @@
       "opponent": "Vem vill du spela mot?",
       "friend": "En kompis",
       "color": "Du spelar som",
-      "start": "Starta"
+      "start": "Starta",
+      "levelOf": "Nivå {{level}} av {{total}}"
     },
     "engineFailed": {
       "title": "Ugglan kunde inte svara",

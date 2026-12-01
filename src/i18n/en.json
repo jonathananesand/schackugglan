@@ -107,7 +107,8 @@
       "opponent": "Who do you want to play?",
       "friend": "A friend",
       "color": "You play",
-      "start": "Start"
+      "start": "Start",
+      "levelOf": "Level {{level}} of {{total}}"
     },
     "engineFailed": {
       "title": "The owl could not answer",
