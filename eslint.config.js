@@ -17,4 +17,9 @@ export default defineConfig(
     files: ['*.config.{js,ts}', 'scripts/**/*.{mjs,js,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
+  {
+    // The social-preview renderer runs in Node and passes a function to the page (browser globals).
+    files: ['docs/design/scripts/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
 );

@@ -78,13 +78,13 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 
 Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-brand-identity.md`. Restyle and add imagery only: no new features, routes, settings or game logic. One commit per task, made after the user approves it, never pushed without a yes. Every task keeps `npm run lint`, `typecheck`, `test`, `build` and `e2e` green and adds no request to another origin.
 
-- [ ] **D1: Brand ADR, glossary and plan amendments** (XS)
+- [x] **D1: Brand ADR, glossary and plan amendments** (XS) — done 2026-12-01
   - ADR `0003`, `GLOSSARY.md` (owl, mood, owl event, coach, hint), `SPEC.md` visual direction, this list, T21 and T27 changes.
   - Acceptance: the user approves the amendments. Docs only.
   - Skill: domain-modeling.
   - Files: `docs/decisions/0003-brand-identity.md`, `GLOSSARY.md`, `SPEC.md`, `tasks/*`
 
-- [ ] **D2: Icons, manifest and meta tags** (S) — handoff phase 1
+- [x] **D2: Icons, manifest and meta tags** (S) — handoff phase 1, done 2026-12-01 (also fixes lint for the handoff's render script by giving it Node and browser globals in `eslint.config.js`)
   - Create `public/` with `favicon.svg`, `app-icon.svg`, every PNG in `docs/design/assets/png/` and `manifest.webmanifest`. `index.html`: `lang="sv"`, icon links, apple-touch-icon, manifest, theme-color, description, Open Graph and Twitter tags, all through `%BASE_URL%`. No service worker.
   - Acceptance: the built site at `/schackugglan/` serves every icon with 200. `e2e/brand.spec.ts` asserts the favicon, manifest and theme-color tags exist and their local URLs load. `og:image` stays absolute and is not fetched by the test.
   - Verify: `npm run e2e`.
