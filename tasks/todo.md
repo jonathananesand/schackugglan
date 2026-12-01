@@ -105,7 +105,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D3
   - Files: `src/assets/brand/*`, `src/components/BrandMark.tsx`, `src/app/HomePage.tsx`, `src/features/play/GameScreen.tsx`
 
-- [ ] **D5: Prototype, kid-appeal variants** (M, throwaway) — new
+- [x] **D5: Prototype, kid-appeal variants** (M, throwaway) — new, built 2026-12-01 on branch `prototype/kid-appeal` (commit `fcf7070`, never merged). Run it with `git switch prototype/kid-appeal && npm run dev` and open `#/` or `#/play` with `?variant=A`, `B` or `C`. A: owl beside a speech bubble. B: sunny Solros panel with the owl peeking over its edge. C: board first, owl and three round buttons as a slim strip. A bottom bar cycles the layouts (or use ← →) and swaps the board between green-and-cream and the handoff's blue-and-yellow. Waiting for the verdict at B2.
   - Three radically different variants of Home and the play side panel, switchable with `?variant=`. They differ in owl size and placement, speech-bubble style and how playful the layout is, and can show both board colourings so D9 is decided on what it looks like. Lives on a throwaway branch, not main. The user, ideally with the kids, picks one.
   - Acceptance: one command starts it. The verdict and the question it answered go into ADR 0003 and the commit. Main keeps only the chosen variant's decisions.
   - Skill: prototype (UI branch).
