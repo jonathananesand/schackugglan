@@ -1,7 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { Outlet, Route, Routes } from 'react-router';
 import { ErrorBoundary } from './ErrorBoundary';
 import { HomePage } from './HomePage';
 import { NotFound } from './NotFound';
+
+// Loaded lazily so the engine code stays out of the first-screen bundle.
+const EngineCheckPage = lazy(() =>
+  import('./EngineCheckPage').then((m) => ({ default: m.EngineCheckPage })),
+);
 
 function AppShell() {
   return (
@@ -17,6 +23,14 @@ export function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
+          <Route
+            path="engine-check"
+            element={
+              <Suspense fallback={null}>
+                <EngineCheckPage />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

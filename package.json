@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
     "lint": "eslint . && prettier --check . && node scripts/check-lockfile.mjs",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit"
@@ -24,10 +25,12 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-i18next": "18.0.3",
-    "react-router": "8.5.3"
+    "react-router": "8.5.3",
+    "stockfish": "19.0.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

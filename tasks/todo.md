@@ -35,6 +35,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Verify: `npm run e2e`.
   - Depends on: T3
   - Files: `playwright.config.ts`, `e2e/engine-smoke.spec.ts`, `src/engine/worker.ts` (throwaway-level), `docs/decisions/0001-stockfish-build.md`
+  - Status 2026-12-01: passes locally in Chromium and WebKit against the `/schackugglan/` preview build (see the ADR). CI has a new `e2e` job. **Still open:** run it against the deployed URL after the push (`E2E_BASE_URL=... npm run e2e`), then tick this.
 
 ### Checkpoint A
 - [ ] CI green. Deployed skeleton loads from the sub-path. Stockfish worker answers from the deployed build. **Human review before T5.**

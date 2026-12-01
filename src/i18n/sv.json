@@ -23,5 +23,12 @@
       "body": "Den här sidan finns inte.",
       "home": "Till startsidan"
     }
+  },
+  "engineCheck": {
+    "title": "Motortest",
+    "run": "Starta motorn",
+    "running": "Ugglan vaknar…",
+    "ok": "Motorn svarar",
+    "failed": "Motorn startade inte"
   }
 }

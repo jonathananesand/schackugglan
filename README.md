@@ -18,6 +18,8 @@ npm test            # unit tests
 npm run lint        # eslint + prettier check
 npm run typecheck   # tsc
 npm run build       # typecheck + production build
+npx playwright install chromium webkit   # once, for the e2e tests
+npm run e2e         # builds with the /schackugglan/ base path and tests it in Chromium and WebKit
 ```
 
 ## License

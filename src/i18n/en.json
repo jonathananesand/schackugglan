@@ -23,5 +23,12 @@
       "body": "This page doesn't exist.",
       "home": "Back to start"
     }
+  },
+  "engineCheck": {
+    "title": "Engine check",
+    "run": "Start the engine",
+    "running": "The owl is waking up…",
+    "ok": "The engine answers",
+    "failed": "The engine did not start"
   }
 }
