@@ -122,7 +122,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: B2
   - Files: `src/components/Owl.tsx`, `src/features/play/owl-mood.ts`, `src/i18n/*.json`, tests, `e2e/play.spec.ts`
 
-- [ ] **D7: Interface icons** (S) — handoff phase 5
+- [x] **D7: Interface icons** (S) — handoff phase 5, done 2026-12-01. `Icon` and the four icons are in; the controls that show them are built in D10. `meny.svg` is drawn by us (the set had no menu icon): three 2 px lines on the 24 px grid, round caps, `currentColor`, like the supplied icons.
   - One `Icon` component that inlines the SVG with `?raw`, `aria-hidden`, 20 px inline or 24 px in toolbars. Mapping: Home "Spela två" and "Nytt parti" use `spela`, "Vänd brädan" uses `vand-bradet`, "Till startsidan" uses `hem`, and the Meny button uses `meny`, a three-line icon drawn for this task in the same style because the set has none. Visible labels stay and buttons stay at least 48×48. No `pokal` or `stjarna` yet. Icons for controls that do not exist yet are not added.
   - Acceptance: every mapped control shows its icon, e2e finds the same buttons by the same names, no control lost its name.
   - Verify: `npm run e2e`, screenshots.
