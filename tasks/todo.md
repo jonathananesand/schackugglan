@@ -22,7 +22,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Depends on: T1
   - Files: `src/app/*`, `src/components/Button.tsx`, `src/i18n/*.json`, `src/styles/tokens.css`
 
-- [ ] **T3: CI and Pages deploy from a sub-path** (S) — pushed 2026-12-01. `check` job is green on GitHub. `deploy` job fails with 404 until the user sets Settings > Pages > Source: GitHub Actions (see `docs/deploy.md`). Then re-run the workflow and open https://jonathananesand.github.io/schackugglan/ to finish T3. One workflow `ci.yml` with `check` and `deploy` jobs instead of two files. Also added: project `.npmrc` (public registry only) and a lockfile guard (`scripts/check-lockfile.mjs`, run by `npm run lint`).
+- [x] **T3: CI and Pages deploy from a sub-path** (S) — done 2026-12-01. Live at https://jonathananesand.github.io/schackugglan/ (page, JS, CSS and Nunito fonts verified 200 under the sub-path; language switch works in the browser). One workflow `ci.yml` with `check` and `deploy` jobs instead of two files. Also added: project `.npmrc` (public registry only) and a lockfile guard (`scripts/check-lockfile.mjs`, run by `npm run lint`).
   - GitHub Actions: install, lint, typecheck, unit, build on push. Deploy `main` to GitHub Pages. `base` comes from one env var.
   - Acceptance: a push to `main` deploys the hello app to `https://jonathananesand.github.io/schackugglan/` and assets load. A short `docs/deploy.md` walks the user through the one-time GitHub steps (confirm the repo is public, Settings > Pages > Source: GitHub Actions) since they have not used Pages before.
   - Verify: open the deployed URL.
