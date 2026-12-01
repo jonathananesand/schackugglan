@@ -6,9 +6,7 @@
 
 A free, open-source Swedish chess coach for kids. It runs in the browser with no backend, no accounts and no tracking.
 
-- Requirements: [`SPEC.md`](SPEC.md)
-- Plan and tasks: [`tasks/plan.md`](tasks/plan.md), [`tasks/todo.md`](tasks/todo.md)
-- Research: [`docs/research/curriculum.md`](docs/research/curriculum.md)
+Live site: https://jonathananesand.github.io/schackugglan/
 
 ## Development
 
@@ -23,7 +21,8 @@ npm run lint        # eslint + prettier check
 npm run typecheck   # tsc
 npm run build       # typecheck + production build
 npx playwright install chromium webkit   # once, for the e2e tests
-npm run e2e         # builds with the /schackugglan/ base path and tests it in Chromium and WebKit
+npm run e2e         # builds with the /schackugglan/ base path, tests desktop, tablet and phone sizes
+npm run sim:levels  # plays the five computer levels against each other (10-20 min, --games 10 for a quick look)
 ```
 
 ## License
