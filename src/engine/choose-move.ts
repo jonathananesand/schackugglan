@@ -1,4 +1,4 @@
-import type { Engine } from './engine';
+import type { Engine, Line } from './engine';
 import type { Level } from './levels';
 import type { Rng } from './rng';
 
@@ -6,8 +6,9 @@ import type { Rng } from './rng';
  * The move the opponent plays at this level, in UCI notation (`e2e4`, `e7e8q`).
  *
  * It takes the engine's best line, except that with the level's mistake chance it plays a
- * different candidate instead: one the engine itself thinks is playable (within the level's
- * window of the best), never a random legal move. Throws what the engine throws.
+ * different candidate instead: one the engine itself reported (within the level's window of
+ * the best), never a random legal move. Worse-looking candidates are likelier, because that is
+ * how a child blunders: the quiet alternatives are not the ones that get played. Throws what the engine throws.
  */
 export async function chooseMove(
   engine: Engine,
@@ -26,5 +27,19 @@ export async function chooseMove(
 
   const plausible = others.filter((line) => best.cp - line.cp <= level.mistakeWindowCp);
   const pool = plausible.length > 0 ? plausible : [others[0]!];
-  return pool[Math.floor(rng() * pool.length)]!.move;
+  return pickByBadness(pool, best.cp, rng).move;
+}
+
+/** Keeps a quiet alternative possible (its weight is never 0) while a worse-looking move is far likelier. */
+const WEIGHT_FLOOR_CP = 25;
+
+/** A weighted random pick, weighted by how much worse than the best move each looks. */
+function pickByBadness(pool: Line[], bestCp: number, rng: Rng): Line {
+  const weights = pool.map((line) => bestCp - line.cp + WEIGHT_FLOOR_CP);
+  let ticket = rng() * weights.reduce((sum, weight) => sum + weight, 0);
+  for (const [index, line] of pool.entries()) {
+    ticket -= weights[index]!;
+    if (ticket < 0) return line;
+  }
+  return pool.at(-1)!;
 }

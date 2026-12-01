@@ -62,6 +62,27 @@ describe('chooseMove', () => {
     expect([...seen].sort()).toEqual(['d2d4', 'g1f3']);
   });
 
+  it('prefers the worse-looking moves when it makes a mistake, like a child who blunders', async () => {
+    const engine = new FakeEngine(() => [
+      { move: 'e2e4', cp: 50 },
+      { move: 'd2d4', cp: 45 }, // 5 worse: a quiet alternative
+      { move: 'a2a3', cp: -350 }, // 400 worse: hangs a piece
+    ]);
+    const rng = seededRng(5);
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 1000; i++) {
+      const move = await chooseMove(
+        engine,
+        START,
+        level({ mistakeChance: 1, mistakeWindowCp: 500 }),
+        rng,
+      );
+      counts[move] = (counts[move] ?? 0) + 1;
+    }
+    expect(counts['a2a3']).toBeGreaterThan(counts['d2d4']! * 3);
+    expect(counts['d2d4']).toBeGreaterThan(0); // quiet mistakes still happen
+  });
+
   it('plays the least bad alternative when nothing is inside the window', async () => {
     const engine = new FakeEngine(() => [
       { move: 'e2e4', cp: 50 },

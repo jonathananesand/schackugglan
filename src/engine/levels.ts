@@ -22,7 +22,7 @@ export interface Level {
 }
 
 export const LEVELS: readonly Level[] = [
-  { id: 1, depth: 2, movetimeMs: 200, multiPv: 5, mistakeChance: 0.5, mistakeWindowCp: 900 },
+  { id: 1, depth: 2, movetimeMs: 200, multiPv: 30, mistakeChance: 0.7, mistakeWindowCp: 1500 },
   { id: 2, depth: 3, movetimeMs: 300, multiPv: 4, mistakeChance: 0.3, mistakeWindowCp: 500 },
   { id: 3, depth: 5, movetimeMs: 400, multiPv: 3, mistakeChance: 0.15, mistakeWindowCp: 250 },
   { id: 4, depth: 8, movetimeMs: 600, multiPv: 3, mistakeChance: 0.05, mistakeWindowCp: 120 },
