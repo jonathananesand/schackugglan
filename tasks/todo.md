@@ -1,0 +1,280 @@
+# Task List: Schackugglan
+
+See `tasks/plan.md` for architecture, dependency graph and risks. Command names are those planned in `SPEC.md` and exist only after T1.
+Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-heavy scaffold tasks may touch more files.
+
+---
+
+## Slice 1a: Foundation
+
+- [ ] **T1: Toolchain scaffold** (M, config-heavy)
+  - Vite + React + TypeScript (strict), Vitest, ESLint, Prettier, scripts `dev`, `build`, `preview`, `test`, `lint`, `typecheck`. Pin versions here.
+  - Acceptance: `npm run build`, `test`, `lint`, `typecheck` all pass on a trivial "hello" component with one test. `LICENSE` (GPL-3.0, pending confirmation) and a short `README.md` exist.
+  - Verify: run the four commands.
+  - Depends on: none
+  - Files: `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js`, `src/main.tsx`
+
+- [ ] **T2: App shell, i18n, UI kit and tokens** (M)
+  - React Router shell, i18next with `sv.json` default and `en.json`, Tailwind v4 semantic tokens (cream, green, amber, radius and spacing scales, rounded font with å/ä/ö), `Button`, `Card`, `Dialog` (Radix), a simple 404/error boundary.
+  - Acceptance: switching language changes visible text. No hex values outside the token file. Buttons are at least 48px tall. A test checks that a missing i18n key fails.
+  - Verify: `npm test`, visual check at 360 and 1024px.
+  - Depends on: T1
+  - Files: `src/app/*`, `src/components/Button.tsx`, `src/i18n/*.json`, `src/styles/tokens.css`
+
+- [ ] **T3: CI and Pages deploy from a sub-path** (S)
+  - GitHub Actions: install, lint, typecheck, unit, build on push. Deploy `main` to GitHub Pages. `base` comes from one env var.
+  - Acceptance: a push to `main` deploys the hello app to `https://jonathananesand.github.io/schackugglan/` and assets load. A short `docs/deploy.md` walks the user through the one-time GitHub steps (confirm the repo is public, Settings > Pages > Source: GitHub Actions) since they have not used Pages before.
+  - Verify: open the deployed URL.
+  - Depends on: T2. Claude asks before the first push.
+  - Files: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `vite.config.ts`
+
+- [ ] **T4: Playwright and Stockfish smoke test on the sub-path** (M) — fail-fast spike
+  - Add Playwright (Chromium and WebKit projects). Add the Stockfish lite WASM build to the app, load it in a Web Worker via `BASE_URL`-relative paths, answer `uci`/`isready` and one `go depth 1`. Check the Stockfish build, version and license text.
+  - Acceptance: an e2e test against `npm run preview` with the real base path gets a legal best move from the worker. Also works from the deployed Pages URL (manual). Result and any workaround written to `docs/decisions/0001-stockfish-build.md`.
+  - Verify: `npm run e2e`.
+  - Depends on: T3
+  - Files: `playwright.config.ts`, `e2e/engine-smoke.spec.ts`, `src/engine/worker.ts` (throwaway-level), `docs/decisions/0001-stockfish-build.md`
+
+### Checkpoint A
+- [ ] CI green. Deployed skeleton loads from the sub-path. Stockfish worker answers from the deployed build. **Human review before T5.**
+
+---
+
+## Slice 1b: Board
+
+- [ ] **T5: Chess helpers** (S, TDD)
+  - `legalDestinations(fen, square)`, `gameResult(fen/pgn)` (mate, stalemate, draw reasons), `isPromotion(move)`. Thin typed wrappers over chess.js.
+  - Acceptance: tests cover castling, en passant, promotion, pinned piece, check evasion, stalemate, threefold and fifty-move.
+  - Verify: `npm test -- src/chess`
+  - Depends on: T1
+  - Files: `src/chess/moves.ts`, `src/chess/result.ts`, tests
+
+- [ ] **T6: Board library trial and decision** (S)
+  - Minimal throwaway page with `chessground` and `react-chessboard`: tap-to-move, drag, dots, flip, touch size, bundle size. Claude tests both under Chrome DevTools touch emulation (tablet viewports). Pick the piece set (check license). Record in an ADR. Remove the loser.
+  - Acceptance: ADR states the choice, reasons, measured bundle sizes and piece-set license, and is marked "provisional until confirmed on a real tablet". The board sits behind one component so it is swappable.
+  - Verify: DevTools emulation checks; user tries it on the kids' tablets at Checkpoint B.
+  - Depends on: T2
+  - Files: `docs/decisions/0002-board-library.md`, `src/features/play/board/*` (trial)
+
+- [ ] **T7: Board and two-player game screen** (M)
+  - `Board` component wrapping the chosen library (tap and drag, legal dots, last-move highlight, flip, promotion picker). `useGame` Zustand store around chess.js. Game screen with landscape (board left, panel right) and portrait layouts. Game-over dialog.
+  - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region.
+  - Verify: unit tests for the store; Playwright test for a short game (Scholar's mate) and a promotion.
+  - Depends on: T5, T6
+  - Files: `src/features/play/Board.tsx`, `GameScreen.tsx`, `game-store.ts`, tests, `e2e/play.spec.ts`
+
+### Checkpoint B
+- [ ] Full game playable under DevTools tablet emulation. Tests, lint, deploy green.
+- [ ] **User real-device check (Android and iPad):** tap-move, drag, promotion picker, flip, nothing too small or hard to hit. Confirms or reverses the T6 board choice. **Human review.**
+
+---
+
+## Slice 1c: Profiles and storage
+
+- [ ] **T8: Storage layer and migrations** (M, TDD)
+  - IndexedDB schema v1 (profiles, settings, games, progress placeholders), repository functions, migration runner with a tested v0→v1 and a stub for future versions. Use `fake-indexeddb` in tests.
+  - Acceptance: CRUD tests pass. A migration test shows data survives a version bump. Storage errors surface as typed errors (quota, blocked, unavailable).
+  - Verify: `npm test -- src/storage`
+  - Depends on: T1
+  - Files: `src/storage/db.ts`, `schema.ts`, `profiles-repo.ts`, `migrations.ts`, tests
+
+- [ ] **T9: "Vem spelar?" profiles** (M)
+  - Profile picker with two avatar tiles (name plus animal). First-run creation flow (name, animal). Active profile in the store. Loading, empty and error states (including "storage unavailable, you can still play but nothing is saved").
+  - Acceptance: two profiles can be created, survive reload and be switched. No passwords. 48px tiles. Axe passes.
+  - Verify: Playwright test for create, reload, switch.
+  - Depends on: T2, T8
+  - Files: `src/features/profiles/*`, `src/assets/avatars/*`, `e2e/profiles.spec.ts`
+
+- [ ] **T10: Parent gate and Parent area skeleton** (S)
+  - "Hold for 3 seconds" gate (works with touch, mouse and keyboard). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
+  - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
+  - Verify: unit test for the hold logic with fake timers, Playwright test.
+  - Depends on: T9
+  - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
+
+### Checkpoint C
+- [ ] Two profiles persist across reload. Reset works. **Human review.**
+
+---
+
+## Slice 1d: Opponent
+
+- [ ] **T11: Engine worker and typed wrapper** (M)
+  - Productionize the T4 spike: `Engine` interface (`init`, `bestMove(fen, {skill, depth, movetimeMs})`, `evaluate(fen, depth)`, `dispose`), UCI parsing, request queue, timeout, lazy init, crash recovery. A `FakeEngine` for tests.
+  - Acceptance: wrapper tests against the fake. e2e gets a legal move from the real engine. Failure (worker error, timeout) rejects with a typed error and a later retry works.
+  - Verify: `npm test -- src/engine`, `npm run e2e`.
+  - Depends on: T4
+  - Files: `src/engine/engine.ts`, `uci.ts`, `worker.ts`, `fake-engine.ts`, tests
+
+- [ ] **T12: Level definitions and move chooser** (M, TDD)
+  - Five animal-named levels as data (Skill Level, depth cap, movetime, mistake chance, blunder style). `chooseMove(engine, fen, level, rng)`: asks for several candidate lines (MultiPV) and, with the level's mistake probability, picks a plausible-but-worse move (not a random legal move), never hanging the king into mate-in-1 at level 1 unless "mistake" fires. Seedable RNG.
+  - Acceptance: with a fake engine and a fixed seed, mistake frequency matches the level's setting within tolerance. Every returned move is legal.
+  - Verify: `npm test -- src/engine/levels`
+  - Depends on: T11
+  - Files: `src/engine/levels.ts`, `choose-move.ts`, tests
+
+- [ ] **T13: Play against the engine** (M)
+  - New-game dialog (level, colour; board flips for Black). Engine reply after each move with a "thinking" indicator. "Ugglan vaknar…" skeleton while the engine loads. Engine failure shows a friendly error with Retry and a "play with a friend instead" option.
+  - Acceptance: a full game vs each level works. Engine loads lazily (initial bundle excludes it: check with a build-size test). Failure state reachable in e2e by blocking the worker.
+  - Verify: Playwright (play a few moves vs level 1, simulate engine failure), bundle check.
+  - Depends on: T7, T12
+  - Files: `src/features/play/NewGameDialog.tsx`, `use-engine.ts`, `GameScreen.tsx`, `e2e/engine-play.spec.ts`
+
+- [ ] **T14: Strength simulation** (S)
+  - `npm run sim:levels`: plays N games per level against the scripted weak opponent from the spec and between adjacent levels, prints win/draw/loss and en-prise rates.
+  - Acceptance: the spec's measurable criteria are evaluated and printed as pass/fail. Thresholds are in one config. Levels 1–5 are strictly ordered.
+  - Verify: run the script; paste results into the PR/commit message.
+  - Depends on: T12
+  - Files: `scripts/sim-levels.ts`, `src/engine/levels.ts` (tuning)
+
+### Checkpoint D
+- [ ] Measurable level criteria pass in simulation. Engine response time measured under DevTools 4x CPU throttling.
+- [ ] **User real-device check:** a kid plays a game vs level 1 on a real tablet. Is the engine fast enough, and is level 1 beatable? Levels stay provisional until then. **Human review, tune levels with the kids' feedback.**
+
+---
+
+## Slice 1e: Game lifecycle
+
+- [ ] **T15: Autosave, resume and finished games** (M)
+  - Persist the unfinished game (FEN/PGN, colour, level, undo history) after every move, per profile. Resume prompt on start. Keep a short list (last 20) of finished games with result.
+  - Acceptance: reload mid-game resumes the same position for the same profile and not for the other. Finished games listed. Storage failure does not break play.
+  - Verify: Playwright (play, reload, resume; switch profile).
+  - Depends on: T8, T13
+  - Files: `src/storage/games-repo.ts`, `src/features/play/game-store.ts`, `ResumeDialog.tsx`, `SavedGames.tsx`, `e2e/resume.spec.ts`
+
+- [ ] **T16: Resign, draw offer, new game and free takebacks** (M)
+  - Buttons with confirm dialogs. Takeback undoes the last move pair (or last move if the engine has not replied). Draw offer uses the rule in plan Open Question 1. Results stored.
+  - Acceptance: takeback is always available, unlimited, and works after a resume. Resign ends the game without negative wording. Draw offer behaves per the rule.
+  - Verify: unit tests for the takeback logic, Playwright for the flows.
+  - Depends on: T15
+  - Files: `src/features/play/game-store.ts`, `GameActions.tsx`, `engine/draw-policy.ts`, tests
+
+### Checkpoint E
+- [ ] Close and reopen resumes the correct profile's game. **Human review.**
+
+---
+
+## Slice 1f: Hints
+
+- [ ] **T17: Detectors** (M, TDD)
+  - Pure functions over FEN in `src/chess/`: `hangingPieces(fen, side)` (attacked and undefended or attacked by a lesser piece), `freeCaptures(fen, side)`, `mateInOne(fen, side)`, `checksAvailable(fen, side)`. Each returns squares and moves, not strings.
+  - Acceptance: fixture-based tests for each detector including false-positive traps (pinned defender, protected piece, equal trade). Ten or more fixtures per detector.
+  - Verify: `npm test -- src/chess/detectors`
+  - Depends on: T5
+  - Files: `src/chess/hanging.ts`, `mate.ts`, `checks.ts`, `fixtures.ts`, tests
+
+- [ ] **T18: Hint tier logic and Swedish templates** (M, TDD)
+  - `getHint(fen, side, tier, engine)` returns `{ tier, messageKey, squares, move? }`. Tier 1: question template chosen by the first detector that fires, else generic. Tier 2: highlight squares. Tier 3: engine move, which must be legal and must not lose material at a short fixed depth (else next candidate). Templates added to `sv.json` and `en.json`.
+  - Acceptance: tier 3 always returns a legal move in positions with at least one legal move (property test over random positions with the fake engine). Tiers escalate only when asked. No template says "fel" or "misstag".
+  - Verify: `npm test -- src/features/coach`
+  - Depends on: T17, T11
+  - Files: `src/features/coach/hints.ts`, `templates.ts`, `sv.json`, `en.json`, tests
+
+- [ ] **T19: Tips button UI and board highlights** (M)
+  - "Tips" button, tier progression (ask again for more), owl speech bubble with the message, board highlight for tier 2 and arrow or highlight for tier 3, `aria-live` announcement, dismissible. Hint state resets after a move.
+  - Acceptance: hints never appear unprompted. A kid can reach tier 3 with three taps and the suggested move can be played. No red styling. Axe passes.
+  - Verify: Playwright (three tiers on a known position).
+  - Depends on: T18, T13
+  - Files: `src/features/coach/HintButton.tsx`, `OwlBubble.tsx`, `src/features/play/Board.tsx` (highlight layer), `e2e/hints.spec.ts`
+
+- [ ] **T20: Coach toggle** (S)
+  - Setting (per profile, default off). When on, after the kid's move run a short check: piece about to be lost, or a missed mate in 1. If found, owl asks a gentle question and offers "Försök igen" (takeback). Throttled: at most once per few moves, never twice for the same position.
+  - Acceptance: with Coach off, nothing ever interrupts. With Coach on, it fires on fixtures for hanging queen and missed mate in 1 and not on ordinary moves. "Försök igen" restores the position before the move.
+  - Verify: unit tests with fixtures and Playwright.
+  - Depends on: T19, T16
+  - Files: `src/features/coach/coach.ts`, `CoachToggle.tsx`, `src/storage` (setting), tests
+
+### Checkpoint F
+- [ ] Hints reviewed in Swedish by the user and tried by the kids. **Human review.**
+
+---
+
+## Slice 1g: Offline and polish
+
+- [ ] **T21: PWA and offline** (M)
+  - `vite-plugin-pwa` with manifest, icons, precache of everything including WASM. Update prompt that does not interrupt a game.
+  - Acceptance: after one visit, the app works with the network off, including playing vs the engine. Works from the sub-path. Installable on Android Chrome.
+  - Verify: Playwright offline test against `preview` with the real base path (spec criterion). Manual on devices.
+  - Depends on: T13 (and T4)
+  - Files: `vite.config.ts`, `public/icons/*`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
+
+- [ ] **T22: Sounds and install guides** (S)
+  - CC0 move, capture and check sounds with a mute toggle (per profile). Parent area: Android "Installera" button (`beforeinstallprompt`) and an iPad "Lägg till på hemskärmen" guide with the eviction warning.
+  - Acceptance: sounds default on and mute persists. Install guide is shown on iPad user agents. Sound sources and licenses listed in `docs/credits.md`.
+  - Verify: unit tests for the settings, manual on devices.
+  - Depends on: T10, T21
+  - Files: `src/assets/sounds/*`, `src/features/play/sounds.ts`, `src/features/parent/InstallGuide.tsx`, `docs/credits.md`
+
+- [ ] **T23: Accessibility and responsive pass** (M)
+  - Axe checks on every screen via Playwright, viewport matrix (360, 768, 1024, 1440; landscape and portrait tablet), `prefers-reduced-motion`, contrast audit of tokens, keyboard path through a game, empty/loading/error state review.
+  - Acceptance: zero axe violations, contrast 4.5:1 or better, no horizontal scroll, tap targets 48px or larger.
+  - Verify: `npm run e2e`.
+  - Depends on: T22
+  - Files: `e2e/a11y.spec.ts`, `src/styles/tokens.css`, small fixes across components
+
+### Checkpoint G: Slice 1 complete
+- [ ] All Slice 1 success criteria in `SPEC.md` met (including measurable level criteria and sub-path offline test).
+- [ ] **User real-device checklist:** install to home screen (Android and iPad), play offline, resume after closing, no horizontal scroll, sounds work. Then a playtest with both kids on their own tablets. Notes recorded in `docs/playtests/`.
+- [ ] **Human review before Slice 2.**
+
+---
+
+## Slice 2: Lessons (Stages 0–2)
+
+- [ ] **T24: Exercise schema and `validate:lessons`** (M, TDD)
+  - Types for `Exercise` (fen, goal, acceptedMoves, promptKey, optional highlights), `Lesson`, `Stage`. Goal types for Stages 0–2: `findMove`, `captureFree`, `escapeAttack`, `mateIn1`, `stalemateOrMate`. The script checks legal FEN, accepted moves legal, the goal truly achieved, i18n keys exist, unique ids.
+  - Acceptance: the validator rejects each kind of bad fixture and accepts good ones. `npm run validate:lessons` runs in CI.
+  - Verify: `npm test -- scripts` and `npm run validate:lessons`.
+  - Depends on: T17, T2
+  - Files: `src/content/types.ts`, `scripts/validate-lessons.ts`, tests, CI workflow
+
+- [ ] **T25: Lesson runner** (M)
+  - Runs a lesson's exercises on the board: prompt, accepted-move check, unlimited retries with "försök igen" (no red, no "failed" state), optional hint (reuses T18), completion at about 80% correct, simple short sentences.
+  - Acceptance: with a three-exercise fixture lesson, correct/incorrect/retry flows work, completion rule is unit tested, and a wrong move is never labelled "wrong".
+  - Verify: unit tests plus Playwright.
+  - Depends on: T24, T19
+  - Files: `src/features/lessons/LessonRunner.tsx`, `lesson-state.ts`, `e2e/lesson.spec.ts`
+
+- [ ] **T26: Progress path, stars and unlock rules** (M)
+  - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, parent unlock override, per-profile progress persisted (storage migration v2).
+  - Acceptance: unlock logic unit tested. Migration v1→v2 test passes with existing profiles intact. No comparison between profiles anywhere.
+  - Verify: unit tests, Playwright (finish a lesson, see star, reload).
+  - Depends on: T25, T8
+  - Files: `src/features/lessons/ProgressPath.tsx`, `unlock.ts`, `src/storage/progress-repo.ts`, `migrations.ts`, tests
+
+- [ ] **T27: Owl mascot and feedback** (S)
+  - SVG owl with a few states (neutral, happy, thinking), used in play and lessons. Positive and neutral feedback strings only.
+  - Acceptance: reduced-motion respected, all text via i18n, owl is decorative (`aria-hidden`) with text carried by the bubble.
+  - Verify: visual check, axe.
+  - Depends on: T25
+  - Files: `src/assets/owl/*`, `src/components/Owl.tsx`, `sv.json`
+
+- [ ] **T28: Content: Stage 0 and placement check** (M)
+  - 2–3 warm-up lessons (board, moves, capture) and a placement check that can skip to Stage 1 or 2. User reviews Swedish text.
+  - Acceptance: `validate:lessons` passes. A 6-year-old can follow the first lesson (playtest).
+  - Verify: validator, playtest.
+  - Depends on: T26
+  - Files: `src/content/stage0/*`, `sv.json`, `en.json`
+
+- [ ] **T29: Content: Stage 1, safe and unsafe pieces** (two batches of 4–5 lessons) (M each)
+  - Attack, defend, take the undefended piece. About 5 exercises per lesson, short sentences.
+  - Acceptance per batch: validator passes, user reviewed Swedish text, one kid completed the batch.
+  - Depends on: T28
+  - Files: `src/content/stage1/*`, i18n files
+
+- [ ] **T30: Content: Stage 2, check, mate, stalemate** (two batches of 4–5 lessons) (M each)
+  - Check, escape check, mate in 1, back-rank mate, stalemate.
+  - Acceptance per batch: as T29.
+  - Depends on: T29 (schema work may overlap)
+  - Files: `src/content/stage2/*`, i18n files
+
+### Checkpoint H: first version for the kids
+- [ ] Slices 1–2 done. All spec success criteria that apply are met. `validate:lessons` green in CI.
+- [ ] **Human review. Break down Slices 3 and 4 in detail based on what the kids actually did.**
+
+---
+
+## Later (not yet broken down)
+
+- Slice 3: Stages 3–4 (piece values, trades, forks, pins, skewers, threat awareness, mate in 2), stars and stickers.
+- Slice 4: Stages 5–6 (pawn endings, opening principles, guided games), backup export/import, unlock any stage in the Parent area.

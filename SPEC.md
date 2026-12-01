@@ -1,6 +1,6 @@
 # Spec: Schackugglan (chess coach for kids)
 
-Status: DRAFT, awaiting human review. Derived from the requirements interview (Q1–Q32) and `docs/research/curriculum.md`.
+Status: APPROVED by the user (2026-12-01) with four edits applied (thin Slice 1, measurable level-1 criterion, hint-detection logic, sub-path hosting check). Decisions confirmed: license GPL-3.0, lightweight GitHub Actions CI, hosting on GitHub Pages (project site, base path `/schackugglan/`), engine draw-offer rule as in `tasks/plan.md`. Claude has no tablet hardware: it verifies with Chrome DevTools device emulation and Playwright, and real-device checks are done by the user at checkpoints. Derived from the requirements interview (Q1–Q32) and `docs/research/curriculum.md`.
 
 ## Objective
 
@@ -34,7 +34,8 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
   2. A highlight of the relevant piece or area.
   3. The actual move, shown only if the kid asks again.
 - "Coach" toggle (off by default). When on, the owl speaks up only for big things (a piece about to be lost, a missed mate in 1), as a gentle question, and offers "Försök igen" (takeback).
-- Stockfish is the source of truth for evaluation. Messages come from Swedish templates. No LLM in v1.
+- **How hints are produced.** Tiers 1 and 2 come from deterministic detectors in `src/chess/` (own piece attacked and undefended or under-defended, opponent piece capturable for free, mate in 1 available, check available). The detector that fires picks the Swedish question template (tier 1) and the highlight (tier 2). If no detector fires, a generic question is used. Tier 3 and the Coach "big thing" trigger use Stockfish (short fixed-depth search): a hint move must be legal and must not lose material according to the engine. Detectors are unit-tested against FEN fixtures.
+- Messages come from Swedish templates. No LLM in v1.
 
 **Lessons**
 - One ordered path of 7 stages, about 45–55 lessons of 5–10 minutes with about 5 exercises each. All lessons are hand-authored in Swedish. Exercises are data: a FEN plus accepted moves.
@@ -58,7 +59,7 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 - An owl mascot. Stars for finishing lessons and a progress path. Collectible stickers. Nothing competitive, no comparison between kids and no streak-loss guilt.
 
 ### Out of scope for v1
-Review of the kids' own games, an LLM or free-chat tutor, Lichess puzzle practice, text-to-speech, dark mode, WebKit/iPad automated tests, accounts, a backend, analytics.
+Review of the kids' own games, an LLM or free-chat tutor, Lichess puzzle practice, text-to-speech, dark mode, real-iPad automated tests, accounts, a backend, analytics.
 
 ## Tech Stack
 
@@ -74,7 +75,7 @@ Review of the kids' own games, an LLM or free-chat tutor, Lichess puzzle practic
 | Styling | Tailwind CSS v4 with semantic tokens (CSS variables), Radix UI primitives |
 | i18n | i18next (sv default, en) |
 | PWA | vite-plugin-pwa (precache everything, works offline after first visit) |
-| Tests | Vitest, Playwright (Chromium), axe-core |
+| Tests | Vitest, Playwright (Chromium plus a WebKit project as a Safari proxy), axe-core |
 | Hosting | Static host (GitHub Pages or similar) |
 | License | GPL-3.0 (Stockfish and chessground are GPL; see Open Questions) |
 
@@ -171,7 +172,7 @@ export const matIEttDrag01: Exercise = {
 | E2E | Playwright (Chromium, tablet landscape and portrait) | Profile selection, play a game, hint tiers, takeback, finish a lesson, resume a saved game, offline |
 | A11y | axe-core in Playwright | Every screen |
 
-TDD for logic. Colocate component tests with the component. WebKit tests are deferred.
+TDD for logic. Colocate component tests with the component. The Playwright WebKit project runs the same e2e suite as a proxy for iPad Safari (engine worker, service worker, IndexedDB, layout). It is a proxy, not a replacement for a real iPad check. If a WebKit-only failure turns out to be an emulation artifact, it may be skipped with a written reason, never silently.
 
 ## Boundaries
 
@@ -181,14 +182,27 @@ TDD for logic. Colocate component tests with the component. WebKit tests are def
 
 ## Build Order (slices)
 
-1. **Slice 1:** app shell, profiles, board, play against Stockfish with levels, optional hints, free takebacks, autosave, PWA basics.
-2. **Slice 2:** lesson engine, progress path, Stages 0–2. **Slices 1–2 are the first version the kids use.**
-3. **Slice 3:** Stages 3–4, stars and stickers.
-4. **Slice 4:** Stages 5–6, full Parent area (backup export/import, unlock stages).
+Slice 1 is delivered as thin vertical increments, each independently verifiable:
+
+1. **1a:** scaffold, app shell, i18n, lint/typecheck/unit/CI, deployed to the static host from a sub-path.
+2. **1b:** board with legal-move dots, tap and drag, two-player play on one device.
+3. **1c:** profiles ("Vem spelar?"), IndexedDB, parent gate skeleton.
+4. **1d:** Stockfish worker, 5 levels, lazy load, error and retry state.
+5. **1e:** autosave and resume, finished-games list, resign, draw, free takebacks.
+6. **1f:** hints (3 tiers) and the Coach toggle.
+7. **1g:** PWA and offline, install guides, sounds.
+
+Then:
+
+- **Slice 2:** lesson engine, progress path, Stages 0–2. **Slices 1–2 are the first version the kids use.**
+- **Slice 3:** Stages 3–4, stars and stickers.
+- **Slice 4:** Stages 5–6, full Parent area (backup export/import, unlock stages).
 
 ## Success Criteria
 
-- A kid can pick a profile, start a game at level 1, and win it against the weakest opponent without help. The app works on an Android tablet (Chrome) and an iPad with no horizontal scroll or tiny targets.
+- **Measurable (automated):** in N simulated games (N to be fixed in the plan, at least 50) between level 1 and a scripted weak opponent (random legal moves, but captures an undefended piece when one is available), level 1 loses or draws at least 40% of games and leaves a piece en prise on at least 30% of its turns. Levels 1–5 are strictly ordered by strength in simulated play. Exact thresholds are tuned in Slice 1d.
+- **Final check (human):** a kid can pick a profile, start a game at level 1 and win it without help, in a playtest with the kids. The app works on an Android tablet (Chrome) and an iPad with no horizontal scroll or tiny targets.
+- **Sub-path hosting:** the production build served from a sub-path (for example `/schackugglan/`) loads, registers the service worker, loads the Stockfish worker and WASM, and works offline after the first visit. Checked by an e2e test against `npm run preview` with the real base path.
 - A hint always ends in a legal move at tier 3, never marks anything wrong, and never appears unless requested (or Coach is on and a big issue exists).
 - Closing and reopening the app resumes the game and the progress for the right profile, offline, after the first visit.
 - Every exercise in `content/` passes `validate:lessons`.
@@ -198,10 +212,10 @@ TDD for logic. Colocate component tests with the component. WebKit tests are def
 
 ## Open Questions
 
-1. **License:** Stockfish and chessground are GPL-3.0, so GPL-3.0 is the likely license for the repo. Confirm.
-2. **Board library:** `chessground` vs `react-chessboard`, decided by a quick trial on a real tablet during Slice 1.
+1. **License:** Stockfish and chessground are GPL-3.0, so GPL-3.0 is the likely license for the repo. **Decided: GPL-3.0.**
+2. **Board library:** `chessground` vs `react-chessboard`. Claude compares them under Chrome DevTools touch emulation (tap, drag, flip, tap-target size, bundle size). The user then confirms on a real tablet before the choice is final.
 3. **Piece set:** which open-licensed set (check the license of the chosen set).
 4. **Opponent weakening details:** exact Skill Level, depth and mistake-chance per level, tuned by playtesting with the kids.
 5. **Swedish terminology:** the research glossary comes from Swedish Wikipedia only. Terms to confirm: "dolk" (skewer), "passerad bonde", "matt i ett drag", "dubbelschack".
 6. **Sound assets:** source of move sounds (CC0).
-7. **Repo hygiene:** a `main` branch workflow and CI (lint, unit, e2e on push) to be set up in Slice 1. Confirm whether you want CI.
+7. **Repo hygiene:** a `main` branch workflow and CI (lint, unit, e2e on push) to be set up in Slice 1a. **Decided: yes**, a lightweight GitHub Actions workflow, deploying to GitHub Pages.
