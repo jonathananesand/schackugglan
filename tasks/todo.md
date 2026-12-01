@@ -29,16 +29,16 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Depends on: T2. Claude asks before the first push.
   - Files: `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `vite.config.ts`
 
-- [ ] **T4: Playwright and Stockfish smoke test on the sub-path** (M) — fail-fast spike
+- [x] **T4: Playwright and Stockfish smoke test on the sub-path** (M) — fail-fast spike
   - Add Playwright (Chromium and WebKit projects). Add the Stockfish lite WASM build to the app, load it in a Web Worker via `BASE_URL`-relative paths, answer `uci`/`isready` and one `go depth 1`. Check the Stockfish build, version and license text.
   - Acceptance: an e2e test against `npm run preview` with the real base path gets a legal best move from the worker. Also works from the deployed Pages URL (manual). Result and any workaround written to `docs/decisions/0001-stockfish-build.md`.
   - Verify: `npm run e2e`.
   - Depends on: T3
   - Files: `playwright.config.ts`, `e2e/engine-smoke.spec.ts`, `src/engine/worker.ts` (throwaway-level), `docs/decisions/0001-stockfish-build.md`
-  - Status 2026-12-01: passes locally in Chromium and WebKit against the `/schackugglan/` preview build (see the ADR). CI has a new `e2e` job. **Still open:** run it against the deployed URL after the push (`E2E_BASE_URL=... npm run e2e`), then tick this.
+  - Done 2026-12-01: passes in Chromium and WebKit against the `/schackugglan/` preview build, in CI (new `e2e` job, which `deploy` waits for) and against the deployed URL (`E2E_BASE_URL=... npm run e2e`; Pages serves the WASM as `application/wasm`). See `docs/decisions/0001-stockfish-build.md`. `#/engine-check` is a throwaway diagnostics page, replaced in T11/T13.
 
 ### Checkpoint A
-- [ ] CI green. Deployed skeleton loads from the sub-path. Stockfish worker answers from the deployed build. **Human review before T5.**
+- [ ] CI green (done). Deployed skeleton loads from the sub-path (done). Stockfish worker answers from the deployed build (done). **Human review before T5.**
 
 ---
 
