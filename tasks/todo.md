@@ -98,7 +98,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D1
   - Files: `src/styles/tokens.css`, `src/styles/tokens.test.ts`, `package.json`, `e2e/brand.spec.ts`
 
-- [ ] **D4: Logo lockup in the shell** (S) — handoff phase 3
+- [x] **D4: Logo lockup in the shell** (S) — handoff phase 3, done 2026-12-01. Home (160 to 208 px owl, word is the `h1`), play aside (48 px, above the page title) and the 404 page. Vite inlines the small SVG as a data URI, so there is no extra request. The throwaway `#/engine-check` page has no logo.
   - `BrandMark` component (owl SVG imported as a hashed URL, word "Schackugglan" in Baloo 2 800, Midnatt). Owl hero on Home (160 to 240 px). Compact logo (40 to 56 px) beside the `h1` in the play aside. `alt=""` when the word is visible beside it.
   - Acceptance: the logo shows on every route and the board does not move on a 390×844 viewport.
   - Verify: screenshots at 390×844 and 1280, e2e.

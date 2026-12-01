@@ -72,3 +72,23 @@ test('headings use Baloo 2 and no request leaves our origin', async ({ page, bas
   }
   expect(foreign).toEqual([]);
 });
+
+test('the owl logo shows on every route and the board stays above the fold on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['#/', '#/play', '#/finns-inte']) {
+    await page.goto(`./${route}`);
+    const logo = page.getByTestId('brand-owl');
+    await expect(logo).toBeVisible();
+    expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.getByText('Schackugglan', { exact: true }).first()).toBeVisible();
+  }
+
+  await page.goto('./#/play');
+  const board = page.locator('cg-board');
+  await expect(board).toBeVisible();
+  const box = await board.boundingBox();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { BrandMark } from '../../components/BrandMark';
 import { buttonClasses, Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Board } from './board/Board';
@@ -42,6 +43,7 @@ export function GameScreen() {
       />
 
       <aside className="flex w-full flex-col gap-4 rounded-xl border-2 border-border bg-surface p-4 sm:p-6 landscape:max-w-sm landscape:flex-1">
+        <BrandMark />
         <h1 className="text-2xl font-extrabold">{t('play.title')}</h1>
 
         {/* Read aloud by screen readers after every move, and shown to everyone. */}

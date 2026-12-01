@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { BrandMark } from '../components/BrandMark';
 import { Card } from '../components/Card';
 
 export function NotFound() {
   const { t } = useTranslation();
   return (
     <Card className="flex flex-col items-center gap-4 text-center">
+      <BrandMark />
       <h1 className="text-3xl font-extrabold">{t('errors.notFound.title')}</h1>
       <p className="text-ink-muted">{t('errors.notFound.body')}</p>
       <Link
