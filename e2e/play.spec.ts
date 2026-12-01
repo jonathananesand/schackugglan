@@ -50,6 +50,7 @@ test('the owl is beside the status, not inside the live region', async ({ page }
 
 test('the back button is the one control beside the board, and it leads to the start page', async ({
   page,
+  browserName,
 }) => {
   await expect(page.getByRole('button', { name: 'Meny' })).toHaveCount(0);
   const back = page.getByRole('button', { name: 'Tillbaka', exact: true });
@@ -58,7 +59,10 @@ test('the back button is the one control beside the board, and it leads to the s
 
   // Tab reaches it: nothing before it in the page takes focus.
   await page.locator('body').click({ position: { x: 1, y: 1 } });
-  await page.keyboard.press('Tab');
+  // Safari on a Mac skips buttons with a plain Tab (it takes Option+Tab), unlike every other browser.
+  await page.keyboard.press(
+    browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+  );
   await expect(back).toBeFocused();
 
   await page.keyboard.press('Enter');
