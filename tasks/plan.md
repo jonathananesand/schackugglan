@@ -30,6 +30,11 @@ T1 toolchain
  │     │     └── T4 Playwright + Stockfish smoke on sub-path   ← fail-fast risk spike
  │     ├── T6 Adopt chessground, board component (human confirms on real tablet)
  │     └── T9 Profiles screen ── T10 Parent gate/area
+ ├── D1 brand ADR ─┬─ D2 icons + manifest ── D8 social preview + README
+ │                 └─ D3 tokens + fonts ── D4 logo ── D5 prototype ── B2 (human picks) ─┬─ D6 owl moods
+ │                                                                                      ├─ D7 icons
+ │                                                                                      └─ D9 board colours (if yes)
+ │                    (D1–D9 sit between Checkpoint B and T8; D6 also feeds T27)
  ├── T5 chess/ legal-move + result helpers ─┬─ T7 Board + game screen (two-player)
  │                                          └─ T17 Detectors ── T18 Hint logic ── T19 Hint UI ── T20 Coach
  ├── T8 storage + migrations ── T9, T15 autosave/finished games
@@ -58,6 +63,19 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 - T6 Adopt chessground: board component, piece set, ADR (confirmed by the human on a real tablet at Checkpoint B)
 - T7 Board and two-player game screen
 - **Checkpoint B:** two people can play a full legal game on a tablet
+
+### Slice 1b+: Design identity (before T8)
+- D1 Brand ADR, glossary and plan amendments
+- D2 Icons, manifest and meta tags
+- D3 Tokens and fonts
+- D4 Logo lockup in the shell
+- D5 Prototype: kid-appeal variants (throwaway)
+- **Checkpoint B2:** the user, ideally with the kids, picks a variant
+- D6 Owl component and moods
+- D7 Interface icons
+- D8 Social preview, OG image and README
+- D9 Board colours (only if the user says yes)
+- **Final check:** all five commands green, screenshots, no off-origin request
 
 ### Slice 1c: Profiles and storage
 - T8 Storage layer and migrations
@@ -94,7 +112,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 - T24 Exercise schema and `validate:lessons`
 - T25 Lesson runner
 - T26 Progress path, stars and unlock rules
-- T27 Owl mascot and feedback
+- T27 Owl feedback in lessons (the owl itself is D6)
 - T28 Content: Stage 0 and placement
 - T29 Content: Stage 1 (two batches)
 - T30 Content: Stage 2 (two batches)

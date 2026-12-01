@@ -74,6 +74,79 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 
 ---
 
+## Slice 1b+: Design identity (D1–D9)
+
+Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-brand-identity.md`. Restyle and add imagery only: no new features, routes, settings or game logic. One commit per task, made after the user approves it, never pushed without a yes. Every task keeps `npm run lint`, `typecheck`, `test`, `build` and `e2e` green and adds no request to another origin.
+
+- [ ] **D1: Brand ADR, glossary and plan amendments** (XS)
+  - ADR `0003`, `GLOSSARY.md` (owl, mood, owl event, coach, hint), `SPEC.md` visual direction, this list, T21 and T27 changes.
+  - Acceptance: the user approves the amendments. Docs only.
+  - Skill: domain-modeling.
+  - Files: `docs/decisions/0003-brand-identity.md`, `GLOSSARY.md`, `SPEC.md`, `tasks/*`
+
+- [ ] **D2: Icons, manifest and meta tags** (S) — handoff phase 1
+  - Create `public/` with `favicon.svg`, `app-icon.svg`, every PNG in `docs/design/assets/png/` and `manifest.webmanifest`. `index.html`: `lang="sv"`, icon links, apple-touch-icon, manifest, theme-color, description, Open Graph and Twitter tags, all through `%BASE_URL%`. No service worker.
+  - Acceptance: the built site at `/schackugglan/` serves every icon with 200. `e2e/brand.spec.ts` asserts the favicon, manifest and theme-color tags exist and their local URLs load. `og:image` stays absolute and is not fetched by the test.
+  - Verify: `npm run e2e`.
+  - Depends on: D1
+  - Files: `public/*`, `index.html`, `e2e/brand.spec.ts`
+
+- [ ] **D3: Tokens and fonts** (M) — handoff phase 2
+  - Remap `src/styles/tokens.css` to the brand palette using the existing semantic names, adding semantic tokens where the brand needs more (feedback green, soft surface). Add `@fontsource/baloo-2` 800 (Latin) for headings and keep the variable Nunito. List hard-coded colours or fonts that have no obvious mapping instead of guessing.
+  - Acceptance: `tokens.test.ts` still passes and covers the new pairs at 4.5:1 or better. An e2e request listener sees no request to another origin. Before and after screenshots of every route at 1280 and 390 px.
+  - Verify: `npm test`, `npm run e2e`, screenshots.
+  - Depends on: D1
+  - Files: `src/styles/tokens.css`, `src/styles/tokens.test.ts`, `package.json`, `e2e/brand.spec.ts`
+
+- [ ] **D4: Logo lockup in the shell** (S) — handoff phase 3
+  - `BrandMark` component (owl SVG imported as a hashed URL, word "Schackugglan" in Baloo 2 800, Midnatt). Owl hero on Home (160 to 240 px). Compact logo (40 to 56 px) beside the `h1` in the play aside. `alt=""` when the word is visible beside it.
+  - Acceptance: the logo shows on every route and the board does not move on a 390×844 viewport.
+  - Verify: screenshots at 390×844 and 1280, e2e.
+  - Depends on: D3
+  - Files: `src/assets/brand/*`, `src/components/BrandMark.tsx`, `src/app/HomePage.tsx`, `src/features/play/GameScreen.tsx`
+
+- [ ] **D5: Prototype, kid-appeal variants** (M, throwaway) — new
+  - Three radically different variants of Home and the play side panel, switchable with `?variant=`. They differ in owl size and placement, speech-bubble style and how playful the layout is, and can show both board colourings so D9 is decided on what it looks like. Lives on a throwaway branch, not main. The user, ideally with the kids, picks one.
+  - Acceptance: one command starts it. The verdict and the question it answered go into ADR 0003 and the commit. Main keeps only the chosen variant's decisions.
+  - Skill: prototype (UI branch).
+  - Depends on: D4
+
+### Checkpoint B2: design chosen
+- [ ] **User picks a variant** (ideally after the kids have tried them on a tablet or laptop). ADR 0003 moves from provisional to accepted. **Human review.**
+
+- [ ] **D6: Owl component and moods** (M, TDD) — handoff phase 4
+  - `Owl` takes `mood` and `size`, imports all five SVGs so switching never flashes, and sets `data-mood`. Event-to-mood mapping as a pure function: `neutral` in play, `hurra` on checkmate, `glad` on Home and a drawn game, nothing for ordinary moves. Placed beside the status text, not inside the live region. 140 to 180 px on desktop, 72 to 96 px on a phone. A hop of at most 250 ms on a mood change, `transform` only, off under `prefers-reduced-motion`. Alt text through i18n, decorative beside text.
+  - Acceptance: unit tests cover the mapping. An e2e plays Scholar's mate through the keyboard path and asserts the owl goes from `neutral` to `hurra`. `tanker` and `oj` exist but are unconnected, and the summary says why.
+  - Verify: `npm test`, `npm run e2e`.
+  - Skills: tdd, codebase-design.
+  - Depends on: B2
+  - Files: `src/components/Owl.tsx`, `src/features/play/owl-mood.ts`, `src/i18n/*.json`, tests, `e2e/play.spec.ts`
+
+- [ ] **D7: Interface icons** (S) — handoff phase 5
+  - One `Icon` component that inlines the SVG with `?raw`, `aria-hidden`, 20 px inline or 24 px in toolbars. Mapping: Home "Spela två" and "Nytt parti" use `spela`, "Vänd brädan" uses `vand-bradet`, "Till startsidan" uses `hem`. Visible labels stay and buttons stay at least 48×48. No `pokal` or `stjarna` yet. Icons for controls that do not exist yet are not added.
+  - Acceptance: every mapped control shows its icon, e2e finds the same buttons by the same names, no control lost its name.
+  - Verify: `npm run e2e`, screenshots.
+  - Skill: codebase-design.
+  - Depends on: B2
+  - Files: `src/components/Icon.tsx`, `src/assets/brand/icons/*`, `GameScreen.tsx`, `HomePage.tsx`, `NotFound.tsx`
+
+- [ ] **D8: Social preview, OG image and README** (S) — handoff phase 6
+  - `npm run brand:social` renders `docs/design/social-preview.png` and `public/og-image.png`, pointed at the variable Nunito file and passing the repo's lint. Logo at the top of `README.md`. Tell the user to upload `social-preview.png` under GitHub › Settings › General › Social preview.
+  - Acceptance: both images exist at the right sizes, `og-image.png` is served from the built site, lint passes.
+  - Depends on: D2, D3
+  - Files: `package.json`, `docs/design/scripts/render-social-preview.mjs`, `public/og-image.png`, `README.md`
+
+- [ ] **D9: Board colours** (S) — handoff phase 7, **only if the user says yes at B2**
+  - Recolour `cg-board` (the brief proposes `#FFF3CF` light and `#7C8DD6` dark) through tokens. Check that last-move, check, selected-square and legal-move highlights are clearly visible on both square colours. Screenshots for the user. The pieces stay.
+  - Acceptance: highlights are visible on both colours and use shape as well as colour.
+  - Depends on: B2
+  - Files: `src/styles/tokens.css`, `src/features/play/board/board.css`
+
+### Final check and summary
+- [ ] All five commands pass. Screenshots of every route at 1280 and 390 px next to `docs/design/reference/overview.png`. No request leaves the origin. Every control reachable by Tab with a visible focus ring. Nothing animates under reduced motion. A summary phase by phase: icons per control, mood events connected and not, colours left alone, icons drawn, the GitHub social-preview upload. **Human review before T8.**
+
+---
+
 ## Slice 1c: Profiles and storage
 
 - [ ] **T8: Storage layer and migrations** (M, TDD)
@@ -197,11 +270,11 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 ## Slice 1g: Offline and polish
 
 - [ ] **T21: PWA and offline** (M)
-  - `vite-plugin-pwa` with manifest, icons, precache of everything including WASM. Update prompt that does not interrupt a game.
+  - `vite-plugin-pwa` with precache of everything including WASM. Update prompt that does not interrupt a game. The manifest and icons already exist from D2 (`public/manifest.webmanifest`): reuse them, do not generate a second manifest.
   - Acceptance: after one visit, the app works with the network off, including playing vs the engine. Works from the sub-path. Installable on Android Chrome.
   - Verify: Playwright offline test against `preview` with the real base path (spec criterion). Manual on devices.
   - Depends on: T13 (and T4)
-  - Files: `vite.config.ts`, `public/icons/*`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
+  - Files: `vite.config.ts`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
 
 - [ ] **T22: Sounds and install guides** (S)
   - CC0 move, capture and check sounds with a mute toggle (per profile). Parent area: Android "Installera" button (`beforeinstallprompt`) and an iPad "Lägg till på hemskärmen" guide with the eviction warning.
@@ -247,12 +320,12 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Depends on: T25, T8
   - Files: `src/features/lessons/ProgressPath.tsx`, `unlock.ts`, `src/storage/progress-repo.ts`, `migrations.ts`, tests
 
-- [ ] **T27: Owl mascot and feedback** (S)
-  - SVG owl with a few states (neutral, happy, thinking), used in play and lessons. Positive and neutral feedback strings only.
-  - Acceptance: reduced-motion respected, all text via i18n, owl is decorative (`aria-hidden`) with text carried by the bubble.
-  - Verify: visual check, axe.
-  - Depends on: T25
-  - Files: `src/assets/owl/*`, `src/components/Owl.tsx`, `sv.json`
+- [ ] **T27: Owl feedback in lessons** (XS)
+  - The owl component, its five moods and reduced-motion handling come from D6 (see ADR 0003). This task only wires moods into the lesson runner: `glad` on a correct step, `hurra` on a finished lesson, `tanker` while a hint is shown. Positive and neutral feedback strings only.
+  - Acceptance: all text via i18n, owl is decorative (`aria-hidden`) with text carried by the bubble, a wrong move never gets `oj`.
+  - Verify: unit test of the mapping, visual check, axe.
+  - Depends on: T25, D6
+  - Files: `src/features/lessons/*`, `src/features/play/owl-mood.ts`, `sv.json`
 
 - [ ] **T28: Content: Stage 0 and placement check** (M)
   - 2–3 warm-up lessons (board, moves, capture) and a placement check that can skip to Stage 1 or 2. User reviews Swedish text.
