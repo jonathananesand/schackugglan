@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Owl } from '../../components/Owl';
@@ -16,13 +17,15 @@ import { PromotionDialog } from './PromotionDialog';
 /** One game at a time: against the computer, or two people sharing the device. */
 export function GameScreen() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const game = useGame();
   const { view, orientation, opponent, engineFailed, tryMove } = game;
   const awake = useEngineStatus((state) => state.awake);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [dismissedGame, setDismissedGame] = useState<string | null>(null);
-  // A visit with no game under way starts by choosing who to play.
-  const [choosing, setChoosing] = useState(() => useGame.getState().moves.length === 0);
+  // Every visit starts by choosing who to play, even with a game still in memory. New games are
+  // started from the start page, so leaving the chooser without starting goes back there.
+  const [choosing, setChoosing] = useState(true);
 
   const over = view.result.status !== 'ongoing';
   const resultText = describeResult(t, view.result);
@@ -112,7 +115,7 @@ export function GameScreen() {
       />
       <NewGameDialog
         open={choosing}
-        onOpenChange={setChoosing}
+        onOpenChange={(open) => !open && void navigate('/')}
         onStart={(chosen) => {
           game.newGame(chosen);
           setChoosing(false);

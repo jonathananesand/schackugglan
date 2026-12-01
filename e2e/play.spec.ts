@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dismissSetup, move, newGame, openPlay, setupDialog, startGame } from './helpers';
+import { move, newGame, openPlay, setupDialog, startGame } from './helpers';
 
 // Whole games through the real screen, played by tapping the board like a child would.
 
@@ -11,7 +11,7 @@ test('home links to the game', async ({ page }) => {
   await page.goto('#/');
   await page.getByRole('link', { name: 'Spela' }).click();
   await expect(setupDialog(page)).toBeVisible(); // who to play comes first
-  await dismissSetup(page);
+  await startGame(page);
   await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeVisible();
 });
 

@@ -59,14 +59,6 @@ export async function startGame(
   await expect(dialog).toBeHidden();
 }
 
-/** Closes the "Nytt parti" dialog without starting anything: the game for two is ready. */
-export async function dismissSetup(page: Page) {
-  const dialog = setupDialog(page);
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Stäng' }).click();
-  await expect(dialog).toBeHidden();
-}
-
 /** Opens #/play and starts a game for two on one device. */
 export async function openPlay(page: Page) {
   await page.goto('#/play');

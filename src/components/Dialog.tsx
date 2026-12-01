@@ -26,7 +26,7 @@ export function Dialog({ open, onOpenChange, title, description, children, trigg
         <RadixDialog.Content
           // Radix warns when there is no description. Opt out explicitly when we have none.
           {...(description ? {} : { 'aria-describedby': undefined })}
-          className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 border-border bg-surface p-6 focus:outline-none"
+          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border-2 border-border bg-surface p-6 focus:outline-none"
         >
           <RadixDialog.Title className="text-2xl font-extrabold">{title}</RadixDialog.Title>
           {description && (
