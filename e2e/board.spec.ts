@@ -119,3 +119,20 @@ test('squares are large enough to hit, and the page does not scroll sideways', a
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the rank numbers and file letters sit in the middle of their squares', async ({ page }) => {
+  for (let n = 1; n <= 8; n++) {
+    const label = await page.locator('coords.ranks coord', { hasText: String(n) }).boundingBox();
+    const square = await squareCentre(page, `a${n}`);
+    if (!label) throw new Error(`Rank ${n} has no label`);
+    expect(Math.abs(label.y + label.height / 2 - square.y)).toBeLessThanOrEqual(2);
+  }
+  for (const letter of 'abcdefgh') {
+    const label = await page
+      .locator('coords.files coord', { hasText: letter.toUpperCase() })
+      .boundingBox();
+    const square = await squareCentre(page, `${letter}1`);
+    if (!label) throw new Error(`File ${letter} has no label`);
+    expect(Math.abs(label.x + label.width / 2 - square.x)).toBeLessThanOrEqual(2);
+  }
+});

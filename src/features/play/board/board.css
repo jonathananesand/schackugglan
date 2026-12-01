@@ -78,6 +78,15 @@ cg-board square.check {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/*
+ * Chessground nudges the rank numbers down by 39% so they sit in the corner of a square. We keep
+ * them outside the board and centred on the square, like the file letters. The extra class beats
+ * its `coords.ranks coord` rule whatever the order the stylesheets load in.
+ */
+.cg-wrap coords.ranks coord,
+.cg-wrap coords.files coord {
   transform: none;
 }
 
