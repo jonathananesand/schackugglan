@@ -137,6 +137,7 @@ Use the icons on controls that already exist. Mapping:
 | `ljud.svg`, `ljud-av.svg` | Sound on / sound off |
 | `installningar.svg` | Inställningar (settings) |
 | `hem.svg` | Hem / start |
+| `tillbaka.svg` | Tillbaka (icon-only back button on the play screen) |
 | `spela.svg` | Spela (play against the computer, new game) |
 | `lektioner.svg` | Lektioner (lessons) |
 | `pussel.svg` | Pussel / taktik (puzzles) |

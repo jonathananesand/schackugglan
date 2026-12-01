@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Icon, type IconName } from './Icon';
 
-const NAMES: IconName[] = ['hem', 'meny', 'spela', 'vand-bradet'];
+const NAMES: IconName[] = ['hem', 'meny', 'spela', 'tillbaka', 'vand-bradet'];
 
 describe('Icon', () => {
   it.each(NAMES)('draws %s as a hidden inline svg that takes the text colour', (name) => {
@@ -15,7 +15,7 @@ describe('Icon', () => {
   });
 
   it('carries no text of its own', () => {
-    const { container } = render(<Icon name="vand-bradet" />);
+    const { container } = render(<Icon name="tillbaka" />);
     const svg = container.querySelector('svg')!;
     expect(svg).not.toHaveAttribute('aria-label');
     expect(svg).not.toHaveAttribute('role');
