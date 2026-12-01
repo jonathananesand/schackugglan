@@ -22,6 +22,14 @@ const sizes = {
   lg: 'px-7 py-3 text-xl',
 };
 
+/** The button look, for things that are links but should look like buttons. */
+export function buttonClasses(
+  variant: keyof typeof variants = 'primary',
+  size: keyof typeof sizes = 'md',
+) {
+  return cx(base, variants[variant], sizes[size]);
+}
+
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -29,11 +37,5 @@ export function Button({
   className,
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      type={type}
-      className={cx(base, variants[variant], sizes[size], className)}
-      {...props}
-    />
-  );
+  return <button type={type} className={cx(buttonClasses(variant, size), className)} {...props} />;
 }

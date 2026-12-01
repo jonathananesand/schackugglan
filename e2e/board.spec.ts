@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Exercises the board on #/board-check with real pointer and touch input, on desktop and on the
+// Exercises the board on #/play with real pointer and touch input, on desktop and on the
 // tablet projects (see playwright.config.ts). Squares are addressed by their centre on screen.
 
 async function squareCentre(page: Page, square: string, flipped = false) {
@@ -22,7 +22,7 @@ async function tap(page: Page, square: string, flipped = false) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('#/board-check');
+  await page.goto('#/play');
   await expect(page.locator('cg-board piece')).toHaveCount(32);
 });
 
@@ -30,16 +30,16 @@ test('tap a piece, see where it can go, tap a square to move', async ({ page }) 
   await tap(page, 'e2');
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(2); // e3 and e4
   await tap(page, 'e4');
-  await expect(page.getByTestId('board-status')).toHaveText('Svart på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
   await expect(page.locator('cg-board square.last-move')).toHaveCount(2);
 });
 
 test('tapping a square that is not a legal move does not move', async ({ page }) => {
   await tap(page, 'e2');
   await tap(page, 'e5');
-  await expect(page.getByTestId('board-status')).toHaveText('Vit på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
   await tap(page, 'e7'); // not White's piece
-  await expect(page.getByTestId('board-status')).toHaveText('Vit på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
 });
 
 test('both sides can move in turn and a game can end in checkmate', async ({ page }) => {
@@ -52,9 +52,10 @@ test('both sides can move in turn and a game can end in checkmate', async ({ pag
   ] as const) {
     await tap(page, from);
     await tap(page, to);
-    await expect(status).toHaveText(next); // the board hands over once the app has updated
+    await expect(status).toContainText(next); // the board hands over once the app has updated
   }
   // The board is locked once the game is over.
+  await page.getByRole('dialog').getByRole('button', { name: 'Stäng' }).click();
   await tap(page, 'a2');
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(0);
 });
@@ -67,7 +68,7 @@ test('flipping the board turns it around and taps still hit the right squares', 
   await tap(page, 'e2', true);
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(2);
   await tap(page, 'e4', true);
-  await expect(page.getByTestId('board-status')).toHaveText('Svart på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
 });
 
 test('a piece can be dragged to its square with the pointer', async ({ page, hasTouch }) => {
@@ -79,7 +80,7 @@ test('a piece can be dragged to its square with the pointer', async ({ page, has
   await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
   await page.mouse.move(to.x, to.y, { steps: 5 });
   await page.mouse.up();
-  await expect(page.getByTestId('board-status')).toHaveText('Svart på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
 });
 
 test('a piece can be dragged with a finger', async ({ page, browserName, hasTouch }) => {
@@ -104,7 +105,7 @@ test('a piece can be dragged with a finger', async ({ page, browserName, hasTouc
     );
   }
   await touch('touchEnd');
-  await expect(page.getByTestId('board-status')).toHaveText('Svart på tur');
+  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
 });
 
 test('squares are large enough to hit, and the page does not scroll sideways', async ({ page }) => {

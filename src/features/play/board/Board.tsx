@@ -15,6 +15,8 @@ export interface BoardProps {
   lastMove?: readonly [string, string];
   /** Called after the player moves a piece. The parent decides what is legal and updates `fen`. */
   onMove: (from: string, to: string) => void;
+  /** Accessible name for the board. */
+  label?: string;
   className?: string;
 }
 
@@ -24,7 +26,15 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
  * The only place that knows about chessground. It shows `fen` and reports moves; every rule
  * (legal moves, promotion, results) comes from src/chess. See docs/decisions/0002-board-library.md.
  */
-export function Board({ fen, orientation, movableColor, lastMove, onMove, className }: BoardProps) {
+export function Board({
+  fen,
+  orientation,
+  movableColor,
+  lastMove,
+  onMove,
+  label,
+  className,
+}: BoardProps) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Api | null>(null);
   const onMoveRef = useRef(onMove);
@@ -75,7 +85,7 @@ export function Board({ fen, orientation, movableColor, lastMove, onMove, classN
   // The wrapper leaves room on the left and bottom for the coordinates, which chessground draws
   // outside the board. The host inside it is the square board.
   return (
-    <div className={className}>
+    <div className={className} {...(label && { role: 'group', 'aria-label': label })}>
       <div ref={host} className="mb-5 ml-5 aspect-square" />
     </div>
   );

@@ -31,13 +31,70 @@
     "ok": "Motorn svarar",
     "failed": "Motorn startade inte"
   },
-  "boardCheck": {
-    "title": "Brädtest",
+  "play": {
+    "title": "Spela två",
+    "back": "Till startsidan",
+    "boardLabel": "Schackbräde",
+    "side": {
+      "white": "Vit",
+      "black": "Svart"
+    },
+    "turn": {
+      "white": "Vit på tur",
+      "black": "Svart på tur"
+    },
+    "piece": {
+      "p": "bonden",
+      "n": "springaren",
+      "b": "löparen",
+      "r": "tornet",
+      "q": "damen",
+      "k": "kungen"
+    },
+    "pieceA": {
+      "p": "en bonde",
+      "n": "en springare",
+      "b": "en löpare",
+      "r": "ett torn",
+      "q": "en dam",
+      "k": "en kung"
+    },
+    "announce": {
+      "move": "{{side}} flyttade {{piece}} från {{from}} till {{to}}.",
+      "capture": "{{side}} tog {{captured}} med {{piece}} på {{to}}.",
+      "castleShort": "{{side}} gjorde kort rockad.",
+      "castleLong": "{{side}} gjorde lång rockad.",
+      "promoted": "Bonden blev {{piece}}.",
+      "check": "Schack.",
+      "mate": "Schackmatt."
+    },
+    "result": {
+      "checkmate": "Schackmatt! {{winner}} vann.",
+      "stalemate": "Patt. Ingen kan flytta, så det blir remi.",
+      "insufficientMaterial": "Remi. Det finns för få pjäser kvar för att ge matt.",
+      "threefoldRepetition": "Remi. Samma ställning har kommit tre gånger.",
+      "fiftyMove": "Remi. Femtio drag har gått utan att något hänt."
+    },
+    "gameOver": {
+      "title": "Partiet är slut"
+    },
+    "newGame": "Nytt parti",
     "flip": "Vänd brädan",
-    "reset": "Börja om",
-    "whiteToMove": "Vit på tur",
-    "blackToMove": "Svart på tur",
-    "checkmate": "Schackmatt!",
-    "draw": "Remi"
+    "promotion": {
+      "title": "Välj en pjäs",
+      "description": "Bonden har kommit fram! Vad vill du att den ska bli?",
+      "q": "Dam",
+      "r": "Torn",
+      "b": "Löpare",
+      "n": "Springare"
+    },
+    "keyboard": {
+      "summary": "Flytta med tangentbordet",
+      "from": "Flytta från",
+      "to": "Flytta till",
+      "choose": "Välj ruta",
+      "go": "Flytta",
+      "option": "{{square}}, {{piece}}"
+    }
   }
 }

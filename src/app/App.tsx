@@ -9,8 +9,8 @@ const EngineCheckPage = lazy(() =>
   import('./EngineCheckPage').then((m) => ({ default: m.EngineCheckPage })),
 );
 
-const BoardCheckPage = lazy(() =>
-  import('./BoardCheckPage').then((m) => ({ default: m.BoardCheckPage })),
+const GameScreen = lazy(() =>
+  import('../features/play/GameScreen').then((m) => ({ default: m.GameScreen })),
 );
 
 function AppShell() {
@@ -25,6 +25,15 @@ export function App() {
   return (
     <ErrorBoundary>
       <Routes>
+        {/* The game screen lays out the whole page itself, so it sits outside the shell. */}
+        <Route
+          path="play"
+          element={
+            <Suspense fallback={null}>
+              <GameScreen />
+            </Suspense>
+          }
+        />
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
           <Route
@@ -32,14 +41,6 @@ export function App() {
             element={
               <Suspense fallback={null}>
                 <EngineCheckPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="board-check"
-            element={
-              <Suspense fallback={null}>
-                <BoardCheckPage />
               </Suspense>
             }
           />

@@ -32,7 +32,7 @@ Use **`chessground` 9.2.1** (the board of lichess.org) behind one React componen
 
 | What | Size |
 | --- | --- |
-| Board chunk (chessground, Board, trial page), JS | 67.6 KB, 23.2 KB gzip |
+| Board chunk (chessground, Board, trial page), JS, at T6 | 67.6 KB, 23.2 KB gzip |
 | Board CSS (includes the 12 embedded piece SVGs) | 15.4 KB, 4.0 KB gzip |
 | Entry bundle | 319.6 KB (unchanged by the board) |
 
@@ -53,8 +53,8 @@ Tablets are comfortably above the 48 px tap-target goal. A 360 px phone cannot b
 
 ## Known gaps and risks
 
-1. **Keyboard and screen readers.** Chessground is pointer-only: pieces cannot be reached with the keyboard and nothing is announced. The spec requires keyboard and screen-reader use (WCAG 2.1 AA). The plan is an accessible alternative beside the board (select a piece and a destination from lists, or type a move), plus an `aria-live` announcement of each move. Added to T7 and T23.
+1. **Keyboard and screen readers.** Chessground is pointer-only: pieces cannot be reached with the keyboard and nothing is announced. The spec requires keyboard and screen-reader use (WCAG 2.1 AA). **Handled in T7:** a "Flytta med tangentbordet" panel beside the board (pick a piece and a destination from two lists, then Flytta) and an `aria-live` sentence for every move. The board itself stays pointer-only. T23 checks the whole path with axe.
 2. **Touch drag on iPad is not tested.** Playwright can script a finger drag only in Chromium. Tap-to-move is tested on the iPad profile, drag-on-iPad is a real-device item for Checkpoint B.
-3. **Out of sync after an ignored move.** The board moves the piece itself, then calls `onMove`. The parent must answer by changing `fen`. If it does not (for example while a promotion picker is open), the board shows a move the app has not made. T7 must re-set the same position in that case. There is also a short gap between the move and React's update during which a very fast second tap is ignored, which the e2e test waits out. A person cannot tap that quickly.
-4. **Trial page.** `#/board-check` is a throwaway page with no links to it, and always promotes to a queen. T7 replaces it with the real game screen.
+3. **Out of sync after an ignored move.** The board moves the piece itself, then calls `onMove`, and the parent must answer by changing the position. T7 handles the case where it cannot answer yet (a promotion piece is still to be chosen) by locking the board, which makes it re-apply the real position, so the pawn snaps back until a piece is chosen. A cancelled picker therefore leaves the board correct. A very fast second tap in the gap before React updates is ignored, which the e2e test waits out. A person cannot tap that quickly.
+4. **Trial page.** The throwaway `#/board-check` page was replaced by the real game screen at `#/play` in T7. `e2e/board.spec.ts` now runs against it.
 5. **Real tablets.** Touch feel, drag distance, accidental taps by a 6-year-old and iPad Safari quirks need the kids' tablets (Checkpoint B). If the board feels wrong, the choice is reversible because it sits behind one component.

@@ -31,13 +31,70 @@
     "ok": "The engine answers",
     "failed": "The engine did not start"
   },
-  "boardCheck": {
-    "title": "Board check",
+  "play": {
+    "title": "Play two",
+    "back": "Back to start",
+    "boardLabel": "Chess board",
+    "side": {
+      "white": "White",
+      "black": "Black"
+    },
+    "turn": {
+      "white": "White to move",
+      "black": "Black to move"
+    },
+    "piece": {
+      "p": "the pawn",
+      "n": "the knight",
+      "b": "the bishop",
+      "r": "the rook",
+      "q": "the queen",
+      "k": "the king"
+    },
+    "pieceA": {
+      "p": "a pawn",
+      "n": "a knight",
+      "b": "a bishop",
+      "r": "a rook",
+      "q": "a queen",
+      "k": "a king"
+    },
+    "announce": {
+      "move": "{{side}} moved {{piece}} from {{from}} to {{to}}.",
+      "capture": "{{side}} captured {{captured}} with {{piece}} on {{to}}.",
+      "castleShort": "{{side}} castled kingside.",
+      "castleLong": "{{side}} castled queenside.",
+      "promoted": "The pawn became {{piece}}.",
+      "check": "Check.",
+      "mate": "Checkmate."
+    },
+    "result": {
+      "checkmate": "Checkmate! {{winner}} wins.",
+      "stalemate": "Stalemate. Nobody can move, so it is a draw.",
+      "insufficientMaterial": "A draw. There are too few pieces left to checkmate.",
+      "threefoldRepetition": "A draw. The same position has come up three times.",
+      "fiftyMove": "A draw. Fifty moves have passed with nothing happening."
+    },
+    "gameOver": {
+      "title": "The game is over"
+    },
+    "newGame": "New game",
     "flip": "Flip the board",
-    "reset": "Start over",
-    "whiteToMove": "White to move",
-    "blackToMove": "Black to move",
-    "checkmate": "Checkmate!",
-    "draw": "Draw"
+    "promotion": {
+      "title": "Choose a piece",
+      "description": "The pawn has made it! What should it become?",
+      "q": "Queen",
+      "r": "Rook",
+      "b": "Bishop",
+      "n": "Knight"
+    },
+    "keyboard": {
+      "summary": "Move with the keyboard",
+      "from": "Move from",
+      "to": "Move to",
+      "choose": "Choose a square",
+      "go": "Move",
+      "option": "{{square}}, {{piece}}"
+    }
   }
 }

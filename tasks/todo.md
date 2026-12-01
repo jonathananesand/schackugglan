@@ -60,12 +60,13 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Files: `docs/decisions/0002-board-library.md`, `src/features/play/board/*` (component and trial page)
   - Done 2026-12-01: `chessground` 9.2.1, cburnett pieces (GPLv2+), board chunk 67.6 KB (23.2 KB gzip) plus 15.4 KB CSS, lazy-loaded. `Board` takes `fen`, `orientation`, `movableColor`, `lastMove`, `onMove`. Trial page at `#/board-check`, `e2e/board.spec.ts` on five projects. Squares are 60 to 67 px on tablets and 37 px on a 360 px phone. **Chessground is pointer-only, so T7 and T23 need a keyboard and screen-reader path** (see the ADR). Provisional until Checkpoint B.
 
-- [ ] **T7: Board and two-player game screen** (M)
+- [x] **T7: Board and two-player game screen** (M)
   - `Board` component wrapping the chosen library (tap and drag, legal dots, last-move highlight, flip, promotion picker). `useGame` Zustand store around chess.js. Game screen with landscape (board left, panel right) and portrait layouts. Game-over dialog.
   - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region. A keyboard and screen-reader way to make a move exists beside the board (chessground is pointer-only). When a move is held back, for example during promotion, the board is re-set to the real position.
   - Verify: unit tests for the store; Playwright test for a short game (Scholar's mate) and a promotion.
   - Depends on: T5, T6
   - Files: `src/features/play/Board.tsx`, `GameScreen.tsx`, `game-store.ts`, tests, `e2e/play.spec.ts`
+  - Done 2026-12-01: `#/play` (linked from the home page as "Spela två"). `zustand` 5.1.0 store (`tryMove` returns moved, promotion or illegal; `newGame`, `flip`; the view is rebuilt from the move list), Swedish and English move sentences in an `aria-live` region, promotion picker, game-over dialog, keyboard move panel. Landscape puts the board left and the panel right, portrait stacks them. Takebacks, resign and draw are T16. 73 unit tests, 45 e2e. The game chunk is 112.9 KB (38.2 KB gzip). The trial page is gone.
 
 ### Checkpoint B
 - [ ] Full game playable under DevTools tablet emulation. Tests, lint, deploy green.
