@@ -17,9 +17,9 @@ describe('Button', () => {
   });
 
   it('keeps tap targets at least 48px in every size', () => {
-    for (const size of ['md', 'lg'] as const) {
+    for (const size of ['md', 'lg', 'xl'] as const) {
       const { unmount } = render(<Button size={size}>Spela</Button>);
-      expect(screen.getByRole('button').className).toMatch(/min-h-12/);
+      expect(screen.getByRole('button').className).toMatch(/min-h-(12|20)\b/);
       unmount();
     }
   });

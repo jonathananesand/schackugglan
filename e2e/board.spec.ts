@@ -1,25 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { openMenu, squareCentre, tap } from './helpers';
 
 // Exercises the board on #/play with real pointer and touch input, on desktop and on the
 // tablet projects (see playwright.config.ts). Squares are addressed by their centre on screen.
-
-async function squareCentre(page: Page, square: string, flipped = false) {
-  const box = await page.locator('cg-board').boundingBox();
-  if (!box) throw new Error('The board is not visible');
-  const file = square.charCodeAt(0) - 'a'.charCodeAt(0);
-  const rank = Number(square[1]) - 1;
-  const size = box.width / 8;
-  const col = flipped ? 7 - file : file;
-  const row = flipped ? rank : 7 - rank;
-  return { x: box.x + (col + 0.5) * size, y: box.y + (row + 0.5) * size, size };
-}
-
-async function tap(page: Page, square: string, flipped = false) {
-  const { x, y } = await squareCentre(page, square, flipped);
-  const hasTouch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-  if (hasTouch) await page.touchscreen.tap(x, y);
-  else await page.mouse.click(x, y);
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('#/play');
@@ -63,7 +46,9 @@ test('both sides can move in turn and a game can end in checkmate', async ({ pag
 test('flipping the board turns it around and taps still hit the right squares', async ({
   page,
 }) => {
-  await page.getByRole('button', { name: 'Vänd brädan' }).click();
+  const menu = await openMenu(page);
+  await menu.getByRole('button', { name: 'Vänd brädan' }).click();
+  await expect(menu).toBeHidden();
   await expect(page.locator('coords.files')).toHaveClass(/black/); // files run h to a
   await tap(page, 'e2', true);
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(2);

@@ -114,7 +114,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 ### Checkpoint B2: design chosen
 - [x] **User picks a variant** — done 2026-12-01 after the kids tried it: Home B, play C with the green board, one Meny button, keyboard move panel removed. ADR 0003 is accepted. D6, D7, D9 and the new D10 build the winners.
 
-- [ ] **D6: Owl component and moods** (M, TDD) — handoff phase 4
+- [x] **D6: Owl component and moods** (M, TDD) — handoff phase 4, done 2026-12-01. Mood wired in play (`neutral` → `hurra` on mate, `glad` on a draw), `glad` on Home. `tanker` and `oj` exist and are not wired: there is no engine or hint yet, and `oj` would flag a child's move as wrong.
   - `Owl` takes `mood` and `size`, imports all five SVGs so switching never flashes, and sets `data-mood`. Event-to-mood mapping as a pure function: `neutral` in play, `hurra` on checkmate, `glad` on Home and a drawn game, nothing for ordinary moves. Placed beside the status text, not inside the live region (sizes are set by the chosen layouts in D10). A hop of at most 250 ms on a mood change, `transform` only, off under `prefers-reduced-motion`. Alt text through i18n, decorative beside text.
   - Acceptance: unit tests cover the mapping. An e2e plays Scholar's mate by tapping the board and asserts the owl goes from `neutral` to `hurra`. `tanker` and `oj` exist but are unconnected, and the summary says why.
   - Verify: `npm test`, `npm run e2e`.
@@ -142,7 +142,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: B2
   - Files: `src/styles/tokens.css`, `src/features/play/board/board.css`
 
-- [ ] **D10: Build the chosen layouts** (M) — new, from the B2 verdict
+- [x] **D10: Build the chosen layouts** (M) — new, from the B2 verdict, done 2026-12-01. Also: the tagline lost its full stop (user), and dialogs now sit above the board pieces (they were drawn on top of every dialog, a bug from before this task).
   - Home B: full-bleed Solros with the checker, `Owl` (glad) beside a huge title, one big play button, language switch. Home moves out of the centred `AppShell`. Play C: the board takes the room, the aside is a slim strip (owl, speech bubble with the `aria-live` status, one Meny button). The Meny dialog holds Vänd brädan, Nytt parti and Till startsidan. `MoveInput` and its i18n strings are deleted. `BrandMark` shrinks to the compact lockup used on the 404 page. e2e tests move through taps instead of the keyboard panel.
   - Decisions from the user's review of the prototype: the owl is larger than in the prototype (about 112 px on a phone, about 160 px beside the board), the Meny dialog holds exactly Vänd brädan, Nytt parti and Till startsidan, and there is one Meny button. The play screen shows the owl but no wordmark. Status text sits in a speech bubble with its tail towards the owl. Home leaves `AppShell` and the big play button becomes an `xl` Button size. e2e: a shared `e2e/helpers.ts` taps squares (as `board.spec.ts` already does), the "Nytt parti" clicks go through the Meny, and the drop-down test goes.
   - Acceptance: no horizontal scroll at 360, 768, 1024, 1440 and 740×360. Whole board visible in landscape. Every button 48 px or more. The status stays in one `aria-live` region and the owl is outside it. Owl goes `neutral` to `hurra` on Scholar's mate. No request leaves the origin.

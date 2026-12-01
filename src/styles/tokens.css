@@ -119,3 +119,14 @@
     @apply font-display font-extrabold;
   }
 }
+
+/* A faint checker for the sunny start screen, like the app icon. Colour comes from the ink token. */
+@utility brand-checker {
+  background-image: conic-gradient(
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 25%,
+    transparent 0 50%,
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 0 75%,
+    transparent 0
+  );
+  background-size: 120px 120px;
+}

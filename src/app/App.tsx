@@ -34,8 +34,9 @@ export function App() {
             </Suspense>
           }
         />
+        {/* The start screen fills the page with its own colour, so it sits outside the shell too. */}
+        <Route index element={<HomePage />} />
         <Route element={<AppShell />}>
-          <Route index element={<HomePage />} />
           <Route
             path="engine-check"
             element={

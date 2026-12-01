@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Schackugglan",
-    "tagline": "Learn chess with the owl."
+    "tagline": "Learn chess with the owl"
   },
   "common": {
     "close": "Close",
@@ -95,13 +95,9 @@
       "b": "Bishop",
       "n": "Knight"
     },
-    "keyboard": {
-      "summary": "Move with the keyboard",
-      "from": "Move from",
-      "to": "Move to",
-      "choose": "Choose a square",
-      "go": "Move",
-      "option": "{{square}}, {{piece}}"
+    "menu": {
+      "button": "Menu",
+      "title": "Menu"
     }
   }
 }

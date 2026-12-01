@@ -17,13 +17,13 @@ describe('App', () => {
   it('shows the home page in Swedish by default', () => {
     renderAt('/');
     expect(screen.getByRole('heading', { level: 1, name: 'Schackugglan' })).toBeInTheDocument();
-    expect(screen.getByText('Lär dig schack med ugglan.')).toBeInTheDocument();
+    expect(screen.getByText('Lär dig schack med ugglan')).toBeInTheDocument();
   });
 
   it('switches the visible text when the language changes', async () => {
     renderAt('/');
     await userEvent.click(screen.getByRole('button', { name: 'English' }));
-    expect(screen.getByText('Learn chess with the owl.')).toBeInTheDocument();
+    expect(screen.getByText('Learn chess with the owl')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Svenska' })).toHaveAttribute(
       'aria-pressed',

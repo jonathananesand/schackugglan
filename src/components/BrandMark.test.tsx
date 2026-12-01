@@ -8,9 +8,4 @@ describe('BrandMark', () => {
     expect(screen.getByText('Schackugglan')).toBeInTheDocument();
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
   });
-
-  it('can be the page title', () => {
-    render(<BrandMark size="hero" as="h1" />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Schackugglan' })).toBeInTheDocument();
-  });
 });

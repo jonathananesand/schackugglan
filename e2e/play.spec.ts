@@ -1,17 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { move, newGame, openMenu } from './helpers';
 
-// Whole games through the real screen. Moves are made with the keyboard path (two drop-downs),
-// which is also how a screen-reader user plays, so it needs no pointer.
-
-async function move(page: Page, from: string, to: string) {
-  const details = page.locator('details');
-  if (!(await details.evaluate((el: HTMLDetailsElement) => el.open))) {
-    await details.locator('summary').click();
-  }
-  await page.getByLabel('Flytta från').selectOption(from);
-  await page.getByLabel('Flytta till').selectOption(to);
-  await page.getByRole('button', { name: 'Flytta', exact: true }).click();
-}
+// Whole games through the real screen, played by tapping the board like a child would.
 
 test.beforeEach(async ({ page }) => {
   await page.goto('#/play');
@@ -26,6 +16,8 @@ test('home links to the game', async ({ page }) => {
 
 test("Scholar's mate ends the game, announces it and offers a new game", async ({ page }) => {
   const status = page.getByTestId('board-status');
+  const owl = page.getByTestId('owl');
+  await expect(owl).toHaveAttribute('data-mood', 'neutral');
   for (const [from, to] of [
     ['e2', 'e4'],
     ['e7', 'e5'],
@@ -38,12 +30,65 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
     await move(page, from, to);
   }
   await expect(status).toContainText('Schackmatt! Vit vann.');
+  await expect(owl).toHaveAttribute('data-mood', 'hurra');
   const dialog = page.getByRole('dialog', { name: 'Partiet är slut' });
   await expect(dialog).toContainText('Schackmatt! Vit vann.');
   await dialog.getByRole('button', { name: 'Nytt parti' }).click();
   await expect(dialog).toBeHidden();
   await expect(status).toContainText('Vit på tur');
   await expect(page.locator('cg-board piece')).toHaveCount(32);
+  await expect(owl).toHaveAttribute('data-mood', 'neutral');
+});
+
+test('the owl is beside the status, not inside the live region', async ({ page }) => {
+  await expect(page.getByTestId('owl')).toBeVisible();
+  await expect(page.getByTestId('board-status').getByTestId('owl')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Spela två', level: 1 })).toBeAttached();
+});
+
+test('the Meny button holds flip, new game and the way home, and each closes it', async ({
+  page,
+}) => {
+  const menu = await openMenu(page);
+  await expect(menu.getByRole('button', { name: 'Vänd brädan' })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Nytt parti' })).toBeVisible();
+  await expect(menu.getByRole('link', { name: 'Till startsidan' })).toBeVisible();
+  // Nothing from the old panel is left on the screen.
+  await expect(page.getByText('Flytta med tangentbordet')).toHaveCount(0);
+
+  await menu.getByRole('button', { name: 'Vänd brädan' }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('coords.files')).toHaveClass(/black/);
+
+  await move(page, 'e2', 'e4', { flipped: true });
+  await newGame(page);
+  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
+
+  await (await openMenu(page)).getByRole('link', { name: 'Till startsidan' }).click();
+  await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
+});
+
+test('a dialog and its overlay are stacked above the board pieces', async ({ page }) => {
+  // Pieces ignore the pointer, so a hit test cannot tell. Compare the stacking order instead:
+  // they used to be drawn on top of the dialog.
+  const menu = await openMenu(page);
+  const piece = await page
+    .locator('cg-board piece')
+    .first()
+    .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  const dialog = await menu.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  const overlay = await page
+    .locator('[data-state="open"].fixed.inset-0')
+    .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  expect(dialog).toBeGreaterThan(piece);
+  expect(overlay).toBeGreaterThan(piece);
+});
+
+test('escape closes the menu and puts focus back on the button', async ({ page }) => {
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Meny' })).toBeFocused();
 });
 
 test('the last move is spoken in full, with captures', async ({ page }) => {
@@ -71,7 +116,7 @@ test('a pawn that reaches the last rank asks what it should become', async ({ pa
     ['a6', 'a5'],
     ['h7', 'g8'],
   ] as const) {
-    await move(page, from, to);
+    await move(page, from, to, { promotion: from === 'h7' && to === 'g8' });
   }
   const picker = page.getByRole('dialog', { name: 'Välj en pjäs' });
   await expect(picker).toBeVisible();
@@ -96,14 +141,14 @@ test('closing the promotion picker puts the pawn back and nothing is lost', asyn
     ['a6', 'a5'],
     ['h7', 'g8'],
   ] as const) {
-    await move(page, from, to);
+    await move(page, from, to, { promotion: from === 'h7' && to === 'g8' });
   }
   const picker = page.getByRole('dialog', { name: 'Välj en pjäs' });
   await picker.getByRole('button', { name: 'Stäng' }).click();
   await expect(picker).toBeHidden();
   await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
   // The same move can be tried again.
-  await move(page, 'h7', 'g8');
+  await move(page, 'h7', 'g8', { promotion: true });
   await page
     .getByRole('dialog', { name: 'Välj en pjäs' })
     .getByRole('button', { name: /Dam/ })
@@ -125,7 +170,7 @@ test('castling and en passant work through the screen', async ({ page }) => {
     'Vit tog en bonde med bonden på d6.',
   );
 
-  await page.getByRole('button', { name: 'Nytt parti' }).click();
+  await newGame(page);
   for (const [from, to] of [
     ['e2', 'e4'],
     ['e7', 'e5'],
@@ -138,19 +183,6 @@ test('castling and en passant work through the screen', async ({ page }) => {
     await move(page, from, to);
   }
   await expect(page.getByTestId('board-status')).toContainText('Vit gjorde kort rockad.');
-});
-
-test('the move drop-downs only offer legal squares', async ({ page }) => {
-  await page.locator('summary').click();
-  const from = page.getByLabel('Flytta från');
-  await expect(from.locator('option')).toHaveCount(1 + 10); // "choose" plus 8 pawns and 2 knights
-  await from.selectOption('g1');
-  await expect(page.getByLabel('Flytta till').locator('option')).toHaveText([
-    'Välj ruta',
-    'f3',
-    'h3',
-  ]);
-  await expect(page.getByRole('button', { name: 'Flytta', exact: true })).toBeDisabled();
 });
 
 for (const [width, height] of [

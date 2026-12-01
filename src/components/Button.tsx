@@ -3,11 +3,11 @@ import { cx } from './cx';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary';
-  size?: 'md' | 'lg';
+  size?: 'md' | 'lg' | 'xl';
 };
 
 const base =
-  'inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-lg font-bold transition-colors ' +
+  'inline-flex min-w-12 items-center justify-center gap-2 font-bold transition-colors ' +
   'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -16,10 +16,11 @@ const variants = {
   secondary: 'border-2 border-border bg-surface text-ink hover:bg-surface-alt',
 };
 
-// Both sizes keep min-h-12 (48px). The large size grows with padding and text.
+// Every size is at least 48px tall. The sizes also set the rounding: the biggest one is a pill.
 const sizes = {
-  md: 'px-5 py-2 text-base',
-  lg: 'px-7 py-3 text-xl',
+  md: 'min-h-12 rounded-lg px-5 py-2 text-base',
+  lg: 'min-h-12 rounded-lg px-7 py-3 text-xl',
+  xl: 'min-h-20 rounded-full px-12 py-4 text-3xl shadow-[0_6px_0_var(--color-primary-hover)]',
 };
 
 /** The button look, for things that are links but should look like buttons. */

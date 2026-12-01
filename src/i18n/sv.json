@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "Schackugglan",
-    "tagline": "Lär dig schack med ugglan."
+    "tagline": "Lär dig schack med ugglan"
   },
   "common": {
     "close": "Stäng",
@@ -95,13 +95,9 @@
       "b": "Löpare",
       "n": "Springare"
     },
-    "keyboard": {
-      "summary": "Flytta med tangentbordet",
-      "from": "Flytta från",
-      "to": "Flytta till",
-      "choose": "Välj ruta",
-      "go": "Flytta",
-      "option": "{{square}}, {{piece}}"
+    "menu": {
+      "button": "Meny",
+      "title": "Meny"
     }
   }
 }

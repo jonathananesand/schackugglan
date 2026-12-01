@@ -73,16 +73,19 @@ test('headings use Baloo 2 and no request leaves our origin', async ({ page, bas
   expect(foreign).toEqual([]);
 });
 
-test('the owl logo shows on every route and the board stays above the fold on a phone', async ({
-  page,
-}) => {
+test('the owl shows on every route and the word on the start and 404 pages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ['#/', '#/play', '#/finns-inte']) {
+  for (const [route, wordmark] of [
+    ['#/', true],
+    ['#/play', false],
+    ['#/finns-inte', true],
+  ] as const) {
     await page.goto(`./${route}`);
-    const logo = page.getByTestId('brand-owl');
-    await expect(logo).toBeVisible();
-    expect(await logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(page.getByText('Schackugglan', { exact: true }).first()).toBeVisible();
+    const owl = page.getByTestId('owl').first();
+    await expect(owl).toBeVisible();
+    expect(await owl.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    // The play screen gives its room to the board, so it has the owl but not the word.
+    await expect(page.getByText('Schackugglan', { exact: true })).toHaveCount(wordmark ? 1 : 0);
   }
 
   await page.goto('./#/play');
@@ -91,4 +94,19 @@ test('the owl logo shows on every route and the board stays above the fold on a 
   const box = await board.boundingBox();
   expect(box!.y + box!.height).toBeLessThanOrEqual(844);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('every button and link on the screens is at least 48px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const route of ['#/', '#/play', '#/finns-inte']) {
+    await page.goto(`./${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+    const small = await page.locator('button, a[href]').evaluateAll((els) =>
+      els
+        .map((el) => ({ name: el.textContent?.trim(), box: el.getBoundingClientRect() }))
+        .filter(({ box }) => box.width > 0 && (box.height < 47.5 || box.width < 47.5))
+        .map(({ name, box }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`),
+    );
+    expect(small, route).toEqual([]);
+  }
 });

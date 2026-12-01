@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
-import { BrandMark } from '../../components/BrandMark';
-import { buttonClasses, Button } from '../../components/Button';
+import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
+import { Owl } from '../../components/Owl';
+import { SpeechBubble } from '../../components/SpeechBubble';
 import { Board } from './board/Board';
 import { describeMove, describeResult } from './describe';
 import { useGame, type PromotionPiece } from './game-store';
-import { MoveInput } from './MoveInput';
+import { GameMenu } from './GameMenu';
+import { moodForResult } from './owl-mood';
 import { PromotionDialog } from './PromotionDialog';
 
 /** Two players share one device. The opponent from the engine arrives in T13. */
@@ -31,10 +32,10 @@ export function GameScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-4 p-3 sm:p-6 landscape:flex-row landscape:items-start landscape:gap-8 landscape:[@media(min-height:700px)]:items-center">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6">
       <Board
         label={t('play.boardLabel')}
-        className="w-full max-w-[min(100%,calc(100dvh-14rem))] landscape:max-w-[min(62%,calc(100dvh-3rem))]"
+        className="w-full max-w-[min(100%,calc(100dvh-15rem))] landscape:max-w-[calc(100dvh-3.5rem)]"
         fen={view.fen}
         orientation={orientation}
         movableColor={over || pending ? 'none' : 'both'}
@@ -42,30 +43,22 @@ export function GameScreen() {
         onMove={onBoardMove}
       />
 
-      <aside className="flex w-full flex-col gap-4 rounded-xl border-2 border-border bg-surface p-4 sm:p-6 landscape:max-w-sm landscape:flex-1">
-        <BrandMark />
-        <h1 className="text-2xl font-extrabold">{t('play.title')}</h1>
-
-        {/* Read aloud by screen readers after every move, and shown to everyone. */}
-        <div role="status" aria-live="polite" data-testid="board-status" className="min-h-24">
-          <p className="text-xl font-bold">{over ? resultText : t(`play.turn.${view.turn}`)}</p>
-          {lastText && <p className="text-ink-muted">{lastText}</p>}
+      <aside className="flex w-full max-w-md flex-col gap-3 landscape:w-52 landscape:shrink-0">
+        <h1 className="sr-only">{t('play.title')}</h1>
+        <div className="flex items-start gap-3 landscape:flex-col landscape:items-center">
+          <Owl
+            mood={moodForResult(view.result)}
+            className="size-28 landscape:size-24 landscape:[@media(min-height:560px)]:size-40"
+          />
+          <SpeechBubble className="min-h-20 flex-1 landscape:w-full">
+            {/* Read aloud by screen readers after every move, and shown to everyone. The owl stays outside it. */}
+            <div role="status" aria-live="polite" data-testid="board-status">
+              <p className="text-lg font-bold">{over ? resultText : t(`play.turn.${view.turn}`)}</p>
+              {lastText && <p className="text-ink-muted">{lastText}</p>}
+            </div>
+          </SpeechBubble>
         </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={flip}>
-            {t('play.flip')}
-          </Button>
-          <Button variant={over ? 'primary' : 'secondary'} onClick={newGame}>
-            {t('play.newGame')}
-          </Button>
-        </div>
-
-        <MoveInput fen={view.fen} disabled={over || pending !== null} onMove={onBoardMove} />
-
-        <Link to="/" className={buttonClasses('secondary')}>
-          {t('play.back')}
-        </Link>
+        <GameMenu onFlip={flip} onNewGame={newGame} />
       </aside>
 
       <PromotionDialog
