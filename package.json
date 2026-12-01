@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && node scripts/check-lockfile.mjs",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit"
   },
