@@ -75,11 +75,10 @@ interface GameStore {
   tryMove: (from: string, to: string, promotion?: PromotionPiece) => MoveOutcome;
   /**
    * Starts again from the initial position, against the computer or (with no opponent) a friend.
-   * Against the computer the board turns so the child is at the bottom. In a game for two it
-   * stays turned the way it is.
+   * Against the computer the board turns so the child is at the bottom. In a game for two White
+   * is at the bottom: nothing on the screen turns the board, so it must not keep an old turn.
    */
   newGame: (opponent?: Opponent | null) => void;
-  flip: () => void;
   /**
    * If it is the computer's turn, asks `choose` for its move and plays it. Safe to call whenever
    * the screen changes: it does nothing on the child's turn, after the game ends, while an
@@ -144,16 +143,14 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   newGame: (opponent = null) =>
-    set((state) => ({
+    set({
       moves: [],
       view: replay([]).view,
       opponent,
       thinking: false,
       engineFailed: false,
-      orientation: opponent ? (opponent.plays === 'white' ? 'black' : 'white') : state.orientation,
-    })),
-
-  flip: () => set((state) => ({ orientation: state.orientation === 'white' ? 'black' : 'white' })),
+      orientation: opponent?.plays === 'white' ? 'black' : 'white',
+    }),
 
   requestEngineMove: async (choose) => {
     const { moves, view, opponent, thinking, engineFailed } = get();

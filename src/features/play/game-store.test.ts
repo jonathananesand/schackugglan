@@ -82,13 +82,11 @@ describe('game store', () => {
     expect(game().view.result).toEqual({ status: 'draw', reason: 'threefold-repetition' });
   });
 
-  it('flips the board without touching the game, and keeps it across a new game', () => {
-    play('e2e4');
-    game().flip();
+  it('puts White at the bottom of a game for two, even after a game as Black', () => {
+    game().newGame({ plays: 'white', level: 1 });
     expect(game().orientation).toBe('black');
-    expect(game().view.turn).toBe('black');
     game().newGame();
-    expect(game().orientation).toBe('black');
+    expect(game().orientation).toBe('white');
     expect(game().view.fen).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   });
 

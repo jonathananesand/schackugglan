@@ -58,8 +58,7 @@ test('the engine files are not downloaded until the computer is asked to play', 
   await move(page, 'e2', 'e4');
   expect(engineRequests, 'a game for two or the start page must not load the engine').toEqual([]);
 
-  await page.getByRole('button', { name: 'Meny' }).click();
-  await page.getByRole('button', { name: 'Nytt parti' }).click();
+  await page.reload();
   await startGame(page, 'Mus');
   await move(page, 'e2', 'e4');
   await expect(status(page)).toContainText('Din tur', ENGINE_REPLY);

@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Icon, type IconName } from './Icon';
 
-const NAMES: IconName[] = ['hem', 'meny', 'spela', 'tillbaka', 'vand-bradet'];
+const NAMES: IconName[] = ['spela', 'tillbaka'];
 
 describe('Icon', () => {
   it.each(NAMES)('draws %s as a hidden inline svg that takes the text colour', (name) => {
@@ -22,7 +22,7 @@ describe('Icon', () => {
   });
 
   it('takes its size from the class', () => {
-    const { container } = render(<Icon name="meny" className="size-9" />);
+    const { container } = render(<Icon name="spela" className="size-9" />);
     expect(container.firstElementChild).toHaveClass('size-9');
   });
 });

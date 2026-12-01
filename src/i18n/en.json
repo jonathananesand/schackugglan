@@ -33,7 +33,6 @@
   },
   "play": {
     "title": "Play",
-    "back": "Back to start",
     "backLabel": "Back",
     "boardLabel": "Chess board",
     "side": {
@@ -80,7 +79,6 @@
       "title": "The game is over"
     },
     "newGame": "New game",
-    "flip": "Flip the board",
     "promotion": {
       "title": "Choose a piece",
       "description": "The pawn has made it! What should it become?",
@@ -88,10 +86,6 @@
       "r": "Rook",
       "b": "Bishop",
       "n": "Knight"
-    },
-    "menu": {
-      "button": "Menu",
-      "title": "Menu"
     },
     "you": "Your move",
     "thinking": "The owl is thinking…",

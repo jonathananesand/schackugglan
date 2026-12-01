@@ -5,10 +5,10 @@ import { Dialog } from '../../components/Dialog';
 import { Owl } from '../../components/Owl';
 import { SpeechBubble } from '../../components/SpeechBubble';
 import { Board } from './board/Board';
+import { BackButton } from './BackButton';
 import { describeMove, describeResult } from './describe';
 import { chooseEngineMove, useEngineStatus } from './engine-player';
 import { useGame, type PromotionPiece } from './game-store';
-import { GameMenu } from './GameMenu';
 import { NewGameDialog } from './NewGameDialog';
 import { moodForGame } from './owl-mood';
 import { PromotionDialog } from './PromotionDialog';
@@ -17,7 +17,7 @@ import { PromotionDialog } from './PromotionDialog';
 export function GameScreen() {
   const { t } = useTranslation();
   const game = useGame();
-  const { view, orientation, opponent, engineFailed, tryMove, flip } = game;
+  const { view, orientation, opponent, engineFailed, tryMove } = game;
   const awake = useEngineStatus((state) => state.awake);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [dismissedGame, setDismissedGame] = useState<string | null>(null);
@@ -61,6 +61,7 @@ export function GameScreen() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6">
+      <BackButton className="absolute top-2 left-2 z-10" />
       <Board
         label={t('play.boardLabel')}
         className="w-full max-w-[min(100%,calc(100dvh-15rem))] landscape:max-w-[calc(100dvh-3.5rem)]"
@@ -97,7 +98,6 @@ export function GameScreen() {
             </Button>
           </div>
         )}
-        <GameMenu onFlip={flip} onNewGame={() => setChoosing(true)} />
       </aside>
 
       <PromotionDialog

@@ -33,7 +33,6 @@
   },
   "play": {
     "title": "Spela",
-    "back": "Till startsidan",
     "backLabel": "Tillbaka",
     "boardLabel": "Schackbräde",
     "side": {
@@ -80,7 +79,6 @@
       "title": "Partiet är slut"
     },
     "newGame": "Nytt parti",
-    "flip": "Vänd brädan",
     "promotion": {
       "title": "Välj en pjäs",
       "description": "Bonden har kommit fram! Vad vill du att den ska bli?",
@@ -88,10 +86,6 @@
       "r": "Torn",
       "b": "Löpare",
       "n": "Springare"
-    },
-    "menu": {
-      "button": "Meny",
-      "title": "Meny"
     },
     "you": "Din tur",
     "thinking": "Ugglan tänker…",

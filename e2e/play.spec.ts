@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { dismissSetup, move, newGame, openMenu, openPlay, setupDialog, startGame } from './helpers';
+import { dismissSetup, move, newGame, openPlay, setupDialog, startGame } from './helpers';
 
 // Whole games through the real screen, played by tapping the board like a child would.
 
@@ -48,49 +48,40 @@ test('the owl is beside the status, not inside the live region', async ({ page }
   await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
-test('the Meny button holds flip, new game and the way home, and each closes it', async ({
+test('the back button is the one control beside the board, and it leads to the start page', async ({
   page,
 }) => {
-  const menu = await openMenu(page);
-  await expect(menu.getByRole('button', { name: 'Vänd brädan' })).toBeVisible();
-  await expect(menu.getByRole('button', { name: 'Nytt parti' })).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'Till startsidan' })).toBeVisible();
-  // Nothing from the old panel is left on the screen.
-  await expect(page.getByText('Flytta med tangentbordet')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Meny' })).toHaveCount(0);
+  const back = page.getByRole('button', { name: 'Tillbaka', exact: true });
+  await expect(back).toHaveAttribute('title', 'Tillbaka');
+  await expect(back).toHaveText(''); // an arrow only, no visible words
 
-  await menu.getByRole('button', { name: 'Vänd brädan' }).click();
-  await expect(menu).toBeHidden();
-  await expect(page.locator('coords.files')).toHaveClass(/black/);
+  // Tab reaches it: nothing before it in the page takes focus.
+  await page.locator('body').click({ position: { x: 1, y: 1 } });
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
 
-  await move(page, 'e2', 'e4', { flipped: true });
-  await newGame(page);
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
-
-  await (await openMenu(page)).getByRole('link', { name: 'Till startsidan' }).click();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/#\/$/);
 });
 
 test('a dialog and its overlay are stacked above the board pieces', async ({ page }) => {
   // Pieces ignore the pointer, so a hit test cannot tell. Compare the stacking order instead:
-  // they used to be drawn on top of the dialog.
-  const menu = await openMenu(page);
+  // they used to be drawn on top of the dialog. A reload opens the "Nytt parti" dialog.
+  await page.reload();
+  const setup = setupDialog(page);
+  await expect(setup).toBeVisible();
   const piece = await page
     .locator('cg-board piece')
     .first()
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
-  const dialog = await menu.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  const dialog = await setup.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
   const overlay = await page
     .locator('[data-state="open"].fixed.inset-0')
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
   expect(dialog).toBeGreaterThan(piece);
   expect(overlay).toBeGreaterThan(piece);
-});
-
-test('escape closes the menu and puts focus back on the button', async ({ page }) => {
-  await openMenu(page);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Meny' })).toBeFocused();
 });
 
 test('the last move is spoken in full, with captures', async ({ page }) => {
