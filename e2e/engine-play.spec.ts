@@ -23,9 +23,11 @@ test('the computer answers the child’s moves, with a legal move each time', as
   await moveAndAwaitReply(page, 'e2', 'e4');
   await expect(status(page)).toContainText('Svart flyttade');
   await moveAndAwaitReply(page, 'g1', 'f3');
-  await expect(status(page)).toContainText('Svart flyttade');
-  // 32 pieces at the start, none captured in four plies of an opening.
-  await expect(page.locator('cg-board piece')).toHaveCount(32);
+  // The weakest animal plays at random, so after 1.e4 Nf3 it may take the e4 pawn: "tog" is as good as "flyttade".
+  await expect(status(page)).toContainText(/Svart (flyttade|tog)/);
+  // 32 pieces at the start; at most one has been captured in four plies.
+  const pieces = await page.locator('cg-board piece').count();
+  expect([31, 32]).toContain(pieces);
 });
 
 test('a child who plays Black sees the board turned and the computer opening', async ({ page }) => {
