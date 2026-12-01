@@ -52,16 +52,17 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Files: `src/chess/moves.ts`, `src/chess/result.ts`, tests
   - Done 2026-12-01: `chess.js` 1.4.0 (BSD-2-Clause, exact-pinned). `legalDestinations(fen, square)`, `isPromotion(fen, from, to)` and `gameResult({fen} | {pgn})` returning `ongoing`, `checkmate` (with winner) or `draw` (stalemate, insufficient-material, threefold-repetition, fifty-move). Threefold needs the move history, so it only works from a PGN, not a FEN. Resignation and agreed draws are T16. 22 tests.
 
-- [ ] **T6: Board library trial and decision** (S)
-  - Minimal throwaway page with `chessground` and `react-chessboard`: tap-to-move, drag, dots, flip, touch size, bundle size. Claude tests both under Chrome DevTools touch emulation (tablet viewports). Pick the piece set (check license). Record in an ADR. Remove the loser.
+- [x] **T6: Adopt chessground: board component, piece set, ADR** (S)
+  - The user chose `chessground` (no comparison with `react-chessboard`). Install it, build a thin `Board` React component and a throwaway trial page: tap-to-move, drag, legal-move dots (from T5), flip, touch size, bundle size. Claude tests under Chrome DevTools touch emulation (tablet viewports). Pick the piece set (check license). Record in an ADR.
   - Acceptance: ADR states the choice, reasons, measured bundle sizes and piece-set license, and is marked "provisional until confirmed on a real tablet". The board sits behind one component so it is swappable.
   - Verify: DevTools emulation checks; user tries it on the kids' tablets at Checkpoint B.
   - Depends on: T2
-  - Files: `docs/decisions/0002-board-library.md`, `src/features/play/board/*` (trial)
+  - Files: `docs/decisions/0002-board-library.md`, `src/features/play/board/*` (component and trial page)
+  - Done 2026-12-01: `chessground` 9.2.1, cburnett pieces (GPLv2+), board chunk 67.6 KB (23.2 KB gzip) plus 15.4 KB CSS, lazy-loaded. `Board` takes `fen`, `orientation`, `movableColor`, `lastMove`, `onMove`. Trial page at `#/board-check`, `e2e/board.spec.ts` on five projects. Squares are 60 to 67 px on tablets and 37 px on a 360 px phone. **Chessground is pointer-only, so T7 and T23 need a keyboard and screen-reader path** (see the ADR). Provisional until Checkpoint B.
 
 - [ ] **T7: Board and two-player game screen** (M)
   - `Board` component wrapping the chosen library (tap and drag, legal dots, last-move highlight, flip, promotion picker). `useGame` Zustand store around chess.js. Game screen with landscape (board left, panel right) and portrait layouts. Game-over dialog.
-  - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region.
+  - Acceptance: a full legal game can be played on one device including castling, en passant and promotion. Illegal moves are impossible. No horizontal scroll at 360, 768, 1024, 1440px. Moves are announced in an `aria-live` region. A keyboard and screen-reader way to make a move exists beside the board (chessground is pointer-only). When a move is held back, for example during promotion, the board is re-set to the real position.
   - Verify: unit tests for the store; Playwright test for a short game (Scholar's mate) and a promotion.
   - Depends on: T5, T6
   - Files: `src/features/play/Board.tsx`, `GameScreen.tsx`, `game-store.ts`, tests, `e2e/play.spec.ts`
@@ -209,7 +210,7 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
   - Files: `src/assets/sounds/*`, `src/features/play/sounds.ts`, `src/features/parent/InstallGuide.tsx`, `docs/credits.md`
 
 - [ ] **T23: Accessibility and responsive pass** (M)
-  - Axe checks on every screen via Playwright, viewport matrix (360, 768, 1024, 1440; landscape and portrait tablet), `prefers-reduced-motion`, contrast audit of tokens, keyboard path through a game, empty/loading/error state review.
+  - Axe checks on every screen via Playwright, viewport matrix (360, 768, 1024, 1440; landscape and portrait tablet), `prefers-reduced-motion`, contrast audit of tokens, keyboard path through a game (including the move input from T7), empty/loading/error state review.
   - Acceptance: zero axe violations, contrast 4.5:1 or better, no horizontal scroll, tap targets 48px or larger.
   - Verify: `npm run e2e`.
   - Depends on: T22

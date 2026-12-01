@@ -71,7 +71,7 @@ Review of the kids' own games, an LLM or free-chat tutor, Lichess puzzle practic
 | Persistence | IndexedDB (profiles, progress, games, settings) |
 | Rules | chess.js (single source of truth for game state) |
 | Engine | Stockfish WASM, single-threaded lite build, Web Worker with a typed wrapper |
-| Board | `chessground` or `react-chessboard`, chosen after a trial on a real tablet |
+| Board | `chessground` (decided), confirmed on a real tablet at Checkpoint B |
 | Styling | Tailwind CSS v4 with semantic tokens (CSS variables), Radix UI primitives |
 | i18n | i18next (sv default, en) |
 | PWA | vite-plugin-pwa (precache everything, works offline after first visit) |
@@ -213,7 +213,7 @@ Then:
 ## Open Questions
 
 1. **License:** Stockfish and chessground are GPL-3.0, so GPL-3.0 is the likely license for the repo. **Decided: GPL-3.0.**
-2. **Board library:** `chessground` vs `react-chessboard`. Claude compares them under Chrome DevTools touch emulation (tap, drag, flip, tap-target size, bundle size). The user then confirms on a real tablet before the choice is final.
+2. **Board library:** **Decided: `chessground`** (the lichess.org board; GPL-3.0-or-later, no dependencies, plain DOM behind one React component). The user chose it over `react-chessboard` and skipped the comparison. Claude checks it under Chrome DevTools touch emulation (tap, drag, flip, tap-target size, bundle size), and the user confirms on a real tablet at Checkpoint B.
 3. **Piece set:** which open-licensed set (check the license of the chosen set).
 4. **Opponent weakening details:** exact Skill Level, depth and mistake-chance per level, tuned by playtesting with the kids.
 5. **Swedish terminology:** the research glossary comes from Swedish Wikipedia only. Terms to confirm: "dolk" (skewer), "passerad bonde", "matt i ett drag", "dubbelschack".

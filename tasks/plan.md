@@ -28,7 +28,7 @@ T1 toolchain
  ├── T2 shell + i18n + UI kit + tokens
  │     ├── T3 CI + Pages deploy (sub-path)
  │     │     └── T4 Playwright + Stockfish smoke on sub-path   ← fail-fast risk spike
- │     ├── T6 Board library trial → decision (human, real tablet)
+ │     ├── T6 Adopt chessground, board component (human confirms on real tablet)
  │     └── T9 Profiles screen ── T10 Parent gate/area
  ├── T5 chess/ legal-move + result helpers ─┬─ T7 Board + game screen (two-player)
  │                                          └─ T17 Detectors ── T18 Hint logic ── T19 Hint UI ── T20 Coach
@@ -55,7 +55,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 
 ### Slice 1b: Board
 - T5 Chess helpers (legal moves, result)
-- T6 Board library trial and ADR (needs the human on a real tablet)
+- T6 Adopt chessground: board component, piece set, ADR (confirmed by the human on a real tablet at Checkpoint B)
 - T7 Board and two-player game screen
 - **Checkpoint B:** two people can play a full legal game on a tablet
 
@@ -112,7 +112,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 | Stockfish WASM is slow or memory-heavy on the kids' tablets | High | Lite single-threaded build, lazy load, depth cap per level. Test on real devices at Checkpoint D. |
 | Level 1 is not weak enough, or is weak in unnatural ways (random-looking blunders) | High | Data-driven levels (T12), strength simulation (T14), playtest tuning. "Human-like" = prefers reasonable moves and sometimes misses captures, not random moves. |
 | Hint tiers 1–2 feel unhelpful when no detector fires | Med | Generic fallback question. Review the hint templates with the user. Log nothing; test with fixtures. |
-| Board library does not feel good with touch on iPad | Med | T6 trial on a real tablet before building on it. Wrap the board in one component so it is swappable. |
+| Board library does not feel good with touch on iPad | Med | Real-tablet check at Checkpoint B (T6 uses emulation only). Wrap the board in one component so it is swappable. |
 | iPad evicts IndexedDB after about a week | Med | Install guide (T22) and file backup (Slice 4). Documented, not solvable in code. |
 | Swedish copy quality | Med | One translation file, user reviews at each checkpoint. |
 | Hand-authored lesson content is the largest effort and could stall | Med | Validator catches data errors early. Content split in batches. Stage 0–2 only for v1. |

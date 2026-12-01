@@ -13,3 +13,27 @@ export function isPromotion(fen: string, from: Square, to: Square): boolean {
     .moves({ square: from, verbose: true })
     .some((move) => move.to === to && move.promotion !== undefined);
 }
+
+export interface PositionInfo {
+  turn: 'white' | 'black';
+  inCheck: boolean;
+  /** Every piece that can move, with the squares it can move to. Empty when the game is over. */
+  destinations: Map<Square, Square[]>;
+}
+
+/** What a board needs to know to show a position and accept moves. */
+export function positionInfo(fen: string): PositionInfo {
+  const game = new Chess(fen);
+  const destinations = new Map<Square, Square[]>();
+  for (const move of game.moves({ verbose: true })) {
+    const list = destinations.get(move.from) ?? [];
+    if (!list.includes(move.to)) list.push(move.to);
+    destinations.set(move.from, list);
+  }
+  for (const list of destinations.values()) list.sort();
+  return {
+    turn: game.turn() === 'w' ? 'white' : 'black',
+    inCheck: game.inCheck(),
+    destinations,
+  };
+}

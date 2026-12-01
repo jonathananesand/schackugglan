@@ -22,6 +22,22 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    // Touch devices run the board tests only: real touch events, tablet-sized screens.
+    {
+      name: 'android-tablet',
+      testMatch: /board\.spec\.ts/,
+      use: { ...devices['Galaxy Tab S9'] },
+    },
+    {
+      name: 'ipad',
+      testMatch: /board\.spec\.ts/,
+      use: { ...devices['iPad (gen 11)'] },
+    },
+    {
+      name: 'phone-360',
+      testMatch: /board\.spec\.ts/,
+      use: { ...devices['Galaxy S9+'], viewport: { width: 360, height: 740 } },
+    },
   ],
   webServer: deployedUrl
     ? undefined

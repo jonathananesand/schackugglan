@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPromotion, legalDestinations } from './moves';
+import { isPromotion, legalDestinations, positionInfo } from './moves';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -83,5 +83,29 @@ describe('isPromotion', () => {
     const pinned = '3b3k/4P3/8/6K1/8/8/8/8 w - - 0 1';
     expect(isPromotion(pinned, 'e7', 'e8')).toBe(false);
     expect(isPromotion(pinned, 'e7', 'd8')).toBe(true);
+  });
+});
+
+describe('positionInfo', () => {
+  it('describes whose turn it is and every legal move', () => {
+    const info = positionInfo(START);
+    expect(info.turn).toBe('white');
+    expect(info.inCheck).toBe(false);
+    expect(info.destinations.size).toBe(10); // 8 pawns and 2 knights can move
+    expect(info.destinations.get('g1')).toEqual(['f3', 'h3']);
+    expect(info.destinations.has('e1')).toBe(false);
+  });
+
+  it('knows about check, and about the other side to move', () => {
+    const info = positionInfo('4r1k1/8/8/1B6/8/8/3P4/4K3 w - - 0 1');
+    expect(info.inCheck).toBe(true);
+    expect([...info.destinations.keys()].sort()).toEqual(['b5', 'e1']);
+    expect(positionInfo('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1').turn).toBe(
+      'black',
+    );
+  });
+
+  it('has no moves when the game is over', () => {
+    expect(positionInfo('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1').destinations.size).toBe(0);
   });
 });

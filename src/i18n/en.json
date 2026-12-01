@@ -30,5 +30,14 @@
     "running": "The owl is waking up…",
     "ok": "The engine answers",
     "failed": "The engine did not start"
+  },
+  "boardCheck": {
+    "title": "Board check",
+    "flip": "Flip the board",
+    "reset": "Start over",
+    "whiteToMove": "White to move",
+    "blackToMove": "Black to move",
+    "checkmate": "Checkmate!",
+    "draw": "Draw"
   }
 }
