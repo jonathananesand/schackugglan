@@ -1,6 +1,6 @@
 // Renders the social preview / Open Graph images with Playwright (already a dev dependency).
 // Fonts come from the self-hosted @fontsource packages, inlined as data URIs, so no network is used.
-// Usage: node docs/design/scripts/render-social-preview.mjs
+// Usage: npm run brand:social
 // Adjust the paths below if the design folder lives somewhere other than docs/design/.
 import { readFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -12,10 +12,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const designDir = resolve(here, '..');
 const repoRoot = resolve(designDir, '../..');
 
+// Nunito is the variable font the app already ships, so one file covers every weight.
 const FONTS = [
-  ['Baloo 2', 800, '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2'],
-  ['Nunito', 600, '@fontsource/nunito/files/nunito-latin-600-normal.woff2'],
-  ['Nunito', 700, '@fontsource/nunito/files/nunito-latin-700-normal.woff2'],
+  ['Baloo 2', '800', '@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2'],
+  ['Nunito', '200 1000', '@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2'],
 ];
 
 const OUTPUTS = [

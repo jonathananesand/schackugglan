@@ -130,7 +130,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: B2
   - Files: `src/components/Icon.tsx`, `src/assets/brand/icons/*`, `GameScreen.tsx`, `HomePage.tsx`, `NotFound.tsx`
 
-- [ ] **D8: Social preview, OG image and README** (S) — handoff phase 6
+- [x] **D8: Social preview, OG image and README** (S) — handoff phase 6, done 2026-12-01. `npm run brand:social` uses the variable Nunito file. The user still has to upload `docs/design/social-preview.png` on GitHub.
   - `npm run brand:social` renders `docs/design/social-preview.png` and `public/og-image.png`, pointed at the variable Nunito file and passing the repo's lint. Logo at the top of `README.md`. Tell the user to upload `social-preview.png` under GitHub › Settings › General › Social preview.
   - Acceptance: both images exist at the right sizes, `og-image.png` is served from the built site, lint passes.
   - Depends on: D2, D3

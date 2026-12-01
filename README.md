@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/design/assets/logo-mark.svg" alt="Schackugglan" width="120" height="120">
+</p>
+
 # Schackugglan
 
 A free, open-source Swedish chess coach for kids. It runs in the browser with no backend, no accounts and no tracking.

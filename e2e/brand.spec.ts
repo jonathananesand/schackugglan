@@ -34,6 +34,12 @@ test('every icon link in the head loads from our own origin', async ({ page, bas
   }
 });
 
+test('the social image is served from the built site', async ({ page }) => {
+  const response = await page.request.get('./og-image.png');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toContain('image/png');
+});
+
 test('the manifest names the app and all its icons load', async ({ page }) => {
   const manifestUrl = await page
     .locator('link[rel="manifest"]')

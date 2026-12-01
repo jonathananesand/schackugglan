@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "brand:social": "node docs/design/scripts/render-social-preview.mjs",
     "lint": "eslint . && prettier --check . && node scripts/check-lockfile.mjs",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit"
