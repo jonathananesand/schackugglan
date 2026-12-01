@@ -83,9 +83,14 @@ export function Board({
   }, [fen, orientation, movableColor, lastMove]);
 
   // The wrapper leaves room on the left and bottom for the coordinates, which chessground draws
-  // outside the board. The host inside it is the square board.
+  // outside the board. The host inside it is the square board. The wrapper clips, because WebKit
+  // keeps the old scrollable overflow of the transformed pieces after the window gets smaller
+  // (turning a tablet, say) and the page would then scroll sideways.
   return (
-    <div className={className} {...(label && { role: 'group', 'aria-label': label })}>
+    <div
+      className={`overflow-clip ${className ?? ''}`}
+      {...(label && { role: 'group', 'aria-label': label })}
+    >
       <div ref={host} className="mb-5 ml-5 aspect-square" />
     </div>
   );

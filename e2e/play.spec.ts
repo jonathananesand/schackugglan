@@ -163,15 +163,26 @@ for (const [width, height] of [
   test(`the screen fits ${width}x${height} without sideways scrolling`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const board = page.locator('cg-board');
+    // The browser lays the page out again a moment after the resize, so wait for it to settle.
+    await expect
+      .poll(async () => {
+        const b = await board.boundingBox();
+        return b ? b.x + b.width : Infinity;
+      })
+      .toBeLessThanOrEqual(width);
     const box = await board.boundingBox();
     if (!box) throw new Error('The board is not visible');
     expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(width);
 
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          ),
+        { message: 'The page scrolls sideways' },
+      )
+      .toBeLessThanOrEqual(0);
 
     // Landscape: the panel sits beside the board and the whole board is on screen at once.
     // Portrait: the panel is below the board.
