@@ -65,6 +65,8 @@ describe('design tokens', () => {
     ['ink', 'surface'],
     ['ink-muted', 'page'],
     ['ink-muted', 'surface'],
+    ['ink', 'surface-alt'],
+    ['ink', 'accent'],
     ['on-primary', 'primary'],
     ['on-primary', 'primary-hover'],
     ['on-accent', 'accent'],
@@ -75,5 +77,10 @@ describe('design tokens', () => {
   it('has a focus color with at least 3:1 contrast against page and surface', () => {
     expect(contrast(colors['focus']!, colors['page']!)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors['focus']!, colors['surface']!)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('has a border color that a button outline can be seen by (3:1 on page and surface)', () => {
+    expect(contrast(colors['border']!, colors['page']!)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colors['border']!, colors['surface']!)).toBeGreaterThanOrEqual(3);
   });
 });

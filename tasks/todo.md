@@ -91,7 +91,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: D1
   - Files: `public/*`, `index.html`, `e2e/brand.spec.ts`
 
-- [ ] **D3: Tokens and fonts** (M) — handoff phase 2
+- [x] **D3: Tokens and fonts** (M) — handoff phase 2, done 2026-12-01. Brand palette on the existing semantic names, no new tokens (the feedback green and red are not needed yet, and red is banned for mistakes). `@fontsource/baloo-2` 5.3.0 (OFL-1.1), Latin and Latin Extended 800 only (34 kB), headings through a base rule. Left alone because the mapping is not obvious: the radius scale (brand 12/20/28 px vs ours 8/12/16/24), the brand type scale (18 px body), the board colours (D9), and the `--su-*` link and wing colours (no links or wing-coloured controls exist yet).
   - Remap `src/styles/tokens.css` to the brand palette using the existing semantic names, adding semantic tokens where the brand needs more (feedback green, soft surface). Add `@fontsource/baloo-2` 800 (Latin) for headings and keep the variable Nunito. List hard-coded colours or fonts that have no obvious mapping instead of guessing.
   - Acceptance: `tokens.test.ts` still passes and covers the new pairs at 4.5:1 or better. An e2e request listener sees no request to another origin. Before and after screenshots of every route at 1280 and 390 px.
   - Verify: `npm test`, `npm run e2e`, screenshots.

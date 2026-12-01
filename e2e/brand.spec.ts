@@ -48,3 +48,27 @@ test('the manifest names the app and all its icons load', async ({ page }) => {
     expect((await page.request.get(url)).status(), url).toBe(200);
   }
 });
+
+test('headings use Baloo 2 and no request leaves our origin', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL ?? '').origin;
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    if (!request.url().startsWith(origin) && !request.url().startsWith('data:')) {
+      foreign.push(request.url());
+    }
+  });
+
+  for (const route of ['#/', '#/play']) {
+    await page.goto(`./${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const heading = page.getByRole('heading', { level: 1 });
+    expect(await heading.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Baloo 2/);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family);
+    });
+    expect(loaded.join()).toContain('Baloo 2');
+    expect(loaded.join()).toContain('Nunito');
+  }
+  expect(foreign).toEqual([]);
+});
