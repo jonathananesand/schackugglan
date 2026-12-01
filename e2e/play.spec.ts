@@ -178,6 +178,38 @@ test('castling and en passant work through the screen', async ({ page }) => {
   await expect(page.getByTestId('board-status')).toContainText('Vit gjorde kort rockad.');
 });
 
+test('on a phone the owl is left of the bubble and the row is as wide as the board', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const owl = (await page.getByTestId('owl').boundingBox())!;
+  const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
+  const board = (await page.locator('cg-board').boundingBox())!;
+  expect(owl.width).toBe(128);
+  expect(owl.x + owl.width).toBeLessThanOrEqual(bubble.x);
+  expect(owl.y).toBeGreaterThan(board.y + board.height);
+  expect(owl.x).toBeLessThanOrEqual(board.x + 1);
+  expect(Math.abs(bubble.x + bubble.width - (board.x + board.width))).toBeLessThanOrEqual(16);
+});
+
+test('on a wide screen the coach stands to the right of the board, owl above bubble', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const owl = (await page.getByTestId('owl').boundingBox())!;
+  const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
+  const board = (await page.locator('cg-board').boundingBox())!;
+  expect(owl.width).toBe(240);
+  expect(bubble.width).toBe(340);
+  expect(owl.x).toBeGreaterThanOrEqual(board.x + board.width);
+  expect(owl.y + owl.height).toBeLessThanOrEqual(bubble.y + 1);
+  // The back button is in the corner, clear of the board.
+  const back = (await page.getByRole('button', { name: 'Tillbaka' }).boundingBox())!;
+  expect(back.x).toBeLessThan(16);
+  expect(back.y).toBeLessThan(16);
+  expect(back.x + back.width).toBeLessThanOrEqual(board.x);
+});
+
 for (const [width, height] of [
   [360, 740],
   [768, 1024],

@@ -60,7 +60,7 @@ export function GameScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6 wide:max-w-[80.25rem]">
       <BackButton className="absolute top-2 left-2 z-10" />
       <Board
         label={t('play.boardLabel')}
@@ -72,12 +72,17 @@ export function GameScreen() {
         onMove={onBoardMove}
       />
 
-      <aside className="flex w-full max-w-md flex-col gap-3 landscape:w-52 landscape:shrink-0">
+      {/*
+        The coach. Upright screens: a row as wide as the board (the 1.25rem is the room the board
+        keeps for its coordinates), owl on the left. Landscape: a narrow column beside the board,
+        owl on top. Wide landscape screens have room for a bigger owl in a wider column.
+      */}
+      <aside className="flex w-full max-w-[min(100%,calc(100dvh-15rem))] flex-col gap-3 pl-5 landscape:w-52 landscape:max-w-none landscape:shrink-0 landscape:pl-0 wide:w-85">
         <h1 className="sr-only">{t('play.title')}</h1>
-        <div className="flex items-start gap-3 landscape:flex-col landscape:items-center">
+        <div className="flex items-center gap-3 landscape:flex-col">
           <Owl
             mood={moodForGame(view.result, { thinking: engineToMove, engineFailed })}
-            className="size-28 landscape:size-24 landscape:[@media(min-height:560px)]:size-40"
+            className="portrait:size-32 portrait:min-[480px]:size-[150px] landscape:size-24 landscape:[@media(min-height:560px)]:size-40 wide:[@media(min-height:560px)]:size-60"
           />
           <SpeechBubble className="min-h-20 flex-1 landscape:w-full">
             {/* Read aloud by screen readers after every move, and shown to everyone. The owl stays outside it. */}
