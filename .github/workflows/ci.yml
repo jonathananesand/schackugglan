@@ -44,7 +44,20 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # The browsers are a big download, so keep them between runs. The key is the Playwright
+      # version: a new version means new browsers and a fresh download.
+      - id: playwright-version
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium webkit
+      # Cached browsers still need the system libraries they run on, which are not cached.
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium webkit
       # Playwright builds the site with the /schackugglan/ base path and serves it with `vite preview`.
       - run: npm run e2e
       - uses: actions/upload-artifact@v7
