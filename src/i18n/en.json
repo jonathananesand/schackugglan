@@ -31,15 +31,8 @@
       "home": "Back to start"
     }
   },
-  "engineCheck": {
-    "title": "Engine check",
-    "run": "Start the engine",
-    "running": "The owl is waking up…",
-    "ok": "The engine answers",
-    "failed": "The engine did not start"
-  },
   "play": {
-    "title": "Play two",
+    "title": "Play",
     "back": "Back to start",
     "boardLabel": "Chess board",
     "side": {
@@ -98,6 +91,28 @@
     "menu": {
       "button": "Menu",
       "title": "Menu"
+    },
+    "you": "Your move",
+    "thinking": "The owl is thinking…",
+    "waking": "The owl is waking up…",
+    "level": {
+      "1": "Mouse",
+      "2": "Rabbit",
+      "3": "Fox",
+      "4": "Bear",
+      "5": "Lion"
+    },
+    "setup": {
+      "title": "New game",
+      "opponent": "Who do you want to play?",
+      "friend": "A friend",
+      "color": "You play",
+      "start": "Start"
+    },
+    "engineFailed": {
+      "title": "The owl could not answer",
+      "body": "Something went wrong. Try again, or carry on with a friend.",
+      "withFriend": "Play with a friend"
     }
   }
 }

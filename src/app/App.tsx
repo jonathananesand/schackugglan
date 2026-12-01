@@ -5,10 +5,6 @@ import { HomePage } from './HomePage';
 import { NotFound } from './NotFound';
 
 // Loaded lazily so the engine and board code stay out of the first-screen bundle.
-const EngineCheckPage = lazy(() =>
-  import('./EngineCheckPage').then((m) => ({ default: m.EngineCheckPage })),
-);
-
 const GameScreen = lazy(() =>
   import('../features/play/GameScreen').then((m) => ({ default: m.GameScreen })),
 );
@@ -37,14 +33,6 @@ export function App() {
         {/* The start screen fills the page with its own colour, so it sits outside the shell too. */}
         <Route index element={<HomePage />} />
         <Route element={<AppShell />}>
-          <Route
-            path="engine-check"
-            element={
-              <Suspense fallback={null}>
-                <EngineCheckPage />
-              </Suspense>
-            }
-          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

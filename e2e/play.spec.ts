@@ -1,17 +1,18 @@
 import { expect, test } from '@playwright/test';
-import { move, newGame, openMenu } from './helpers';
+import { dismissSetup, move, newGame, openMenu, openPlay, setupDialog, startGame } from './helpers';
 
 // Whole games through the real screen, played by tapping the board like a child would.
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('#/play');
-  await expect(page.locator('cg-board piece')).toHaveCount(32);
+  await openPlay(page);
 });
 
 test('home links to the game', async ({ page }) => {
   await page.goto('#/');
-  await page.getByRole('link', { name: 'Spela två' }).click();
-  await expect(page.getByRole('heading', { name: 'Spela två', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'Spela' }).click();
+  await expect(setupDialog(page)).toBeVisible(); // who to play comes first
+  await dismissSetup(page);
+  await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeVisible();
 });
 
 test("Scholar's mate ends the game, announces it and offers a new game", async ({ page }) => {
@@ -35,6 +36,7 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
   await expect(dialog).toContainText('Schackmatt! Vit vann.');
   await dialog.getByRole('button', { name: 'Nytt parti' }).click();
   await expect(dialog).toBeHidden();
+  await startGame(page);
   await expect(status).toContainText('Vit på tur');
   await expect(page.locator('cg-board piece')).toHaveCount(32);
   await expect(owl).toHaveAttribute('data-mood', 'neutral');
@@ -43,7 +45,7 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
 test('the owl is beside the status, not inside the live region', async ({ page }) => {
   await expect(page.getByTestId('owl')).toBeVisible();
   await expect(page.getByTestId('board-status').getByTestId('owl')).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Spela två', level: 1 })).toBeAttached();
+  await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
 test('the Meny button holds flip, new game and the way home, and each closes it', async ({

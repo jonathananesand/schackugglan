@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { dismissSetup } from './helpers';
 
 // The icons, manifest and meta tags must resolve under the real base path (/schackugglan/).
 // og:image is an absolute URL on the production host, so it is checked for shape only.
@@ -66,6 +67,7 @@ test('headings use Baloo 2 and no request leaves our origin', async ({ page, bas
 
   for (const route of ['#/', '#/play']) {
     await page.goto(`./${route}`);
+    if (route === '#/play') await dismissSetup(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const heading = page.getByRole('heading', { level: 1 });
     expect(await heading.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/^"?Baloo 2/);
@@ -106,6 +108,7 @@ test('every button and link on the screens is at least 48px', async ({ page }) =
   await page.setViewportSize({ width: 360, height: 740 });
   for (const route of ['#/', '#/play', '#/finns-inte']) {
     await page.goto(`./${route}`);
+    if (route === '#/play') await dismissSetup(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
     const small = await page.locator('button, a[href]').evaluateAll((els) =>
       els

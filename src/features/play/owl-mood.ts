@@ -17,3 +17,18 @@ export function moodForResult(result: GameResult): OwlMood {
       return 'neutral';
   }
 }
+
+/**
+ * The mood while playing the computer. The game result still comes first. Otherwise the owl
+ * thinks while the engine works and says oj when it could not answer: both are things the app
+ * really does, unlike a child's blunder, which the owl never judges.
+ */
+export function moodForGame(
+  result: GameResult,
+  engine: { thinking: boolean; engineFailed: boolean },
+): OwlMood {
+  if (result.status !== 'ongoing') return moodForResult(result);
+  if (engine.engineFailed) return 'oj';
+  if (engine.thinking) return 'tanker';
+  return 'neutral';
+}

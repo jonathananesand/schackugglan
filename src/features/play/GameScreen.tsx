@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
@@ -6,21 +6,49 @@ import { Owl } from '../../components/Owl';
 import { SpeechBubble } from '../../components/SpeechBubble';
 import { Board } from './board/Board';
 import { describeMove, describeResult } from './describe';
+import { chooseEngineMove, useEngineStatus } from './engine-player';
 import { useGame, type PromotionPiece } from './game-store';
 import { GameMenu } from './GameMenu';
-import { moodForResult } from './owl-mood';
+import { NewGameDialog } from './NewGameDialog';
+import { moodForGame } from './owl-mood';
 import { PromotionDialog } from './PromotionDialog';
 
-/** Two players share one device. The opponent from the engine arrives in T13. */
+/** One game at a time: against the computer, or two people sharing the device. */
 export function GameScreen() {
   const { t } = useTranslation();
-  const { view, orientation, tryMove, newGame, flip } = useGame();
+  const game = useGame();
+  const { view, orientation, opponent, engineFailed, tryMove, flip } = game;
+  const awake = useEngineStatus((state) => state.awake);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [dismissedGame, setDismissedGame] = useState<string | null>(null);
+  // A visit with no game under way starts by choosing who to play.
+  const [choosing, setChoosing] = useState(() => useGame.getState().moves.length === 0);
 
   const over = view.result.status !== 'ongoing';
   const resultText = describeResult(t, view.result);
   const lastText = view.last ? describeMove(t, view.last) : '';
+  const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
+
+  // Whenever it may have become the computer's turn, ask. The store ignores calls it does not need.
+  const { requestEngineMove } = game;
+  useEffect(() => {
+    void requestEngineMove(chooseEngineMove);
+  }, [requestEngineMove, opponent, view.fen, engineFailed]);
+
+  let statusText = t(`play.turn.${view.turn}`);
+  if (over) statusText = resultText;
+  else if (engineFailed) statusText = t('play.engineFailed.title');
+  else if (engineToMove) statusText = t(awake ? 'play.thinking' : 'play.waking');
+  else if (opponent) statusText = t('play.you');
+
+  const movableColor =
+    over || pending || choosing || engineToMove || engineFailed
+      ? 'none'
+      : opponent
+        ? opponent.plays === 'white'
+          ? 'black'
+          : 'white'
+        : 'both';
 
   function onBoardMove(from: string, to: string) {
     if (tryMove(from, to) === 'promotion') setPending({ from, to });
@@ -38,7 +66,7 @@ export function GameScreen() {
         className="w-full max-w-[min(100%,calc(100dvh-15rem))] landscape:max-w-[calc(100dvh-3.5rem)]"
         fen={view.fen}
         orientation={orientation}
-        movableColor={over || pending ? 'none' : 'both'}
+        movableColor={movableColor}
         lastMove={view.lastMove}
         onMove={onBoardMove}
       />
@@ -47,18 +75,29 @@ export function GameScreen() {
         <h1 className="sr-only">{t('play.title')}</h1>
         <div className="flex items-start gap-3 landscape:flex-col landscape:items-center">
           <Owl
-            mood={moodForResult(view.result)}
+            mood={moodForGame(view.result, { thinking: engineToMove, engineFailed })}
             className="size-28 landscape:size-24 landscape:[@media(min-height:560px)]:size-40"
           />
           <SpeechBubble className="min-h-20 flex-1 landscape:w-full">
             {/* Read aloud by screen readers after every move, and shown to everyone. The owl stays outside it. */}
             <div role="status" aria-live="polite" data-testid="board-status">
-              <p className="text-lg font-bold">{over ? resultText : t(`play.turn.${view.turn}`)}</p>
+              <p className="text-lg font-bold">{statusText}</p>
               {lastText && <p className="text-ink-muted">{lastText}</p>}
             </div>
           </SpeechBubble>
         </div>
-        <GameMenu onFlip={flip} onNewGame={newGame} />
+        {engineFailed && (
+          <div role="alert" className="flex flex-col gap-2">
+            <p className="text-ink-muted">{t('play.engineFailed.body')}</p>
+            <Button size="lg" onClick={game.retryEngine}>
+              {t('common.retry')}
+            </Button>
+            <Button variant="secondary" size="lg" onClick={game.playWithFriend}>
+              {t('play.engineFailed.withFriend')}
+            </Button>
+          </div>
+        )}
+        <GameMenu onFlip={flip} onNewGame={() => setChoosing(true)} />
       </aside>
 
       <PromotionDialog
@@ -66,16 +105,25 @@ export function GameScreen() {
         onChoose={choosePiece}
         onCancel={() => setPending(null)}
       />
+      <NewGameDialog
+        open={choosing}
+        onOpenChange={setChoosing}
+        onStart={(chosen) => {
+          game.newGame(chosen);
+          setChoosing(false);
+          setDismissedGame(null);
+        }}
+      />
       <Dialog
-        open={over && dismissedGame !== view.pgn}
+        open={over && dismissedGame !== view.pgn && !choosing}
         onOpenChange={(open) => !open && setDismissedGame(view.pgn)}
         title={t('play.gameOver.title')}
         description={resultText}
       >
         <Button
           onClick={() => {
-            newGame();
-            setDismissedGame(null);
+            setDismissedGame(view.pgn);
+            setChoosing(true);
           }}
         >
           {t('play.newGame')}

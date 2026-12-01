@@ -31,15 +31,8 @@
       "home": "Till startsidan"
     }
   },
-  "engineCheck": {
-    "title": "Motortest",
-    "run": "Starta motorn",
-    "running": "Ugglan vaknar…",
-    "ok": "Motorn svarar",
-    "failed": "Motorn startade inte"
-  },
   "play": {
-    "title": "Spela två",
+    "title": "Spela",
     "back": "Till startsidan",
     "boardLabel": "Schackbräde",
     "side": {
@@ -98,6 +91,28 @@
     "menu": {
       "button": "Meny",
       "title": "Meny"
+    },
+    "you": "Din tur",
+    "thinking": "Ugglan tänker…",
+    "waking": "Ugglan vaknar…",
+    "level": {
+      "1": "Mus",
+      "2": "Kanin",
+      "3": "Räv",
+      "4": "Björn",
+      "5": "Lejon"
+    },
+    "setup": {
+      "title": "Nytt parti",
+      "opponent": "Vem vill du spela mot?",
+      "friend": "En kompis",
+      "color": "Du spelar som",
+      "start": "Starta"
+    },
+    "engineFailed": {
+      "title": "Ugglan kunde inte svara",
+      "body": "Något gick fel. Försök igen, eller spela vidare med en kompis.",
+      "withFriend": "Spela med en kompis"
     }
   }
 }

@@ -2,6 +2,7 @@ import { Chess, type Color, type Move, type Square } from 'chess.js';
 import { create } from 'zustand';
 import { isPromotion } from '../../chess/moves';
 import { gameResult, type GameResult } from '../../chess/result';
+import { levelById, type Level, type LevelId } from '../../engine/levels';
 
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 export type Orientation = 'white' | 'black';
@@ -25,6 +26,15 @@ export interface GameView {
 }
 
 export type MoveOutcome = 'moved' | 'promotion' | 'illegal';
+
+/** The computer opponent: how strong it is and which colour it plays. The child plays the other. */
+export interface Opponent {
+  level: LevelId;
+  plays: Orientation;
+}
+
+/** Works out the opponent's move (UCI notation, e.g. `e7e5`) for a position. May throw. */
+export type MoveChooser = (fen: string, level: Level) => Promise<string>;
 
 const SQUARE = /^[a-h][1-8]$/;
 const name = (color: Color): Orientation => (color === 'w' ? 'white' : 'black');
@@ -51,36 +61,119 @@ interface GameStore {
   moves: readonly PlayedMove[];
   orientation: Orientation;
   view: GameView;
+  /** The computer opponent, or null in a game for two on one device. */
+  opponent: Opponent | null;
+  /** True from asking the engine for a move until it has answered or failed. */
+  thinking: boolean;
+  /** The engine could not answer. Cleared by `retryEngine` or `playWithFriend`. */
+  engineFailed: boolean;
   /**
-   * Plays a move if it is legal. A pawn reaching the last rank needs `promotion`; without it
-   * nothing happens and 'promotion' says the player has to choose a piece first.
+   * Plays a move for the person at the board if it is legal. A pawn reaching the last rank needs
+   * `promotion`; without it nothing happens and 'promotion' says the player has to choose a piece
+   * first. It never plays the engine's pieces.
    */
   tryMove: (from: string, to: string, promotion?: PromotionPiece) => MoveOutcome;
-  /** Starts again from the initial position. The board stays turned the way it is. */
-  newGame: () => void;
+  /**
+   * Starts again from the initial position, against the computer or (with no opponent) a friend.
+   * Against the computer the board turns so the child is at the bottom. In a game for two it
+   * stays turned the way it is.
+   */
+  newGame: (opponent?: Opponent | null) => void;
   flip: () => void;
+  /**
+   * If it is the computer's turn, asks `choose` for its move and plays it. Safe to call whenever
+   * the screen changes: it does nothing on the child's turn, after the game ends, while an
+   * answer is awaited or after a failure. An answer for a game that has since been replaced
+   * is thrown away.
+   */
+  requestEngineMove: (choose: MoveChooser) => Promise<void>;
+  /** Clears a failure so `requestEngineMove` asks again. */
+  retryEngine: () => void;
+  /** Drops the computer opponent and keeps the position, so the game goes on with a friend. */
+  playWithFriend: () => void;
+}
+
+const parseUci = (uci: string): PlayedMove | null => {
+  const match = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(uci);
+  if (!match) return null;
+  const [, from, to, promotion] = match;
+  return {
+    from: from as Square,
+    to: to as Square,
+    ...(promotion && { promotion: promotion as PromotionPiece }),
+  };
+};
+
+/** The next move list if the move is legal and complete, or why not. */
+function attempt(
+  moves: readonly PlayedMove[],
+  view: GameView,
+  from: string,
+  to: string,
+  promotion?: PromotionPiece,
+): { outcome: 'moved'; moves: PlayedMove[] } | { outcome: 'promotion' | 'illegal' } {
+  if (view.result.status !== 'ongoing' || !SQUARE.test(from) || !SQUARE.test(to)) {
+    return { outcome: 'illegal' };
+  }
+  const [a, b] = [from as Square, to as Square];
+  const game = new Chess(view.fen);
+  if (!game.moves({ square: a, verbose: true }).some((move) => move.to === b)) {
+    return { outcome: 'illegal' };
+  }
+  if (isPromotion(view.fen, a, b) && !promotion) return { outcome: 'promotion' };
+  return {
+    outcome: 'moved',
+    moves: [...moves, { from: a, to: b, ...(promotion && { promotion }) }],
+  };
 }
 
 export const useGame = create<GameStore>((set, get) => ({
   moves: [],
   orientation: 'white',
   view: replay([]).view,
+  opponent: null,
+  thinking: false,
+  engineFailed: false,
 
   tryMove: (from, to, promotion) => {
-    const { moves, view } = get();
-    if (view.result.status !== 'ongoing' || !SQUARE.test(from) || !SQUARE.test(to)) {
-      return 'illegal';
-    }
-    const [a, b] = [from as Square, to as Square];
-    const game = new Chess(view.fen);
-    if (!game.moves({ square: a, verbose: true }).some((move) => move.to === b)) return 'illegal';
-    if (isPromotion(view.fen, a, b) && !promotion) return 'promotion';
-
-    const next = [...moves, { from: a, to: b, ...(promotion && { promotion }) }];
-    set({ moves: next, view: replay(next).view });
-    return 'moved';
+    const { moves, view, opponent } = get();
+    if (opponent?.plays === view.turn) return 'illegal';
+    const result = attempt(moves, view, from, to, promotion);
+    if (result.outcome === 'moved') set({ moves: result.moves, view: replay(result.moves).view });
+    return result.outcome;
   },
 
-  newGame: () => set({ moves: [], view: replay([]).view }),
+  newGame: (opponent = null) =>
+    set((state) => ({
+      moves: [],
+      view: replay([]).view,
+      opponent,
+      thinking: false,
+      engineFailed: false,
+      orientation: opponent ? (opponent.plays === 'white' ? 'black' : 'white') : state.orientation,
+    })),
+
   flip: () => set((state) => ({ orientation: state.orientation === 'white' ? 'black' : 'white' })),
+
+  requestEngineMove: async (choose) => {
+    const { moves, view, opponent, thinking, engineFailed } = get();
+    if (!opponent || thinking || engineFailed) return;
+    if (view.turn !== opponent.plays || view.result.status !== 'ongoing') return;
+
+    set({ thinking: true });
+    let next: PlayedMove[] | null = null;
+    try {
+      const played = parseUci(await choose(view.fen, levelById(opponent.level)));
+      if (get().moves !== moves) return; // a new game or another move got in first
+      const result = played && attempt(moves, view, played.from, played.to, played.promotion);
+      if (result && result.outcome === 'moved') next = result.moves;
+    } catch {
+      if (get().moves !== moves) return;
+    }
+    if (next) set({ moves: next, view: replay(next).view, thinking: false });
+    else set({ thinking: false, engineFailed: true });
+  },
+
+  retryEngine: () => set({ engineFailed: false }),
+  playWithFriend: () => set({ opponent: null, thinking: false, engineFailed: false }),
 }));

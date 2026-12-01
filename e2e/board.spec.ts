@@ -1,12 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { openMenu, squareCentre, tap } from './helpers';
+import { openMenu, openPlay, squareCentre, tap } from './helpers';
 
 // Exercises the board on #/play with real pointer and touch input, on desktop and on the
 // tablet projects (see playwright.config.ts). Squares are addressed by their centre on screen.
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('#/play');
-  await expect(page.locator('cg-board piece')).toHaveCount(32);
+  await openPlay(page);
 });
 
 test('tap a piece, see where it can go, tap a square to move', async ({ page }) => {
