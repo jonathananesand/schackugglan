@@ -1,0 +1,25 @@
+# Schackugglan
+
+A free, open-source Swedish chess coach for kids. It runs in the browser with no backend, no accounts and no tracking.
+
+- Requirements: [`SPEC.md`](SPEC.md)
+- Plan and tasks: [`tasks/plan.md`](tasks/plan.md), [`tasks/todo.md`](tasks/todo.md)
+- Research: [`docs/research/curriculum.md`](docs/research/curriculum.md)
+
+## Development
+
+Requires Node 24 (see `.nvmrc`).
+
+```
+nvm use
+npm install
+npm run dev         # dev server
+npm test            # unit tests
+npm run lint        # eslint + prettier check
+npm run typecheck   # tsc
+npm run build       # typecheck + production build
+```
+
+## License
+
+GPL-3.0-or-later. See [`LICENSE`](LICENSE). Stockfish and chessground, which this project uses, are GPL-3.0 as well.

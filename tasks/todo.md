@@ -7,8 +7,9 @@ Size: XS 1 file, S 1–2, M 3–5, L 5–8 (split further if possible). Config-h
 
 ## Slice 1a: Foundation
 
-- [ ] **T1: Toolchain scaffold** (M, config-heavy)
+- [x] **T1: Toolchain scaffold** (M, config-heavy) — done 2026-12-01
   - Vite + React + TypeScript (strict), Vitest, ESLint, Prettier, scripts `dev`, `build`, `preview`, `test`, `lint`, `typecheck`. Pin versions here.
+  - Pinned (exact): Node 24 LTS (`.nvmrc`), vite 8.4.0, react 19.3.1, typescript **6.0.3** (not 7: `typescript-eslint` 8.74 supports TS below 6.1 only; revisit when it supports 7), vitest 5.1.2, eslint 10.16.0, typescript-eslint 8.74.0, prettier 3.10.1.
   - Acceptance: `npm run build`, `test`, `lint`, `typecheck` all pass on a trivial "hello" component with one test. `LICENSE` (GPL-3.0, pending confirmation) and a short `README.md` exist.
   - Verify: run the four commands.
   - Depends on: none
