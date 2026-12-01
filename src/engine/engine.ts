@@ -69,6 +69,7 @@ export interface EngineOptions {
 }
 
 const DEFAULT_TIMEOUT_MS = 20_000;
+const DEFAULT_DEPTH = 8;
 
 export function createEngine({
   createTransport,
@@ -155,9 +156,7 @@ export function createEngine({
         `setoption name Skill Level value ${limits.skill ?? 20}`,
         `setoption name MultiPV value ${multiPv}`,
         `position fen ${fen}`,
-        limits.movetimeMs !== undefined
-          ? `go movetime ${limits.movetimeMs}`
-          : `go depth ${limits.depth ?? 8}`,
+        goCommand(limits),
       ];
       const output = await ask(commands, (line) => line.startsWith('bestmove'));
       const best = parseBestMove(output.at(-1) ?? '');
@@ -178,6 +177,15 @@ export function createEngine({
     },
     dispose: () => fail(new EngineError('disposed')),
   };
+}
+
+/** Both limits may be given: the engine stops at whichever it reaches first. */
+function goCommand({ depth, movetimeMs }: SearchLimits): string {
+  const parts = ['go'];
+  if (depth !== undefined) parts.push(`depth ${depth}`);
+  if (movetimeMs !== undefined) parts.push(`movetime ${movetimeMs}`);
+  if (parts.length === 1) parts.push(`depth ${DEFAULT_DEPTH}`);
+  return parts.join(' ');
 }
 
 /** The last report for each line number: later reports are deeper, so they replace earlier ones. */
