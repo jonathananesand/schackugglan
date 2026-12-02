@@ -21,12 +21,29 @@
       "line": "Klura ut det bästa draget"
     }
   },
+  "setup": {
+    "title": "Vem vill du spela mot?",
+    "friend": "En kompis",
+    "twoPlayers": "2 spelare",
+    "side": "Du spelar som",
+    "white": "Vit",
+    "black": "Svart",
+    "start": "Starta",
+    "level": "{{name}}, nivå {{n}} av 5",
+    "friendLabel": "{{name}}, {{players}}"
+  },
   "owl": {
     "neutral": "Schackugglan",
     "glad": "Ugglan är glad",
     "tanker": "Ugglan tänker",
     "hurra": "Ugglan jublar",
-    "oj": "Ugglan säger oj"
+    "oj": "Ugglan säger oj",
+    "mus": "Musen är ny på schack. Perfekt att börja med!",
+    "kanin": "Kaninen hoppar gärna runt och glömmer ibland sina pjäser.",
+    "rav": "Räven är lurig. Se upp för fällor!",
+    "bjorn": "Björnen är stark och tänker noga på varje drag.",
+    "lejon": "Lejonet är skogens bästa spelare. Vågar du?",
+    "kompis": "Spela mot en kompis på samma skärm. Ni turas om att flytta."
   },
   "language": {
     "label": "Språk: {{name}}",
@@ -111,14 +128,6 @@
       "3": "Räv",
       "4": "Björn",
       "5": "Lejon"
-    },
-    "setup": {
-      "title": "Nytt parti",
-      "opponent": "Vem vill du spela mot?",
-      "friend": "En kompis",
-      "color": "Du spelar som",
-      "start": "Starta",
-      "levelOf": "Nivå {{level}} av {{total}}"
     },
     "engineFailed": {
       "title": "Ugglan kunde inte svara",

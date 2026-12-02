@@ -9,6 +9,10 @@ const GameScreen = lazy(() =>
   import('../features/play/GameScreen').then((m) => ({ default: m.GameScreen })),
 );
 
+const SetupScreen = lazy(() =>
+  import('../features/play/SetupScreen').then((m) => ({ default: m.SetupScreen })),
+);
+
 function AppShell() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center gap-6 p-3 sm:p-6">
@@ -30,12 +34,11 @@ export function App() {
             </Suspense>
           }
         />
-        {/* Until the setup screen exists (phase 2) the chooser dialog of the game screen answers here. */}
         <Route
           path="play/new"
           element={
             <Suspense fallback={null}>
-              <GameScreen />
+              <SetupScreen />
             </Suspense>
           }
         />

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { move, newGame, openPlay, setupDialog, startGame } from './helpers';
+import { move, newGame, openPlay, startGame } from './helpers';
 
 // Whole games through the real screen, played by tapping the board like a child would.
 
@@ -9,10 +9,13 @@ test.beforeEach(async ({ page }) => {
 
 test('home links to the game', async ({ page }) => {
   await page.goto('#/');
-  await page.getByRole('link', { name: 'Spela' }).click();
-  await expect(setupDialog(page)).toBeVisible(); // who to play comes first
-  await startGame(page);
-  await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: /Spela/ }).click();
+  // Who to play comes first.
+  await expect(
+    page.getByRole('heading', { name: 'Vem vill du spela mot?', level: 1 }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Starta' }).click();
+  await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
 test("Scholar's mate ends the game, announces it and offers a new game", async ({ page }) => {
@@ -36,6 +39,7 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
   await expect(dialog).toContainText('Schackmatt! Vit vann.');
   await dialog.getByRole('button', { name: 'Nytt parti' }).click();
   await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/play\/new$/);
   await startGame(page);
   await expect(status).toContainText('Vit på tur');
   await expect(page.locator('cg-board piece')).toHaveCount(32);
@@ -48,7 +52,7 @@ test('the owl is beside the status, not inside the live region', async ({ page }
   await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
-test('the back button is the one control beside the board, and it leads to the start page', async ({
+test('the back button is the one control beside the board, and it leads one step up', async ({
   page,
   browserName,
 }) => {
@@ -65,22 +69,32 @@ test('the back button is the one control beside the board, and it leads to the s
   );
   await expect(back).toBeFocused();
 
+  // One step up is the setup screen, not the start page.
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
-  await expect(page).toHaveURL(/#\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Vem vill du spela mot?', level: 1 }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/#\/play\/new$/);
 });
 
 test('a dialog and its overlay are stacked above the board pieces', async ({ page }) => {
   // Pieces ignore the pointer, so a hit test cannot tell. Compare the stacking order instead:
-  // they used to be drawn on top of the dialog. A reload opens the "Nytt parti" dialog.
-  await page.reload();
-  const setup = setupDialog(page);
-  await expect(setup).toBeVisible();
+  // they used to be drawn on top of the dialog. Fool's mate ends the game and opens the dialog.
+  for (const [from, to] of [
+    ['f2', 'f3'],
+    ['e7', 'e5'],
+    ['g2', 'g4'],
+    ['d8', 'h4'],
+  ] as const) {
+    await move(page, from, to);
+  }
+  const over = page.getByRole('dialog', { name: 'Partiet är slut' });
+  await expect(over).toBeVisible();
   const piece = await page
     .locator('cg-board piece')
     .first()
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
-  const dialog = await setup.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  const dialog = await over.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
   const overlay = await page
     .locator('[data-state="open"].fixed.inset-0')
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
@@ -186,6 +200,11 @@ test('on a phone the owl is left of the bubble and the row is as wide as the boa
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  // The browser lays the page out again a moment after the resize, so wait for it to settle.
+  await expect.poll(async () => (await page.getByTestId('owl').boundingBox())?.width).toBe(128);
+  await expect
+    .poll(async () => (await page.locator('cg-board').boundingBox())?.width)
+    .toBeLessThanOrEqual(390);
   const owl = (await page.getByTestId('owl').boundingBox())!;
   const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
   const board = (await page.locator('cg-board').boundingBox())!;
@@ -200,6 +219,7 @@ test('on a wide screen the coach stands to the right of the board, owl above bub
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expect.poll(async () => (await page.getByTestId('owl').boundingBox())?.width).toBe(240);
   const owl = (await page.getByTestId('owl').boundingBox())!;
   const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
   const board = (await page.locator('cg-board').boundingBox())!;

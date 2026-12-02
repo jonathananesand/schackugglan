@@ -101,3 +101,17 @@ describe('game store', () => {
     });
   });
 });
+
+describe('a game having been started', () => {
+  it('is not the case until someone starts one', () => {
+    expect(useGame.getInitialState().started).toBe(false);
+  });
+
+  it('is the case after a new game, against the computer or a friend', () => {
+    useGame.getState().newGame({ level: 2, plays: 'black' });
+    expect(useGame.getState().started).toBe(true);
+    useGame.setState(useGame.getInitialState(), true);
+    useGame.getState().newGame();
+    expect(useGame.getState().started).toBe(true);
+  });
+});

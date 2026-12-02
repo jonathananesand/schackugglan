@@ -5,29 +5,22 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GameScreen } from './GameScreen';
 import { useGame } from './game-store';
 
-// The board needs a real browser (chessground measures and animates); these tests are about the dialogs.
+// The board needs a real browser (chessground measures and animates); these tests are about the screen.
 vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
 
 function setup() {
   render(
-    <MemoryRouter initialEntries={['/', '/play']} initialIndex={1}>
+    <MemoryRouter initialEntries={['/', '/play/new', '/play']} initialIndex={2}>
       <Routes>
         <Route path="/" element={<p>Startsidan</p>} />
+        <Route path="/play/new" element={<p>Välj motståndare</p>} />
         <Route path="/play" element={<GameScreen />} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-const setupDialog = () => screen.queryByRole('dialog', { name: 'Nytt parti' });
-
 // Mate in two moves for Black: 1. f3 e5 2. g4 Qh4#
-/** A game for two: no engine runs, so the position only changes when the test says so. */
-async function startForTwo() {
-  await userEvent.click(screen.getByRole('button', { name: 'En kompis' }));
-  await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
-}
-
 function playFoolsMate() {
   const { tryMove } = useGame.getState();
   for (const [from, to] of [
@@ -40,85 +33,61 @@ function playFoolsMate() {
   }
 }
 
-describe('GameScreen: choosing who to play', () => {
-  beforeEach(() => useGame.getState().newGame());
+describe('GameScreen: getting here', () => {
+  beforeEach(() => useGame.setState(useGame.getInitialState(), true));
 
-  it('opens the setup dialog on a fresh visit', () => {
+  it('with no game started, goes to the setup screen', () => {
     setup();
-    expect(setupDialog()).toBeInTheDocument();
+    expect(screen.getByText('Välj motståndare')).toBeInTheDocument();
+    expect(screen.queryByTestId('board')).not.toBeInTheDocument();
   });
 
-  it('opens the setup dialog even when a game is already under way', () => {
-    useGame.getState().tryMove('e2', 'e4');
+  it('with a game started, shows the board and no chooser', () => {
+    useGame.getState().newGame();
     setup();
-    expect(setupDialog()).toBeInTheDocument();
+    expect(screen.getByTestId('board')).toBeInTheDocument();
+    expect(screen.queryByText('Välj motståndare')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('Starta starts a new game and stays on the play screen', async () => {
+  it('keeps a game under way when the child comes back to the screen', () => {
+    useGame.getState().newGame();
     useGame.getState().tryMove('e2', 'e4');
+    const fen = useGame.getState().view.fen;
     setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
-    expect(setupDialog()).not.toBeInTheDocument();
-    expect(screen.queryByText('Startsidan')).not.toBeInTheDocument();
-    expect(useGame.getState().moves).toHaveLength(0);
-  });
-
-  it('Stäng leaves for the start page and keeps the game', async () => {
-    useGame.getState().tryMove('e2', 'e4');
-    setup();
-    await userEvent.click(screen.getByRole('button', { name: 'Stäng' }));
-    expect(screen.getByText('Startsidan')).toBeInTheDocument();
+    expect(screen.getByTestId('board')).toBeInTheDocument();
+    expect(screen.queryByText('Välj motståndare')).not.toBeInTheDocument();
+    expect(useGame.getState().view.fen).toBe(fen);
     expect(useGame.getState().moves).toHaveLength(1);
   });
 
-  it('Escape leaves for the start page', async () => {
+  it('the back arrow goes one step up, to the setup screen', async () => {
+    useGame.getState().newGame();
     setup();
-    await userEvent.keyboard('{Escape}');
-    expect(screen.getByText('Startsidan')).toBeInTheDocument();
-  });
-
-  it('clicking outside the dialog leaves for the start page', async () => {
-    setup();
-    // The overlay is the dialog's previous sibling in the portal.
-    const overlay = screen.getByRole('dialog').previousElementSibling as HTMLElement;
-    await userEvent.click(overlay);
-    expect(screen.getByText('Startsidan')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tillbaka' }));
+    expect(screen.getByText('Välj motståndare')).toBeInTheDocument();
+    expect(screen.queryByText('Startsidan')).not.toBeInTheDocument();
   });
 });
 
-describe('GameScreen: game over', () => {
+describe('GameScreen: game over (until the result screen, phase 4)', () => {
   beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
     useGame.getState().newGame();
-    playFoolsMate();
   });
 
-  it('shows the chooser first on a visit to a finished game', () => {
+  it('opens the game-over dialog when the game ends, and Nytt parti leads to the setup screen', async () => {
     setup();
-    expect(setupDialog()).toBeInTheDocument();
-    expect(screen.queryByRole('dialog', { name: 'Partiet är slut' })).not.toBeInTheDocument();
-  });
-
-  it('the game-over dialog opens the chooser again, and closing that leaves for the start page', async () => {
-    setup();
-    // Get to a finished game on screen: start, then mate again through the store.
-    await startForTwo();
     act(playFoolsMate);
     const over = await screen.findByRole('dialog', { name: 'Partiet är slut' });
+    expect(over).toHaveTextContent('Schackmatt! Svart vann.');
     await userEvent.click(screen.getByRole('button', { name: 'Nytt parti' }));
-    expect(over).not.toBeInTheDocument();
-    expect(setupDialog()).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Stäng' }));
-    expect(screen.getByText('Startsidan')).toBeInTheDocument();
+    expect(screen.getByText('Välj motståndare')).toBeInTheDocument();
   });
 
-  it('starting from the chooser opened by the game-over dialog stays on the play screen', async () => {
+  it('shows the finished game, not the setup screen, when the child returns to one', () => {
+    playFoolsMate();
     setup();
-    await startForTwo();
-    act(playFoolsMate);
-    await userEvent.click(await screen.findByRole('button', { name: 'Nytt parti' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
-    expect(setupDialog()).not.toBeInTheDocument();
-    expect(screen.queryByText('Startsidan')).not.toBeInTheDocument();
-    expect(useGame.getState().moves).toHaveLength(0);
+    expect(screen.getByTestId('board')).toBeInTheDocument();
   });
 });

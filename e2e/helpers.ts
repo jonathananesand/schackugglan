@@ -42,35 +42,32 @@ export async function move(
   if (!promotion) await expect(status).not.toHaveText(before ?? '');
 }
 
-/** The "Nytt parti" dialog that opens first on #/play: pick who to play, then start. */
-export function setupDialog(page: Page) {
-  return page.getByRole('dialog', { name: 'Nytt parti' });
-}
+type Opponent = 'En kompis' | 'Mus' | 'Kanin' | 'Räv' | 'Björn' | 'Lejon';
 
+/** The setup screen at #/play/new: pick who to play (and the colour against an animal), then Starta. */
 export async function startGame(
   page: Page,
-  opponent: 'En kompis' | 'Mus' | 'Kanin' | 'Räv' | 'Björn' | 'Lejon' = 'En kompis',
+  opponent: Opponent = 'En kompis',
   color: 'Vit' | 'Svart' = 'Vit',
 ) {
-  const dialog = setupDialog(page);
-  await dialog.getByRole('button', { name: opponent, exact: true }).click();
-  if (opponent !== 'En kompis') await dialog.getByRole('button', { name: color }).click();
-  await dialog.getByRole('button', { name: 'Starta' }).click();
-  await expect(dialog).toBeHidden();
+  await page.getByRole('radio', { name: new RegExp(`^${opponent}`) }).click();
+  if (opponent !== 'En kompis') await page.getByRole('radio', { name: color, exact: true }).click();
+  await page.getByRole('button', { name: 'Starta' }).click();
+  await expect(page).toHaveURL(/#\/play$/);
 }
 
-/** Opens #/play and starts a game for two on one device. */
+/** Opens the setup screen, starts a game for two on one device and waits for the board. */
 export async function openPlay(page: Page) {
-  await page.goto('#/play');
+  await page.goto('#/play/new');
   await startGame(page);
   await expect(page.locator('cg-board piece')).toHaveCount(32);
 }
 
 /**
- * Starts again with a fresh page load. The play screen has no menu: a new game comes from the
- * start page, or after a game ends. A reload empties the game, so the setup dialog opens first.
+ * Starts again with a fresh page load. A reload empties the game, so #/play sends the child back
+ * to the setup screen, where the game is chosen again.
  */
-export async function newGame(page: Page, opponent: Parameters<typeof startGame>[1] = 'En kompis') {
+export async function newGame(page: Page, opponent: Opponent = 'En kompis') {
   await page.reload();
   await startGame(page, opponent);
 }

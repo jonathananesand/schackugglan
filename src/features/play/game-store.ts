@@ -61,6 +61,8 @@ interface GameStore {
   moves: readonly PlayedMove[];
   orientation: Orientation;
   view: GameView;
+  /** False until the first `newGame`: the board has nothing to show before that. */
+  started: boolean;
   /** The computer opponent, or null in a game for two on one device. */
   opponent: Opponent | null;
   /** True from asking the engine for a move until it has answered or failed. */
@@ -130,6 +132,7 @@ export const useGame = create<GameStore>((set, get) => ({
   moves: [],
   orientation: 'white',
   view: replay([]).view,
+  started: false,
   opponent: null,
   thinking: false,
   engineFailed: false,
@@ -146,6 +149,7 @@ export const useGame = create<GameStore>((set, get) => ({
     set({
       moves: [],
       view: replay([]).view,
+      started: true,
       opponent,
       thinking: false,
       engineFailed: false,

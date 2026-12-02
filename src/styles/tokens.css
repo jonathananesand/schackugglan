@@ -152,3 +152,8 @@
     @slot;
   }
 }
+
+/* The thick edge under a raised card or button, in a darker shade of what is under it. */
+@utility lip {
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--color-ink) 22%, transparent);
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
 import { Owl } from '../../components/Owl';
@@ -10,7 +10,6 @@ import { BackButton } from './BackButton';
 import { describeMove, describeResult } from './describe';
 import { chooseEngineMove, useEngineStatus } from './engine-player';
 import { useGame, type PromotionPiece } from './game-store';
-import { NewGameDialog } from './NewGameDialog';
 import { moodForGame } from './owl-mood';
 import { PromotionDialog } from './PromotionDialog';
 
@@ -19,13 +18,10 @@ export function GameScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const game = useGame();
-  const { view, orientation, opponent, engineFailed, tryMove } = game;
+  const { started, view, orientation, opponent, engineFailed, tryMove } = game;
   const awake = useEngineStatus((state) => state.awake);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [dismissedGame, setDismissedGame] = useState<string | null>(null);
-  // Every visit starts by choosing who to play, even with a game still in memory. New games are
-  // started from the start page, so leaving the chooser without starting goes back there.
-  const [choosing, setChoosing] = useState(true);
 
   const over = view.result.status !== 'ongoing';
   const resultText = describeResult(t, view.result);
@@ -45,7 +41,7 @@ export function GameScreen() {
   else if (opponent) statusText = t('play.you');
 
   const movableColor =
-    over || pending || choosing || engineToMove || engineFailed
+    over || pending || engineToMove || engineFailed
       ? 'none'
       : opponent
         ? opponent.plays === 'white'
@@ -62,9 +58,12 @@ export function GameScreen() {
     setPending(null);
   }
 
+  // Nothing to show before a game has been started (a reload, or a link to #/play).
+  if (!started) return <Navigate to="/play/new" replace />;
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6 wide:max-w-[80.25rem]">
-      <BackButton className="absolute top-2 left-2 z-10" />
+      <BackButton to="/play/new" className="absolute top-2 left-2 z-10" />
       <Board
         label={t('play.boardLabel')}
         className="w-full max-w-[min(100%,calc(100dvh-15rem))] landscape:max-w-[calc(100dvh-3.5rem)]"
@@ -113,29 +112,13 @@ export function GameScreen() {
         onChoose={choosePiece}
         onCancel={() => setPending(null)}
       />
-      <NewGameDialog
-        open={choosing}
-        onOpenChange={(open) => !open && void navigate('/')}
-        onStart={(chosen) => {
-          game.newGame(chosen);
-          setChoosing(false);
-          setDismissedGame(null);
-        }}
-      />
       <Dialog
-        open={over && dismissedGame !== view.pgn && !choosing}
+        open={over && dismissedGame !== view.pgn}
         onOpenChange={(open) => !open && setDismissedGame(view.pgn)}
         title={t('play.gameOver.title')}
         description={resultText}
       >
-        <Button
-          onClick={() => {
-            setDismissedGame(view.pgn);
-            setChoosing(true);
-          }}
-        >
-          {t('play.newGame')}
-        </Button>
+        <Button onClick={() => void navigate('/play/new')}>{t('play.newGame')}</Button>
       </Dialog>
     </main>
   );

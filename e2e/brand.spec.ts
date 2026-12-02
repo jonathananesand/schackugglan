@@ -65,7 +65,7 @@ test('headings use Baloo 2 and no request leaves our origin', async ({ page, bas
     }
   });
 
-  for (const route of ['#/', '#/play']) {
+  for (const route of ['#/', '#/play/new', '#/play']) {
     await page.goto(`./${route}`);
     if (route === '#/play') await startGame(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -96,7 +96,8 @@ test('the owl shows on every route and the word on the start and 404 pages', asy
     await expect(page.getByText('Schackugglan', { exact: true })).toHaveCount(wordmark ? 1 : 0);
   }
 
-  await page.goto('./#/play');
+  await page.goto('./#/play/new');
+  await startGame(page);
   const board = page.locator('cg-board');
   await expect(board).toBeVisible();
   const box = await board.boundingBox();
@@ -106,7 +107,7 @@ test('the owl shows on every route and the word on the start and 404 pages', asy
 
 test('every button and link on the screens is at least 48px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const route of ['#/', '#/play', '#/finns-inte']) {
+  for (const route of ['#/', '#/play/new', '#/play', '#/finns-inte']) {
     await page.goto(`./${route}`);
     if (route === '#/play') await startGame(page);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();

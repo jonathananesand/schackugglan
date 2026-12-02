@@ -21,12 +21,29 @@
       "line": "Find the best move"
     }
   },
+  "setup": {
+    "title": "Who do you want to play?",
+    "friend": "A friend",
+    "twoPlayers": "2 players",
+    "side": "You play as",
+    "white": "White",
+    "black": "Black",
+    "start": "Start",
+    "level": "{{name}}, level {{n}} of 5",
+    "friendLabel": "{{name}}, {{players}}"
+  },
   "owl": {
     "neutral": "Schackugglan",
     "glad": "The owl is happy",
     "tanker": "The owl is thinking",
     "hurra": "The owl is cheering",
-    "oj": "The owl says oops"
+    "oj": "The owl says oops",
+    "mus": "The mouse is new to chess. Perfect to start with!",
+    "kanin": "The rabbit loves to hop around and sometimes forgets its pieces.",
+    "rav": "The fox is sly. Watch out for traps!",
+    "bjorn": "The bear is strong and thinks carefully about every move.",
+    "lejon": "The lion is the best player in the forest. Dare to try?",
+    "kompis": "Play a friend on the same screen. Take turns to move."
   },
   "language": {
     "label": "Language: {{name}}",
@@ -111,14 +128,6 @@
       "3": "Fox",
       "4": "Bear",
       "5": "Lion"
-    },
-    "setup": {
-      "title": "New game",
-      "opponent": "Who do you want to play?",
-      "friend": "A friend",
-      "color": "You play",
-      "start": "Start",
-      "levelOf": "Level {{level}} of {{total}}"
     },
     "engineFailed": {
       "title": "The owl could not answer",
