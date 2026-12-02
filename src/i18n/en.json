@@ -7,6 +7,20 @@
     "close": "Close",
     "retry": "Try again"
   },
+  "hub": {
+    "play": {
+      "title": "Play",
+      "line": "Play an animal or a friend"
+    },
+    "lessons": {
+      "title": "Lessons",
+      "line": "Learn the pieces step by step"
+    },
+    "puzzles": {
+      "title": "Puzzles",
+      "line": "Find the best move"
+    }
+  },
   "owl": {
     "neutral": "Schackugglan",
     "glad": "The owl is happy",
@@ -15,9 +29,10 @@
     "oj": "The owl says oops"
   },
   "language": {
-    "label": "Language",
+    "label": "Language: {{name}}",
     "sv": "Svenska",
-    "en": "English"
+    "en": "English",
+    "menu": "Choose language"
   },
   "errors": {
     "generic": {

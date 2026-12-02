@@ -7,6 +7,20 @@
     "close": "Stäng",
     "retry": "Försök igen"
   },
+  "hub": {
+    "play": {
+      "title": "Spela",
+      "line": "Spela mot ett djur eller en kompis"
+    },
+    "lessons": {
+      "title": "Lektioner",
+      "line": "Lär dig pjäserna steg för steg"
+    },
+    "puzzles": {
+      "title": "Pussel",
+      "line": "Klura ut det bästa draget"
+    }
+  },
   "owl": {
     "neutral": "Schackugglan",
     "glad": "Ugglan är glad",
@@ -15,9 +29,10 @@
     "oj": "Ugglan säger oj"
   },
   "language": {
-    "label": "Språk",
+    "label": "Språk: {{name}}",
     "sv": "Svenska",
-    "en": "English"
+    "en": "English",
+    "menu": "Välj språk"
   },
   "errors": {
     "generic": {

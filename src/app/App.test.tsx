@@ -20,15 +20,12 @@ describe('App', () => {
     expect(screen.getByText('Lär dig schack med ugglan')).toBeInTheDocument();
   });
 
-  it('switches the visible text when the language changes', async () => {
+  it('switches the visible text when the language is chosen in the flag menu', async () => {
     renderAt('/');
-    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Språk: Svenska' }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
     expect(screen.getByText('Learn chess with the owl')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Svenska' })).toHaveAttribute(
-      'aria-pressed',
-      'false',
-    );
+    expect(screen.getByRole('button', { name: 'Language: English' })).toBeInTheDocument();
   });
 
   it('shows a friendly page for unknown routes, with a way home', () => {

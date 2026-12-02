@@ -22,7 +22,8 @@ test('every visit to the play screen opens the chooser, even with a game under w
 
   // Starta starts a fresh game and stays on the play screen.
   await startGame(page);
-  await expect(page).toHaveURL(/#\/play$/);
+  // Until the setup screen is its own page (phase 2) the game starts under #/play/new.
+  await expect(page).toHaveURL(/#\/play(\/new)?$/);
   await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
   await expect(page.getByTestId('board-status')).not.toContainText('Vit flyttade');
   await expect(page.locator('cg-board piece')).toHaveCount(32);

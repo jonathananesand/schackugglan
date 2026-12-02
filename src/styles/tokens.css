@@ -94,6 +94,7 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.5rem;
+  --radius-2xl: 1.75rem; /* the big cards of the start screen */
 
   /* Rounded fonts that support å, ä, ö. Self-hosted, so they work offline. */
   --font-sans: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
@@ -141,6 +142,13 @@
 @custom-variant wide {
   @media (min-height: 600px) and (min-width: 1200px) and (min-aspect-ratio: 3/2),
     (min-height: 600px) and (min-width: 1520px) and (min-aspect-ratio: 4/3) {
+    @slot;
+  }
+}
+
+/* Screens too short for the tall start layout, such as a phone held on its side. */
+@custom-variant short {
+  @media (max-height: 520px) {
     @slot;
   }
 }

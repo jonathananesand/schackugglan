@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Icon, type IconName } from './Icon';
 
-const NAMES: IconName[] = ['spela', 'tillbaka', 'stang'];
+const NAMES: IconName[] = ['spela', 'tillbaka', 'stang', 'lektioner', 'pussel', 'pil-ner', 'bock'];
 
 describe('Icon', () => {
   it.each(NAMES)('draws %s as a hidden inline svg that takes the text colour', (name) => {

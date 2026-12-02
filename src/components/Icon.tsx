@@ -1,11 +1,17 @@
 import { cx } from './cx';
+import bock from '../assets/brand/icons/bock.svg?raw';
+import lektioner from '../assets/brand/icons/lektioner.svg?raw';
+import pilNer from '../assets/brand/icons/pil-ner.svg?raw';
+import pussel from '../assets/brand/icons/pussel.svg?raw';
 import spela from '../assets/brand/icons/spela.svg?raw';
 import stang from '../assets/brand/icons/stang.svg?raw';
 import tillbaka from '../assets/brand/icons/tillbaka.svg?raw';
 
 // Inlined, not `<img>`, because the icons draw with `currentColor` and an image would not take
 // the text colour. Add an icon to the interface only together with the control that uses it.
-const ICONS = { spela, stang, tillbaka };
+// `bock` and `pil-ner` are not in the supplied set: drawn in the same style (24 px grid, 2 px
+// stroke, round caps and joins).
+const ICONS = { bock, lektioner, 'pil-ner': pilNer, pussel, spela, stang, tillbaka };
 
 export type IconName = keyof typeof ICONS;
 
@@ -14,7 +20,7 @@ export type IconName = keyof typeof ICONS;
  * `aria-label`, which is dropped here so no text lives outside the translation files.
  */
 export function Icon({ name, className }: { name: IconName; className?: string }) {
-  const svg = ICONS[name].replace(/\s(role|aria-label)="[^"]*"/g, '');
+  const svg = ICONS[name].trim().replace(/\s(role|aria-label)="[^"]*"/g, '');
   return (
     <span
       aria-hidden="true"

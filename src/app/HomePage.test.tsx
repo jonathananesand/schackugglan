@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { HomePage } from './HomePage';
+
+function renderHub(features?: { lessons: boolean; puzzles: boolean }) {
+  return render(
+    <MemoryRouter>
+      <HomePage features={features} />
+    </MemoryRouter>,
+  );
+}
+
+describe('HomePage (the hub)', () => {
+  it('has the wordmark as its one heading, with the tagline', () => {
+    renderHub();
+    expect(screen.getByRole('heading', { level: 1, name: 'Schackugglan' })).toBeInTheDocument();
+    expect(screen.getByText('Lär dig schack med ugglan')).toBeInTheDocument();
+  });
+
+  it('offers Spela as a real link to the setup screen', () => {
+    renderHub();
+    const link = screen.getByRole('link', { name: /Spela/ });
+    expect(link).toHaveAttribute('href', '/play/new');
+    expect(link).toHaveTextContent('Spela mot ett djur eller en kompis');
+  });
+
+  it('shows only Spela while lessons and puzzles are switched off', () => {
+    renderHub({ lessons: false, puzzles: false });
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.queryByText('Lektioner')).not.toBeInTheDocument();
+    expect(screen.queryByText('Pussel')).not.toBeInTheDocument();
+  });
+
+  it('is switched off by default', () => {
+    renderHub();
+    expect(screen.queryByText('Lektioner')).not.toBeInTheDocument();
+  });
+
+  it('shows each of the other cards, as a link, when its flag is on', () => {
+    renderHub({ lessons: true, puzzles: false });
+    expect(screen.getByRole('link', { name: /Lektioner/ })).toHaveAttribute('href', '/lessons');
+    expect(screen.queryByText('Pussel')).not.toBeInTheDocument();
+  });
+
+  it('shows all three cards when both flags are on', () => {
+    renderHub({ lessons: true, puzzles: true });
+    expect(screen.getByRole('link', { name: /Pussel/ })).toHaveAttribute('href', '/puzzles');
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+
+  it('has the language menu button and no old Svenska/English buttons', () => {
+    renderHub();
+    expect(screen.getByRole('button', { name: 'Språk: Svenska' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'English' })).not.toBeInTheDocument();
+  });
+});

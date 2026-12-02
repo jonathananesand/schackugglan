@@ -30,6 +30,15 @@ export function App() {
             </Suspense>
           }
         />
+        {/* Until the setup screen exists (phase 2) the chooser dialog of the game screen answers here. */}
+        <Route
+          path="play/new"
+          element={
+            <Suspense fallback={null}>
+              <GameScreen />
+            </Suspense>
+          }
+        />
         {/* The start screen fills the page with its own colour, so it sits outside the shell too. */}
         <Route index element={<HomePage />} />
         <Route element={<AppShell />}>
