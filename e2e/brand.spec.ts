@@ -85,14 +85,14 @@ test('the owl shows on every route and the word on the start and 404 pages', asy
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [route, wordmark] of [
     ['#/', true],
-    ['#/play', false],
+    ['#/play/new', false],
     ['#/finns-inte', true],
   ] as const) {
     await page.goto(`./${route}`);
     const owl = page.getByTestId('owl').first();
     await expect(owl).toBeVisible();
     expect(await owl.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-    // The play screen gives its room to the board, so it has the owl but not the word.
+    // The setup screen has the owl but not the word.
     await expect(page.getByText('Schackugglan', { exact: true })).toHaveCount(wordmark ? 1 : 0);
   }
 

@@ -102,6 +102,36 @@ describe('game store', () => {
   });
 });
 
+describe('captured pieces', () => {
+  it('starts empty for both sides', () => {
+    expect(game().view.captured).toEqual({ white: [], black: [] });
+  });
+
+  it('lists what each side has taken, in the order it was taken', () => {
+    // White takes a pawn, Black takes the pawn back, White takes a knight with the queen.
+    play('e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3', 'd5a5', 'c3a4', 'a5a4');
+    expect(game().view.captured).toEqual({ white: ['p'], black: ['p', 'n'] });
+  });
+
+  it('counts a pawn taken en passant', () => {
+    play('e2e4', 'a7a6', 'e4e5', 'd7d5', 'e5d6');
+    expect(game().view.captured).toEqual({ white: ['p'], black: [] });
+  });
+
+  it('counts the piece taken by a promoting pawn, and nothing for the promotion itself', () => {
+    play('h2h4', 'g7g5', 'h4g5', 'h7h6', 'g5h6', 'a7a6', 'h6h7', 'a6a5');
+    expect(game().view.captured).toEqual({ white: ['p', 'p'], black: [] });
+    expect(game().tryMove('h7', 'g8', 'q')).toBe('moved');
+    expect(game().view.captured).toEqual({ white: ['p', 'p', 'n'], black: [] });
+  });
+
+  it('starts again with a new game', () => {
+    play('e2e4', 'd7d5', 'e4d5');
+    game().newGame();
+    expect(game().view.captured).toEqual({ white: [], black: [] });
+  });
+});
+
 describe('a game having been started', () => {
   it('is not the case until someone starts one', () => {
     expect(useGame.getInitialState().started).toBe(false);

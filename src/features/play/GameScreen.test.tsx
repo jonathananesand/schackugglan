@@ -1,12 +1,19 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../../i18n';
 import { GameScreen } from './GameScreen';
 import { useGame } from './game-store';
 
 // The board needs a real browser (chessground measures and animates); these tests are about the screen.
 vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
+
+// No real engine here: the computer's answer is whatever a test lets it be.
+const engine = vi.hoisted(() => ({ choose: vi.fn() }));
+vi.mock('./engine-player', () => ({ chooseEngineMove: engine.choose }));
+
+afterEach(() => i18n.changeLanguage('sv'));
 
 function setup() {
   render(
@@ -67,6 +74,193 @@ describe('GameScreen: getting here', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tillbaka' }));
     expect(screen.getByText('Välj motståndare')).toBeInTheDocument();
     expect(screen.queryByText('Startsidan')).not.toBeInTheDocument();
+  });
+});
+
+const bar = (name: string) => screen.getByRole('group', { name });
+
+describe('GameScreen: player bars against the computer', () => {
+  beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
+    engine.choose.mockReset();
+    // The Fox plays Black and takes its time, so a test sees the child's side of things.
+    engine.choose.mockReturnValue(new Promise(() => {}));
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+  });
+
+  it('shows the animal above the board and the child below, with colour and strength', () => {
+    setup();
+    const fox = bar('Räven');
+    const you = bar('Du');
+    // Above the board, then the board, then the child.
+    expect(fox.compareDocumentPosition(screen.getByTestId('board'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(screen.getByTestId('board').compareDocumentPosition(you)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(within(fox).getByText('Svart')).toBeInTheDocument();
+    expect(within(you).getByText('Vit')).toBeInTheDocument();
+    expect(fox.querySelectorAll('[data-filled="true"]')).toHaveLength(3);
+    expect(you.querySelectorAll('[data-filled]')).toHaveLength(0);
+  });
+
+  it('has no owl, no speech bubble and no menu button', () => {
+    setup();
+    expect(screen.queryByTestId('owl')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Meny' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Spela' })).toBeInTheDocument();
+  });
+
+  it('says Din tur on the child’s bar while it is the child’s turn, and never on the animal’s', async () => {
+    setup();
+    expect(within(bar('Du')).getByText('Din tur')).toBeInTheDocument();
+    expect(within(bar('Räven')).queryByText('Din tur')).not.toBeInTheDocument();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    expect(within(bar('Du')).queryByText('Din tur')).not.toBeInTheDocument();
+    expect(within(bar('Räven')).queryByText('Din tur')).not.toBeInTheDocument();
+  });
+
+  it('marks whoever is to move as the current player', () => {
+    setup();
+    const current = (name: string) => bar(name).getAttribute('aria-current');
+    expect(current('Du')).toBe('true');
+    expect(current('Räven')).toBeNull();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    expect(current('Du')).toBeNull();
+    expect(current('Räven')).toBe('true');
+  });
+});
+
+describe('GameScreen: what the bars say about the game', () => {
+  beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
+    engine.choose.mockReset();
+    engine.choose.mockReturnValue(new Promise(() => {}));
+  });
+
+  const line = (name: string) => bar(name).querySelector('p[aria-live]')?.textContent;
+
+  it('shows the player who just moved what they did, and the other nothing', () => {
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    expect(line('Du')).toBe('');
+    expect(line('Räven')).toBe('');
+    act(() => void useGame.getState().tryMove('g1', 'f3'));
+    expect(line('Du')).toBe('Du: Flyttade springaren till f3');
+    expect(line('Räven')).not.toContain('Flyttade');
+  });
+
+  it('says Tänker on the animal’s bar while it works out its move, instead of a move line', async () => {
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    expect(await within(bar('Räven')).findByText('Tänker')).toBeInTheDocument();
+    expect(line('Räven')).toBe('Tänker');
+  });
+
+  it('lets the child hear the animal’s move, and gives the turn back', async () => {
+    engine.choose.mockResolvedValue('e7e5');
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    await waitFor(() => expect(line('Räven')).toBe('Räven: Flyttade bonden till e5'));
+    expect(within(bar('Räven')).queryByText('Tänker')).not.toBeInTheDocument();
+    expect(within(bar('Du')).getByText('Din tur')).toBeInTheDocument();
+  });
+
+  it('names what each side has taken, biggest first', () => {
+    useGame.getState().newGame();
+    setup();
+    // White takes a pawn and Black takes a pawn and then a knight, with the queen.
+    act(() => {
+      for (const [from, to] of [
+        ['e2', 'e4'],
+        ['d7', 'd5'],
+        ['e4', 'd5'],
+        ['d8', 'd5'],
+        ['b1', 'c3'],
+        ['d5', 'a5'],
+        ['c3', 'a4'],
+        ['a5', 'a4'],
+      ] as const) {
+        useGame.getState().tryMove(from, to);
+      }
+    });
+    expect(within(bar('Vit')).getByRole('img')).toHaveAccessibleName('Vit har tagit: en bonde');
+    expect(within(bar('Svart')).getByRole('img')).toHaveAccessibleName(
+      'Svart har tagit: en springare och en bonde',
+    );
+  });
+
+  it('shows no captured pieces before anything is taken', () => {
+    useGame.getState().newGame();
+    setup();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('says it in English too', async () => {
+    await i18n.changeLanguage('en');
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    expect(line('You')).toBe('You: Moved the pawn to e4');
+    expect(await within(bar('The fox')).findByText('Thinking')).toBeInTheDocument();
+  });
+});
+
+describe('GameScreen: a game for two', () => {
+  beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
+    useGame.getState().newGame();
+  });
+
+  it('has a bar for Vit at the bottom and Svart above, and no colour chips', () => {
+    setup();
+    expect(screen.getByTestId('board').compareDocumentPosition(bar('Vit'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(bar('Svart').compareDocumentPosition(screen.getByTestId('board'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(within(bar('Vit')).getAllByText('Vit')).toHaveLength(1);
+    expect(bar('Svart').querySelectorAll('[data-filled]')).toHaveLength(0);
+  });
+
+  it('says Din tur on whichever side is to move', () => {
+    setup();
+    expect(within(bar('Vit')).getByText('Din tur')).toBeInTheDocument();
+    expect(within(bar('Svart')).queryByText('Din tur')).not.toBeInTheDocument();
+    act(() => void useGame.getState().tryMove('e2', 'e4'));
+    expect(within(bar('Svart')).getByText('Din tur')).toBeInTheDocument();
+    expect(within(bar('Vit')).queryByText('Din tur')).not.toBeInTheDocument();
+  });
+
+  it('shows no turn once the game is over, and the mating player’s last move', () => {
+    setup();
+    act(playFoolsMate);
+    expect(screen.queryByText('Din tur')).not.toBeInTheDocument();
+    expect(bar('Vit')).not.toHaveAttribute('aria-current');
+    expect(bar('Svart')).not.toHaveAttribute('aria-current');
+    expect(bar('Svart')).toHaveTextContent('Svart: Flyttade damen till h4. Schackmatt');
+  });
+});
+
+describe('GameScreen: the computer cannot answer', () => {
+  it('keeps the alert, with its buttons, under the child’s bar', async () => {
+    useGame.setState(useGame.getInitialState(), true);
+    engine.choose.mockReset();
+    engine.choose.mockRejectedValue(new Error('no engine'));
+    useGame.getState().newGame({ level: 3, plays: 'white' });
+    setup();
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Ugglan kunde inte svara');
+    expect(bar('Du').compareDocumentPosition(alert)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(bar('Du')).queryByText('Din tur')).not.toBeInTheDocument();
+    expect(within(bar('Räven')).queryByText('Tänker')).not.toBeInTheDocument();
+    await userEvent.click(within(alert).getByRole('button', { name: 'Spela med en kompis' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Vit' })).toBeInTheDocument();
   });
 });
 

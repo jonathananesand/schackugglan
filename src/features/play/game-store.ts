@@ -1,4 +1,4 @@
-import { Chess, type Color, type Move, type Square } from 'chess.js';
+import { Chess, type Color, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { create } from 'zustand';
 import { isPromotion } from '../../chess/moves';
 import { gameResult, type GameResult } from '../../chess/result';
@@ -22,6 +22,8 @@ export interface GameView {
   lastMove?: [Square, Square];
   /** The last move in detail, for announcements. */
   last?: Move;
+  /** What each side has taken, oldest first. Worked out from the history, so promotions come out right. */
+  captured: Record<Orientation, PieceSymbol[]>;
   result: GameResult;
 }
 
@@ -42,7 +44,10 @@ const name = (color: Color): Orientation => (color === 'w' ? 'white' : 'black');
 export function replay(moves: readonly PlayedMove[]): { game: Chess; view: GameView } {
   const game = new Chess();
   for (const move of moves) game.move(move);
-  const last = game.history({ verbose: true }).at(-1);
+  const history = game.history({ verbose: true });
+  const last = history.at(-1);
+  const captured: GameView['captured'] = { white: [], black: [] };
+  for (const { color, captured: taken } of history) if (taken) captured[name(color)].push(taken);
   const pgn = game.pgn();
   return {
     game,
@@ -52,6 +57,7 @@ export function replay(moves: readonly PlayedMove[]): { game: Chess; view: GameV
       turn: name(game.turn()),
       lastMove: last ? [last.from, last.to] : undefined,
       last,
+      captured,
       result: gameResult({ pgn }),
     },
   };

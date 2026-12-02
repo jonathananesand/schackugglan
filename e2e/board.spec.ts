@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openPlay, squareCentre, tap } from './helpers';
+import { expectTurn, openPlay, squareCentre, tap } from './helpers';
 
 // Exercises the board on #/play with real pointer and touch input, on desktop and on the
 // tablet projects (see playwright.config.ts). Squares are addressed by their centre on screen.
@@ -12,30 +12,31 @@ test('tap a piece, see where it can go, tap a square to move', async ({ page }) 
   await tap(page, 'e2');
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(2); // e3 and e4
   await tap(page, 'e4');
-  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
+  await expectTurn(page, 'Svart');
   await expect(page.locator('cg-board square.last-move')).toHaveCount(2);
 });
 
 test('tapping a square that is not a legal move does not move', async ({ page }) => {
   await tap(page, 'e2');
   await tap(page, 'e5');
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
+  await expectTurn(page, 'Vit');
   await tap(page, 'e7'); // not White's piece
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
+  await expectTurn(page, 'Vit');
 });
 
 test('both sides can move in turn and a game can end in checkmate', async ({ page }) => {
-  const status = page.getByTestId('board-status');
   for (const [from, to, next] of [
-    ['f2', 'f3', 'Svart på tur'],
-    ['e7', 'e5', 'Vit på tur'],
-    ['g2', 'g4', 'Svart på tur'],
-    ['d8', 'h4', 'Schackmatt!'],
+    ['f2', 'f3', 'Svart'],
+    ['e7', 'e5', 'Vit'],
+    ['g2', 'g4', 'Svart'],
   ] as const) {
     await tap(page, from);
     await tap(page, to);
-    await expect(status).toContainText(next); // the board hands over once the app has updated
+    await expectTurn(page, next); // the board hands over once the app has updated
   }
+  await tap(page, 'd8');
+  await tap(page, 'h4');
+  await expect(page.getByRole('dialog')).toContainText('Schackmatt!');
   // The board is locked once the game is over.
   await page.getByRole('dialog').getByRole('button', { name: 'Stäng' }).click();
   await tap(page, 'a2');
@@ -51,7 +52,7 @@ test('a piece can be dragged to its square with the pointer', async ({ page, has
   await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
   await page.mouse.move(to.x, to.y, { steps: 5 });
   await page.mouse.up();
-  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
+  await expectTurn(page, 'Svart');
 });
 
 test('a piece can be dragged with a finger', async ({ page, browserName, hasTouch }) => {
@@ -76,7 +77,7 @@ test('a piece can be dragged with a finger', async ({ page, browserName, hasTouc
     );
   }
   await touch('touchEnd');
-  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
+  await expectTurn(page, 'Svart');
 });
 
 test('squares are large enough to hit, and the page does not scroll sideways', async ({ page }) => {

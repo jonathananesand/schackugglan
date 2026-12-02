@@ -106,6 +106,19 @@
     }
   }
 
+  /* The three dots beside "Tänker". Used as motion-safe:animate-think-dot, one delay each. */
+  --animate-think-dot: think-dot 1.2s ease-in-out infinite;
+  @keyframes think-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+
   --font-display: 'Baloo 2', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
 }
 
@@ -130,20 +143,6 @@
     transparent 0
   );
   background-size: 120px 120px;
-}
-
-/*
- * Landscape screens with room for the play screen's coach to stand to the right of the board in a
- * 340px column without the board getting any smaller. The board is 100vh - 3.5rem wide, so the
- * room is W - H >= 340 + gaps, and a further 40px keeps the back button in the corner clear of the
- * board. At 3:2 that holds from 1200px wide, at 4:3 from 1520px.
- * Shorter than 600px the column (owl 240px plus bubble) would not fit, so those use `landscape:`.
- */
-@custom-variant wide {
-  @media (min-height: 600px) and (min-width: 1200px) and (min-aspect-ratio: 3/2),
-    (min-height: 600px) and (min-width: 1520px) and (min-aspect-ratio: 4/3) {
-    @slot;
-  }
 }
 
 /* Screens too short for the tall start layout, such as a phone held on its side. */

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { move, startGame } from './helpers';
+import { expectTurn, move, startGame } from './helpers';
 
 // The setup screen (#/play/new) is where every game starts. Back goes one step up, never further:
 // board -> setup -> start page.
@@ -57,8 +57,8 @@ test('Starta begins a fresh game, replacing one that was under way', async ({ pa
   await move(page, 'e2', 'e4');
   await back(page).click();
   await page.getByRole('button', { name: 'Starta' }).click();
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
-  await expect(page.getByTestId('board-status')).not.toContainText('Vit flyttade');
+  await expectTurn(page, 'Vit');
+  await expect(page.getByRole('main')).not.toContainText('Flyttade');
 });
 
 test('the last opponent and colour are remembered after a reload', async ({ page }) => {

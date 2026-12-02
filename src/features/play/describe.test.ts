@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../i18n';
-import { describeMove, describeResult } from './describe';
+import { describeMove, describeOwnMove, describeResult } from './describe';
 
 /** The last move after playing SAN moves (or starting from a FEN). */
 function last(moves: string[], fen?: string) {
@@ -59,6 +59,49 @@ describe('describeMove', () => {
     expect(describeMove(i18n.t.bind(i18n), last(['Nf3']))).toBe(
       'White moved the knight from g1 to f3.',
     );
+  });
+});
+
+describe('describeOwnMove (the line under a player bar)', () => {
+  const t = i18n.t.bind(i18n);
+
+  beforeEach(async () => {
+    await i18n.changeLanguage('sv');
+  });
+
+  it('says what the player did, without naming the player or the start square', () => {
+    expect(describeOwnMove(t, last(['e4']))).toBe('Flyttade bonden till e4');
+    expect(describeOwnMove(t, last(['e4', 'e5', 'Nf3', 'Nc6', 'Bb5', 'Nf6', 'Bxc6']))).toBe(
+      'Tog springaren på c6',
+    );
+  });
+
+  it('describes castling on both wings', () => {
+    expect(describeOwnMove(t, last(['e4', 'e5', 'Nf3', 'Nf6', 'Bc4', 'Bc5', 'O-O']))).toBe(
+      'Gjorde kort rockad',
+    );
+    expect(
+      describeOwnMove(t, last(['d4', 'd5', 'Nc3', 'Nc6', 'Be3', 'Be6', 'Qd2', 'Qd7', 'O-O-O'])),
+    ).toBe('Gjorde lång rockad');
+  });
+
+  it('says when a pawn became something else, and adds check and checkmate', () => {
+    expect(describeOwnMove(t, last(['a8=Q'], '1n5k/P7/8/8/8/8/8/K7 w - - 0 1'))).toBe(
+      'Flyttade bonden till a8. Bonden blev en dam',
+    );
+    expect(describeOwnMove(t, last(['e4', 'e5', 'Qh5', 'Nc6', 'Qxe5+']))).toBe(
+      'Tog bonden på e5. Schack',
+    );
+    expect(describeOwnMove(t, last(['f3', 'e5', 'g4', 'Qh4#']))).toBe(
+      'Flyttade damen till h4. Schackmatt',
+    );
+  });
+
+  it('speaks English when asked to', async () => {
+    await i18n.changeLanguage('en');
+    const en = i18n.t.bind(i18n);
+    expect(describeOwnMove(en, last(['e4', 'd5', 'exd5']))).toBe('Took the pawn on d5');
+    expect(describeOwnMove(en, last(['Nf3']))).toBe('Moved the knight to f3');
   });
 });
 

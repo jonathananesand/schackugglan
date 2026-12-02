@@ -22,9 +22,19 @@ export async function tap(page: Page, square: string, flipped = false) {
   else await page.mouse.click(x, y);
 }
 
+/** A player bar above or below the board, found by the name it shows ("Du", "Vit", "Räven"…). */
+export const bar = (page: Page, name: string) => page.getByRole('group', { name, exact: true });
+
+/** Whose turn it is in a game for two: the bar of that side is the current one. */
+export async function expectTurn(page: Page, side: 'Vit' | 'Svart') {
+  const other = side === 'Vit' ? 'Svart' : 'Vit';
+  await expect(bar(page, side)).toHaveAttribute('aria-current', 'true');
+  await expect(bar(page, other)).not.toHaveAttribute('aria-current', 'true');
+}
+
 /**
  * Tap the piece, then its destination. Unless the move opens the promotion picker (which changes
- * nothing yet), it waits until the status line has changed, so the next move starts on the new
+ * nothing yet), it waits until the player bars have changed, so the next move starts on the new
  * position.
  */
 export async function move(
@@ -33,13 +43,13 @@ export async function move(
   to: string,
   { promotion = false, flipped = false } = {},
 ) {
-  const status = page.getByTestId('board-status');
+  const screen = page.getByRole('main');
   // textContent, not innerText: Playwright compares text with its whitespace collapsed, and
-  // innerText has line breaks between paragraphs that would make every comparison "different".
-  const before = await status.textContent();
+  // innerText has line breaks that would make every comparison "different".
+  const before = await screen.textContent();
   await tap(page, from, flipped);
   await tap(page, to, flipped);
-  if (!promotion) await expect(status).not.toHaveText(before ?? '');
+  if (!promotion) await expect(screen).not.toHaveText(before ?? '');
 }
 
 type Opponent = 'En kompis' | 'Mus' | 'Kanin' | 'Räv' | 'Björn' | 'Lejon';
@@ -54,6 +64,8 @@ export async function startGame(
   if (opponent !== 'En kompis') await page.getByRole('radio', { name: color, exact: true }).click();
   await page.getByRole('button', { name: 'Starta' }).click();
   await expect(page).toHaveURL(/#\/play$/);
+  // The board is a separate chunk: the first tap must not come before it is there.
+  await expect(page.locator('cg-board piece')).toHaveCount(32);
 }
 
 /** Opens the setup screen, starts a game for two on one device and waits for the board. */

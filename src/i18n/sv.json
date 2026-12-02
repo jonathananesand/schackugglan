@@ -45,6 +45,38 @@
     "lejon": "Lejonet är skogens bästa spelare. Vågar du?",
     "kompis": "Spela mot en kompis på samma skärm. Ni turas om att flytta."
   },
+  "bar": {
+    "you": "Du",
+    "yourTurn": "Din tur",
+    "thinking": "Tänker",
+    "captured": "{{name}} har tagit: {{pieces}}",
+    "animal": {
+      "1": "Musen",
+      "2": "Kaninen",
+      "3": "Räven",
+      "4": "Björnen",
+      "5": "Lejonet"
+    },
+    "taken": {
+      "p_one": "en bonde",
+      "p_other": "{{count}} bönder",
+      "n_one": "en springare",
+      "n_other": "{{count}} springare",
+      "b_one": "en löpare",
+      "b_other": "{{count}} löpare",
+      "r_one": "ett torn",
+      "r_other": "{{count}} torn",
+      "q_one": "en dam",
+      "q_other": "{{count}} damer"
+    },
+    "move": "Flyttade {{piece}} till {{to}}",
+    "capture": "Tog {{captured}} på {{to}}",
+    "castleShort": "Gjorde kort rockad",
+    "castleLong": "Gjorde lång rockad",
+    "promoted": "Bonden blev {{piece}}",
+    "check": "Schack",
+    "mate": "Schackmatt"
+  },
   "language": {
     "label": "Språk: {{name}}",
     "sv": "Svenska",
@@ -70,10 +102,6 @@
     "side": {
       "white": "Vit",
       "black": "Svart"
-    },
-    "turn": {
-      "white": "Vit på tur",
-      "black": "Svart på tur"
     },
     "piece": {
       "p": "bonden",
@@ -119,9 +147,6 @@
       "b": "Löpare",
       "n": "Springare"
     },
-    "you": "Din tur",
-    "thinking": "Ugglan tänker…",
-    "waking": "Ugglan vaknar…",
     "level": {
       "1": "Mus",
       "2": "Kanin",

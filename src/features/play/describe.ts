@@ -1,4 +1,4 @@
-import type { Move } from 'chess.js';
+import type { Move, PieceSymbol } from 'chess.js';
 import type { TFunction } from 'i18next';
 import type { GameResult } from '../../chess/result';
 
@@ -25,6 +25,26 @@ export function describeMove(t: TFunction, move: Move): string {
   return parts.join(' ');
 }
 
+/**
+ * What one player just did, short enough for the line under their bar, e.g. "Tog springaren på f6".
+ * The bar already says who moved, so there is no player and no start square.
+ */
+export function describeOwnMove(t: TFunction, move: Move): string {
+  const params = { piece: t(`play.piece.${move.piece}`), to: move.to };
+
+  const parts: string[] = [];
+  if (move.isKingsideCastle()) parts.push(t('bar.castleShort'));
+  else if (move.isQueensideCastle()) parts.push(t('bar.castleLong'));
+  else if (move.captured) {
+    parts.push(t('bar.capture', { ...params, captured: t(`play.piece.${move.captured}`) }));
+  } else parts.push(t('bar.move', params));
+
+  if (move.promotion) parts.push(t('bar.promoted', { piece: t(`play.pieceA.${move.promotion}`) }));
+  if (move.san.endsWith('#')) parts.push(t('bar.mate'));
+  else if (move.san.endsWith('+')) parts.push(t('bar.check'));
+  return parts.join('. ');
+}
+
 /** The end-of-game sentence, or an empty string while the game is still going. */
 export function describeResult(t: TFunction, result: GameResult): string {
   if (result.status === 'ongoing') return '';
@@ -41,4 +61,23 @@ export function describeResult(t: TFunction, result: GameResult): string {
     case 'fifty-move':
       return t('play.result.fiftyMove');
   }
+}
+
+/** Worth, highest first: the order captured pieces are shown and read in. */
+export const BY_VALUE: readonly PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
+
+/** "Räven har tagit: en springare och 2 bönder". Empty if nothing has been taken. */
+export function describeCaptured(
+  t: TFunction,
+  locale: string,
+  name: string,
+  captured: readonly PieceSymbol[],
+): string {
+  const groups = BY_VALUE.flatMap((piece) => {
+    const count = captured.filter((taken) => taken === piece).length;
+    return count > 0 ? [t(`bar.taken.${piece as 'p'}`, { count })] : [];
+  });
+  if (groups.length === 0) return '';
+  const pieces = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(groups);
+  return t('bar.captured', { name, pieces });
 }

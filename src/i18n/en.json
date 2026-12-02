@@ -45,6 +45,38 @@
     "lejon": "The lion is the best player in the forest. Dare to try?",
     "kompis": "Play a friend on the same screen. Take turns to move."
   },
+  "bar": {
+    "you": "You",
+    "yourTurn": "Your turn",
+    "thinking": "Thinking",
+    "captured": "Pieces taken — {{name}}: {{pieces}}",
+    "animal": {
+      "1": "The mouse",
+      "2": "The rabbit",
+      "3": "The fox",
+      "4": "The bear",
+      "5": "The lion"
+    },
+    "taken": {
+      "p_one": "a pawn",
+      "p_other": "{{count}} pawns",
+      "n_one": "a knight",
+      "n_other": "{{count}} knights",
+      "b_one": "a bishop",
+      "b_other": "{{count}} bishops",
+      "r_one": "a rook",
+      "r_other": "{{count}} rooks",
+      "q_one": "a queen",
+      "q_other": "{{count}} queens"
+    },
+    "move": "Moved {{piece}} to {{to}}",
+    "capture": "Took {{captured}} on {{to}}",
+    "castleShort": "Castled short",
+    "castleLong": "Castled long",
+    "promoted": "The pawn became {{piece}}",
+    "check": "Check",
+    "mate": "Checkmate"
+  },
   "language": {
     "label": "Language: {{name}}",
     "sv": "Svenska",
@@ -70,10 +102,6 @@
     "side": {
       "white": "White",
       "black": "Black"
-    },
-    "turn": {
-      "white": "White to move",
-      "black": "Black to move"
     },
     "piece": {
       "p": "the pawn",
@@ -119,9 +147,6 @@
       "b": "Bishop",
       "n": "Knight"
     },
-    "you": "Your move",
-    "thinking": "The owl is thinking…",
-    "waking": "The owl is waking up…",
     "level": {
       "1": "Mouse",
       "2": "Rabbit",

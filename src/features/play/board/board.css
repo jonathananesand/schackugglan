@@ -112,3 +112,52 @@ cg-board square.check {
     font-size: 14px;
   }
 }
+
+/*
+ * A captured piece in a player bar: the board's own piece pictures at a small size. They are drawn
+ * by `.cg-wrap piece.<role>.<colour>` rules in chessground's stylesheet, so the element wears the
+ * same classes and only its size and position are reset here.
+ */
+.cg-wrap.captured-piece {
+  display: inline-block;
+  /* Smaller on a phone, where a long row of taken pieces has to fit beside the name. */
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+@media (min-width: 40rem) {
+  .cg-wrap.captured-piece {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}
+
+.cg-wrap.captured-piece piece {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * The column of player bar, board and player bar. The board keeps 1.25rem on the left and bottom
+ * for its coordinates (see Board.tsx); the rest is the square, and the bars start where it starts.
+ * Chessground draws its board a whole number of 8 device pixels wide and leaves the remainder
+ * empty, so the square is rounded down the same way here and the bars end where the squares end.
+ * That is exact at whole device pixel ratios (1, 2, 3); at 1.25 or 1.5 (zoom, Windows scaling) the
+ * bars can end a couple of pixels past the squares.
+ * The square is as large as the width or the height of the screen allows: the height left after
+ * two bars, the page padding and the coordinates.
+ */
+.board-column {
+  --coords: 1.25rem;
+  --square: min(100% - var(--coords), 100dvh - 2 * var(--bar-h) - 2 * var(--pad) - var(--coords));
+  width: calc(var(--square) + var(--coords));
+}
+
+@supports (width: round(down, 10px, 8px)) {
+  .board-column {
+    width: calc(round(down, var(--square), 8px) + var(--coords));
+  }
+}

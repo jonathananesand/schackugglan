@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
-import { Owl } from '../../components/Owl';
-import { SpeechBubble } from '../../components/SpeechBubble';
+import { Icon } from '../../components/Icon';
 import { Board } from './board/Board';
 import { BackButton } from './BackButton';
-import { describeMove, describeResult } from './describe';
-import { chooseEngineMove, useEngineStatus } from './engine-player';
-import { useGame, type PromotionPiece } from './game-store';
-import { moodForGame } from './owl-mood';
+import { describeOwnMove, describeResult } from './describe';
+import { chooseEngineMove } from './engine-player';
+import { useGame, type Orientation, type PromotionPiece } from './game-store';
+import { ANIMALS } from './opponents';
+import { PlayerBar, type PlayerBarProps } from './PlayerBar';
 import { PromotionDialog } from './PromotionDialog';
 
 /** One game at a time: against the computer, or two people sharing the device. */
@@ -19,13 +19,11 @@ export function GameScreen() {
   const navigate = useNavigate();
   const game = useGame();
   const { started, view, orientation, opponent, engineFailed, tryMove } = game;
-  const awake = useEngineStatus((state) => state.awake);
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   const [dismissedGame, setDismissedGame] = useState<string | null>(null);
 
   const over = view.result.status !== 'ongoing';
   const resultText = describeResult(t, view.result);
-  const lastText = view.last ? describeMove(t, view.last) : '';
   const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
 
   // Whenever it may have become the computer's turn, ask. The store ignores calls it does not need.
@@ -33,12 +31,6 @@ export function GameScreen() {
   useEffect(() => {
     void requestEngineMove(chooseEngineMove);
   }, [requestEngineMove, opponent, view.fen, engineFailed]);
-
-  let statusText = t(`play.turn.${view.turn}`);
-  if (over) statusText = resultText;
-  else if (engineFailed) statusText = t('play.engineFailed.title');
-  else if (engineToMove) statusText = t(awake ? 'play.thinking' : 'play.waking');
-  else if (opponent) statusText = t('play.you');
 
   const movableColor =
     over || pending || engineToMove || engineFailed
@@ -61,41 +53,61 @@ export function GameScreen() {
   // Nothing to show before a game has been started (a reload, or a link to #/play).
   if (!started) return <Navigate to="/play/new" replace />;
 
-  return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-3 p-2 sm:p-4 landscape:flex-row landscape:gap-6 wide:max-w-[80.25rem]">
-      <BackButton to="/play/new" className="absolute top-2 left-2 z-10" />
-      <Board
-        label={t('play.boardLabel')}
-        className="w-full max-w-[min(100%,calc(100dvh-15rem))] landscape:max-w-[calc(100dvh-3.5rem)]"
-        fen={view.fen}
-        orientation={orientation}
-        movableColor={movableColor}
-        lastMove={view.lastMove}
-        onMove={onBoardMove}
-      />
+  // The child is at the bottom of the board; the other side (the animal, or a friend) above.
+  const bottom = orientation;
+  const top: Orientation = bottom === 'white' ? 'black' : 'white';
+  const animal = opponent ? ANIMALS.find((a) => a.id === opponent.level)! : null;
 
+  const barFor = (color: Orientation): PlayerBarProps => {
+    const isAnimal = animal !== null && opponent!.plays === color;
+    const mine = view.turn === color && !over;
+    const moved = view.last && (view.last.color === 'w' ? 'white' : 'black') === color;
+    return {
+      name: isAnimal
+        ? t(`bar.animal.${animal.id}`)
+        : opponent
+          ? t('bar.you')
+          : t(`play.side.${color}`),
+      avatar: isAnimal ? animal.emoji : <Icon name="figur" className="size-7" />,
+      avatarClass: isAnimal ? 'bg-surface-alt' : 'bg-accent text-ink',
+      color,
+      showColor: opponent !== null,
+      level: isAnimal ? animal.id : undefined,
+      active: mine,
+      yourTurn: mine && !isAnimal && !engineFailed,
+      thinking: isAnimal && engineToMove && !engineFailed,
+      line: moved && view.last ? describeOwnMove(t, view.last) : '',
+      captured: view.captured[color],
+    };
+  };
+
+  return (
+    <main className="flex min-h-dvh items-center justify-center p-(--pad) [--bar-h:60px] [--pad:0.5rem] sm:[--bar-h:68px] sm:[--pad:1rem] short:[--bar-h:52px]">
+      <BackButton to="/play/new" className="absolute top-2 left-2 z-10" />
+      <h1 className="sr-only">{t('play.title')}</h1>
       {/*
-        The coach. Upright screens: a row as wide as the board (the 1.25rem is the room the board
-        keeps for its coordinates), owl on the left. Landscape: a narrow column beside the board,
-        owl on top. Wide landscape screens have room for a bigger owl in a wider column.
+        Bar, board, bar: one column as wide as the board plus the 1.25rem the board keeps for its
+        coordinates, and as tall as the screen allows. The bars start where the squares do.
       */}
-      <aside className="flex w-full max-w-[min(100%,calc(100dvh-15rem))] flex-col gap-3 pl-5 landscape:w-52 landscape:max-w-none landscape:shrink-0 landscape:pl-0 wide:w-85">
-        <h1 className="sr-only">{t('play.title')}</h1>
-        <div className="flex items-center gap-3 landscape:flex-col">
-          <Owl
-            mood={moodForGame(view.result, { thinking: engineToMove, engineFailed })}
-            className="portrait:size-32 portrait:min-[480px]:size-[150px] landscape:size-24 landscape:[@media(min-height:560px)]:size-40 wide:[@media(min-height:560px)]:size-60"
-          />
-          <SpeechBubble className="min-h-20 flex-1 landscape:w-full">
-            {/* Read aloud by screen readers after every move, and shown to everyone. The owl stays outside it. */}
-            <div role="status" aria-live="polite" data-testid="board-status">
-              <p className="text-lg font-bold">{statusText}</p>
-              {lastText && <p className="text-ink-muted">{lastText}</p>}
-            </div>
-          </SpeechBubble>
-        </div>
+      <div className="board-column flex flex-col">
+        <PlayerBar {...barFor(top)} className="ml-5" />
+        <Board
+          label={t('play.boardLabel')}
+          className="w-full"
+          fen={view.fen}
+          orientation={orientation}
+          movableColor={movableColor}
+          lastMove={view.lastMove}
+          onMove={onBoardMove}
+        />
+        <PlayerBar {...barFor(bottom)} className="ml-5" />
         {engineFailed && (
-          <div role="alert" className="flex flex-col gap-2">
+          // Over the board, which is locked anyway: below the bars it would push the page off short screens.
+          <div
+            role="alert"
+            className="fixed inset-x-4 top-1/2 z-20 mx-auto flex max-w-sm -translate-y-1/2 flex-col gap-2 rounded-xl bg-surface p-4 shadow-xl"
+          >
+            <p className="font-bold">{t('play.engineFailed.title')}</p>
             <p className="text-ink-muted">{t('play.engineFailed.body')}</p>
             <Button size="lg" onClick={game.retryEngine}>
               {t('common.retry')}
@@ -105,7 +117,7 @@ export function GameScreen() {
             </Button>
           </div>
         )}
-      </aside>
+      </div>
 
       <PromotionDialog
         open={pending !== null}

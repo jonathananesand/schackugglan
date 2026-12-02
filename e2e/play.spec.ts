@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { move, newGame, openPlay, startGame } from './helpers';
+import { bar, expectTurn, move, newGame, openPlay, startGame } from './helpers';
 
 // Whole games through the real screen, played by tapping the board like a child would.
 
@@ -19,9 +19,6 @@ test('home links to the game', async ({ page }) => {
 });
 
 test("Scholar's mate ends the game, announces it and offers a new game", async ({ page }) => {
-  const status = page.getByTestId('board-status');
-  const owl = page.getByTestId('owl');
-  await expect(owl).toHaveAttribute('data-mood', 'neutral');
   for (const [from, to] of [
     ['e2', 'e4'],
     ['e7', 'e5'],
@@ -33,22 +30,24 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
   ] as const) {
     await move(page, from, to);
   }
-  await expect(status).toContainText('Schackmatt! Vit vann.');
-  await expect(owl).toHaveAttribute('data-mood', 'hurra');
+  await expect(bar(page, 'Vit')).toContainText('Vit: Tog bonden på f7. Schackmatt');
+  await expect(bar(page, 'Vit')).not.toHaveAttribute('aria-current', 'true');
+  await expect(bar(page, 'Svart')).not.toHaveAttribute('aria-current', 'true');
+  await expect(page.getByText('Din tur')).toHaveCount(0);
   const dialog = page.getByRole('dialog', { name: 'Partiet är slut' });
   await expect(dialog).toContainText('Schackmatt! Vit vann.');
   await dialog.getByRole('button', { name: 'Nytt parti' }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/#\/play\/new$/);
   await startGame(page);
-  await expect(status).toContainText('Vit på tur');
+  await expectTurn(page, 'Vit');
   await expect(page.locator('cg-board piece')).toHaveCount(32);
-  await expect(owl).toHaveAttribute('data-mood', 'neutral');
+  await expect(page.getByRole('main')).not.toContainText('Flyttade');
 });
 
-test('the owl is beside the status, not inside the live region', async ({ page }) => {
-  await expect(page.getByTestId('owl')).toBeVisible();
-  await expect(page.getByTestId('board-status').getByTestId('owl')).toHaveCount(0);
+test('the board screen has no owl, no speech bubble and no menu button', async ({ page }) => {
+  await expect(page.getByTestId('owl')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Meny' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
@@ -56,7 +55,6 @@ test('the back button is the one control beside the board, and it leads one step
   page,
   browserName,
 }) => {
-  await expect(page.getByRole('button', { name: 'Meny' })).toHaveCount(0);
   const back = page.getByRole('button', { name: 'Tillbaka', exact: true });
   await expect(back).toHaveAttribute('title', 'Tillbaka');
   await expect(back).toHaveText(''); // an arrow only, no visible words
@@ -102,17 +100,46 @@ test('a dialog and its overlay are stacked above the board pieces', async ({ pag
   expect(overlay).toBeGreaterThan(piece);
 });
 
-test('the last move is spoken in full, with captures', async ({ page }) => {
+test('the player who just moved says what they did, with captures', async ({ page }) => {
   await move(page, 'e2', 'e4');
-  await expect(page.getByTestId('board-status')).toContainText(
-    'Vit flyttade bonden från e2 till e4.',
-  );
+  await expect(bar(page, 'Vit')).toContainText('Vit: Flyttade bonden till e4');
+  await expect(bar(page, 'Svart')).not.toContainText('Flyttade');
   await move(page, 'd7', 'd5');
+  await expect(bar(page, 'Svart')).toContainText('Svart: Flyttade bonden till d5');
+  await expect(bar(page, 'Vit')).not.toContainText('Flyttade');
   await move(page, 'e4', 'd5');
-  await expect(page.getByTestId('board-status')).toContainText(
-    'Vit tog en bonde med bonden på d5.',
+  await expect(bar(page, 'Vit')).toContainText('Vit: Tog bonden på d5');
+  // Heard by a screen reader after every move.
+  await expect(bar(page, 'Vit').locator('p[aria-live]')).toHaveAttribute('aria-live', 'polite');
+});
+
+test('the player bars show who is to move and what each side has taken', async ({ page }) => {
+  await expectTurn(page, 'Vit');
+  await expect(bar(page, 'Vit').getByText('Din tur')).toBeVisible();
+  await expect(bar(page, 'Svart').getByText('Din tur')).toHaveCount(0);
+  await expect(bar(page, 'Vit').getByRole('img')).toHaveCount(0); // nothing taken yet
+  await expect(bar(page, 'Svart').getByRole('img')).toHaveCount(0);
+
+  for (const [from, to] of [
+    ['e2', 'e4'],
+    ['d7', 'd5'],
+    ['e4', 'd5'],
+    ['d8', 'd5'],
+    ['b1', 'c3'],
+    ['d5', 'a5'],
+    ['c3', 'a4'],
+    ['a5', 'a4'],
+  ] as const) {
+    await move(page, from, to);
+  }
+  await expectTurn(page, 'Vit');
+  await expect(bar(page, 'Vit').getByRole('img')).toHaveAccessibleName('Vit har tagit: en bonde');
+  await expect(bar(page, 'Svart').getByRole('img')).toHaveAccessibleName(
+    'Svart har tagit: en springare och en bonde',
   );
-  await expect(page.getByTestId('board-status')).toHaveAttribute('aria-live', 'polite');
+  // The pieces are drawn, one picture each.
+  await expect(bar(page, 'Svart').locator('piece')).toHaveCount(2);
+  await expect(bar(page, 'Vit').locator('piece')).toHaveCount(1);
 });
 
 test('a pawn that reaches the last rank asks what it should become', async ({ page }) => {
@@ -132,12 +159,15 @@ test('a pawn that reaches the last rank asks what it should become', async ({ pa
   const picker = page.getByRole('dialog', { name: 'Välj en pjäs' });
   await expect(picker).toBeVisible();
   // Nothing has moved yet, so it is still White's turn.
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
+  await expectTurn(page, 'Vit');
 
   await picker.getByRole('button', { name: /Springare/ }).click();
   await expect(picker).toBeHidden();
-  await expect(page.getByTestId('board-status')).toContainText('Bonden blev en springare.');
-  await expect(page.getByTestId('board-status')).toContainText('Svart på tur');
+  await expect(bar(page, 'Vit')).toContainText('Bonden blev en springare');
+  await expectTurn(page, 'Svart');
+  await expect(bar(page, 'Vit').getByRole('img')).toHaveAccessibleName(
+    'Vit har tagit: en springare och 2 bönder',
+  );
 });
 
 test('closing the promotion picker puts the pawn back and nothing is lost', async ({ page }) => {
@@ -157,14 +187,14 @@ test('closing the promotion picker puts the pawn back and nothing is lost', asyn
   const picker = page.getByRole('dialog', { name: 'Välj en pjäs' });
   await picker.getByRole('button', { name: 'Stäng' }).click();
   await expect(picker).toBeHidden();
-  await expect(page.getByTestId('board-status')).toContainText('Vit på tur');
+  await expectTurn(page, 'Vit');
   // The same move can be tried again.
   await move(page, 'h7', 'g8', { promotion: true });
   await page
     .getByRole('dialog', { name: 'Välj en pjäs' })
     .getByRole('button', { name: /Dam/ })
     .click();
-  await expect(page.getByTestId('board-status')).toContainText('Bonden blev en dam.');
+  await expect(bar(page, 'Vit')).toContainText('Bonden blev en dam');
 });
 
 test('castling and en passant work through the screen', async ({ page }) => {
@@ -177,9 +207,7 @@ test('castling and en passant work through the screen', async ({ page }) => {
     await move(page, from, to);
   }
   await move(page, 'e5', 'd6'); // en passant
-  await expect(page.getByTestId('board-status')).toContainText(
-    'Vit tog en bonde med bonden på d6.',
-  );
+  await expect(bar(page, 'Vit')).toContainText('Vit: Tog bonden på d6');
 
   await newGame(page);
   for (const [from, to] of [
@@ -193,46 +221,44 @@ test('castling and en passant work through the screen', async ({ page }) => {
   ] as const) {
     await move(page, from, to);
   }
-  await expect(page.getByTestId('board-status')).toContainText('Vit gjorde kort rockad.');
+  await expect(bar(page, 'Vit')).toContainText('Vit: Gjorde kort rockad');
 });
 
-test('on a phone the owl is left of the bubble and the row is as wide as the board', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  // The browser lays the page out again a moment after the resize, so wait for it to settle.
-  await expect.poll(async () => (await page.getByTestId('owl').boundingBox())?.width).toBe(128);
-  await expect
-    .poll(async () => (await page.locator('cg-board').boundingBox())?.width)
-    .toBeLessThanOrEqual(390);
-  const owl = (await page.getByTestId('owl').boundingBox())!;
-  const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
-  const board = (await page.locator('cg-board').boundingBox())!;
-  expect(owl.width).toBe(128);
-  expect(owl.x + owl.width).toBeLessThanOrEqual(bubble.x);
-  expect(owl.y).toBeGreaterThan(board.y + board.height);
-  expect(owl.x).toBeLessThanOrEqual(board.x + 1);
-  expect(Math.abs(bubble.x + bubble.width - (board.x + board.width))).toBeLessThanOrEqual(16);
-});
-
-test('on a wide screen the coach stands to the right of the board, owl above bubble', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect.poll(async () => (await page.getByTestId('owl').boundingBox())?.width).toBe(240);
-  const owl = (await page.getByTestId('owl').boundingBox())!;
-  const bubble = (await page.getByTestId('board-status').locator('..').boundingBox())!;
-  const board = (await page.locator('cg-board').boundingBox())!;
-  expect(owl.width).toBe(240);
-  expect(bubble.width).toBe(340);
-  expect(owl.x).toBeGreaterThanOrEqual(board.x + board.width);
-  expect(owl.y + owl.height).toBeLessThanOrEqual(bubble.y + 1);
-  // The back button is in the corner, clear of the board.
-  const back = (await page.getByRole('button', { name: 'Tillbaka' }).boundingBox())!;
-  expect(back.x).toBeLessThan(16);
-  expect(back.y).toBeLessThan(16);
-  expect(back.x + back.width).toBeLessThanOrEqual(board.x);
-});
+// The bars sit directly above and below the board and are exactly as wide as its squares.
+for (const [width, height] of [
+  [1440, 900],
+  [880, 960],
+  [390, 844],
+] as const) {
+  test(`${width}x${height}: bar, board, bar, as wide as the squares, and no scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const board = page.locator('cg-board');
+    // The browser lays the page out again a moment after the resize, so wait for it to settle.
+    await expect.poll(async () => (await bar(page, 'Vit').boundingBox())!.y + 1).toBeGreaterThan(0);
+    const [top, boardBox, bottom] = [
+      (await bar(page, 'Svart').boundingBox())!,
+      (await board.boundingBox())!,
+      (await bar(page, 'Vit').boundingBox())!,
+    ];
+    expect(top.y + top.height).toBeLessThanOrEqual(boardBox.y + 1);
+    expect(bottom.y).toBeGreaterThanOrEqual(boardBox.y + boardBox.height - 1);
+    expect(bottom.y - (boardBox.y + boardBox.height), 'only the coordinates between').toBeLessThan(
+      24,
+    );
+    for (const box of [top, bottom]) {
+      expect(Math.abs(box.x - boardBox.x), 'starts where the squares start').toBeLessThanOrEqual(1);
+      expect(Math.abs(box.width - boardBox.width), 'ends where they end').toBeLessThanOrEqual(1);
+      expect(box.height).toBeGreaterThanOrEqual(width < 640 ? 60 : 68);
+    }
+    const scroll = await page.evaluate(() => ({
+      x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    }));
+    expect(scroll).toEqual({ x: 0, y: 0 });
+  });
+}
 
 for (const [width, height] of [
   [360, 740],
@@ -241,7 +267,9 @@ for (const [width, height] of [
   [1440, 900],
   [740, 360], // a phone on its side
 ] as const) {
-  test(`the screen fits ${width}x${height} without sideways scrolling`, async ({ page }) => {
+  test(`the screen fits ${width}x${height}: both bars and the whole board on screen`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     const board = page.locator('cg-board');
     // The browser lays the page out again a moment after the resize, so wait for it to settle.
@@ -251,29 +279,51 @@ for (const [width, height] of [
         return b ? b.x + b.width : Infinity;
       })
       .toBeLessThanOrEqual(width);
-    const box = await board.boundingBox();
-    if (!box) throw new Error('The board is not visible');
+    const box = (await board.boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
-
+    const top = (await bar(page, 'Svart').boundingBox())!;
+    const bottom = (await bar(page, 'Vit').boundingBox())!;
+    expect(top.y).toBeGreaterThanOrEqual(0);
+    expect(bottom.y + bottom.height).toBeLessThanOrEqual(height);
     await expect
       .poll(
         () =>
-          page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          ),
-        { message: 'The page scrolls sideways' },
+          page.evaluate(() => ({
+            x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+          })),
+        { message: 'The page scrolls' },
       )
-      .toBeLessThanOrEqual(0);
-
-    // Landscape: the panel sits beside the board and the whole board is on screen at once.
-    // Portrait: the panel is below the board.
-    const panel = await page.locator('aside').boundingBox();
-    if (!panel) throw new Error('The panel is not visible');
-    if (width > height) {
-      expect(panel.x).toBeGreaterThanOrEqual(box.x + box.width);
-      expect(box.y + box.height).toBeLessThanOrEqual(height);
-    } else {
-      expect(panel.y).toBeGreaterThanOrEqual(box.y + box.height);
+      .toEqual({ x: 0, y: 0 });
+    // The back arrow is in the corner, clear of the board and the bars.
+    const back = (await page.getByRole('button', { name: 'Tillbaka' }).boundingBox())!;
+    for (const other of [top, box, bottom]) {
+      const apart =
+        back.x + back.width <= other.x ||
+        other.x + other.width <= back.x ||
+        back.y + back.height <= other.y ||
+        other.y + other.height <= back.y;
+      expect(apart, 'the back arrow overlaps something').toBe(true);
     }
   });
 }
+
+test('a phone on its side against an animal: the bars keep their height and nothing scrolls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto('#/play/new');
+  await startGame(page, 'Björn');
+  const fox = bar(page, 'Björnen');
+  await expect(fox).toBeVisible();
+  for (const name of ['Björnen', 'Du']) {
+    expect((await bar(page, name).boundingBox())!.height).toBe(52);
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
+});
