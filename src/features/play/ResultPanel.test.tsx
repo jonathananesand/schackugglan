@@ -1,0 +1,95 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { Ending } from './ending';
+import { useGame } from './game-store';
+import { ResultPanel } from './ResultPanel';
+
+const win: Ending = {
+  kind: 'win',
+  animal: 3,
+  title: 'Du vann mot Räven!',
+  line: 'Schackmatt på 4 drag. Snyggt jobbat!',
+  suggestion: { level: 4, text: 'Vågar du möta Björnen?' },
+};
+
+/** Where the setup route was opened, and with what. */
+function Setup() {
+  const { state } = useLocation();
+  return <p>Välj motståndare {JSON.stringify(state)}</p>;
+}
+
+function setup(ending: Ending) {
+  render(
+    <MemoryRouter initialEntries={['/play']}>
+      <Routes>
+        <Route path="/play" element={<ResultPanel ending={ending} />} />
+        <Route path="/play/new" element={<Setup />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => useGame.setState(useGame.getInitialState(), true));
+
+describe('ResultPanel', () => {
+  it('has the title as a heading that takes the focus when the panel appears', () => {
+    setup(win);
+    const title = screen.getByRole('heading', { level: 1, name: 'Du vann mot Räven!' });
+    expect(title).toHaveAttribute('tabindex', '-1');
+    expect(title).toHaveFocus();
+  });
+
+  it('says how the game ended, and nothing else about it when there is no tip', () => {
+    setup(win);
+    expect(screen.getByText('Schackmatt på 4 drag. Snyggt jobbat!')).toBeInTheDocument();
+    expect(screen.queryByTestId('tip')).not.toBeInTheDocument();
+  });
+
+  it('shows the tip in its own box when there is one', () => {
+    setup({ ...win, kind: 'loss', tip: 'Räven gav schackmatt med damen.' });
+    expect(screen.getByTestId('tip')).toHaveTextContent('Räven gav schackmatt med damen.');
+  });
+
+  it('has a picture that screen readers skip', () => {
+    setup(win);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByTestId('result-art')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('plays again with the same animal and the same colour, from a clean board', async () => {
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    useGame.getState().tryMove('e2', 'e4');
+    setup(win);
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(useGame.getState().opponent).toEqual({ level: 3, plays: 'black' });
+    expect(useGame.getState().moves).toHaveLength(0);
+  });
+
+  it('plays again with the same friend, too', async () => {
+    useGame.getState().newGame();
+    useGame.getState().tryMove('e2', 'e4');
+    setup({ kind: 'win', animal: null, title: 'Vit vann!', line: 'Schackmatt på 4 drag.' });
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(useGame.getState().opponent).toBeNull();
+    expect(useGame.getState().moves).toHaveLength(0);
+  });
+
+  it('offers the suggested animal, which opens the setup screen with that animal chosen', async () => {
+    setup(win);
+    await userEvent.click(screen.getByRole('link', { name: 'Vågar du möta Björnen?' }));
+    expect(screen.getByText('Välj motståndare {"opponent":4}')).toBeInTheDocument();
+  });
+
+  it('has no suggestion when there is none', () => {
+    setup({ ...win, suggestion: undefined });
+    expect(screen.queryByRole('link', { name: /Björnen/ })).not.toBeInTheDocument();
+  });
+
+  it('lets the child change opponent, leaving the setup screen as it was', async () => {
+    setup(win);
+    await userEvent.click(screen.getByRole('link', { name: 'Byt motståndare' }));
+    expect(screen.getByText('Välj motståndare null')).toBeInTheDocument(); // nothing preselected
+  });
+});

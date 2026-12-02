@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import i18n from '../../i18n';
-import { describeMove, describeOwnMove, describeResult } from './describe';
+import { describeMove, describeOwnMove } from './describe';
 
 /** The last move after playing SAN moves (or starting from a FEN). */
 function last(moves: string[], fen?: string) {
@@ -102,25 +102,5 @@ describe('describeOwnMove (the line under a player bar)', () => {
     const en = i18n.t.bind(i18n);
     expect(describeOwnMove(en, last(['e4', 'd5', 'exd5']))).toBe('Took the pawn on d5');
     expect(describeOwnMove(en, last(['Nf3']))).toBe('Moved the knight to f3');
-  });
-});
-
-describe('describeResult', () => {
-  const t = i18n.t.bind(i18n);
-
-  it('names the winner or the reason for a draw', () => {
-    expect(describeResult(t, { status: 'checkmate', winner: 'b' })).toBe('Schackmatt! Svart vann.');
-    expect(describeResult(t, { status: 'draw', reason: 'stalemate' })).toContain('Patt');
-    expect(describeResult(t, { status: 'draw', reason: 'insufficient-material' })).toContain(
-      'för få pjäser',
-    );
-    expect(describeResult(t, { status: 'draw', reason: 'threefold-repetition' })).toContain(
-      'tre gånger',
-    );
-    expect(describeResult(t, { status: 'draw', reason: 'fifty-move' })).toContain('Femtio');
-  });
-
-  it('has no text while the game goes on', () => {
-    expect(describeResult(t, { status: 'ongoing' })).toBe('');
   });
 });

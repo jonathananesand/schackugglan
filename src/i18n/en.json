@@ -45,6 +45,53 @@
     "lejon": "The lion is the best player in the forest. Dare to try?",
     "kompis": "Play a friend on the same screen. Take turns to move."
   },
+  "result": {
+    "animal": {
+      "1": "Mouse",
+      "2": "Rabbit",
+      "3": "Fox",
+      "4": "Bear",
+      "5": "Lion"
+    },
+    "win": {
+      "title": "You beat the {{animal}}!",
+      "line": "Checkmate in {{n}} moves. Well done!"
+    },
+    "loss": {
+      "title": "The {{animal}} won this time",
+      "line": "Good fight! Every game makes you a little better."
+    },
+    "stalemate": {
+      "title": "Stalemate! It’s a draw",
+      "line": "The {{animal}} couldn’t move any piece but wasn’t in check. That makes it a draw.",
+      "lineYou": "You couldn’t move any piece but weren’t in check. That makes it a draw.",
+      "lineSide": "{{side}} couldn’t move any piece but wasn’t in check. That makes it a draw.",
+      "tip": "With a queen: always leave the other king a free square, then give checkmate."
+    },
+    "draw": {
+      "title": "Draw!",
+      "repetition": "The same position three times. It’s a draw.",
+      "material": "Nobody can give checkmate any more. It’s a draw.",
+      "fifty": "50 moves without a capture or a pawn move. It’s a draw."
+    },
+    "friend": {
+      "title": "{{side}} wins!",
+      "line": "Checkmate in {{n}} moves."
+    },
+    "tip": {
+      "queen": "The {{animal}} gave checkmate with the queen. Keep an eye on the queen’s lines towards your king.",
+      "rook": "The {{animal}} gave checkmate with a rook. Be careful when your king is on the edge.",
+      "bishop": "The {{animal}} gave checkmate with a bishop. Look out for long diagonals towards your king.",
+      "knight": "The {{animal}} gave checkmate with a knight. Knights jump, so you can’t block them.",
+      "pawn": "The {{animal}} gave checkmate with a pawn. Even pawns can give checkmate!"
+    },
+    "playAgain": "Play again",
+    "harder": "Dare to face the {{animal}}?",
+    "easier": "Try the {{animal}}",
+    "change": "Change opponent",
+    "showBoard": "Show board",
+    "showResult": "Show result"
+  },
   "bar": {
     "you": "You",
     "yourTurn": "Your turn",
@@ -128,17 +175,6 @@
       "check": "Check.",
       "mate": "Checkmate."
     },
-    "result": {
-      "checkmate": "Checkmate! {{winner}} wins.",
-      "stalemate": "Stalemate. Nobody can move, so it is a draw.",
-      "insufficientMaterial": "A draw. There are too few pieces left to checkmate.",
-      "threefoldRepetition": "A draw. The same position has come up three times.",
-      "fiftyMove": "A draw. Fifty moves have passed with nothing happening."
-    },
-    "gameOver": {
-      "title": "The game is over"
-    },
-    "newGame": "New game",
     "promotion": {
       "title": "Choose a piece",
       "description": "The pawn has made it! What should it become?",

@@ -45,6 +45,53 @@
     "lejon": "Lejonet är skogens bästa spelare. Vågar du?",
     "kompis": "Spela mot en kompis på samma skärm. Ni turas om att flytta."
   },
+  "result": {
+    "animal": {
+      "1": "Musen",
+      "2": "Kaninen",
+      "3": "Räven",
+      "4": "Björnen",
+      "5": "Lejonet"
+    },
+    "win": {
+      "title": "Du vann mot {{animal}}!",
+      "line": "Schackmatt på {{n}} drag. Snyggt jobbat!"
+    },
+    "loss": {
+      "title": "{{animal}} vann den här gången",
+      "line": "Bra kämpat! Varje parti gör dig lite bättre."
+    },
+    "stalemate": {
+      "title": "Patt! Det blev oavgjort",
+      "line": "{{animal}} kunde inte flytta någon pjäs, men stod inte i schack. Då blir det oavgjort.",
+      "lineYou": "Du kunde inte flytta någon pjäs, men stod inte i schack. Då blir det oavgjort.",
+      "lineSide": "{{side}} kunde inte flytta någon pjäs, men stod inte i schack. Då blir det oavgjort.",
+      "tip": "Med en dam: lämna alltid en ruta fri för den andra kungen, och ge sedan schackmatt."
+    },
+    "draw": {
+      "title": "Oavgjort!",
+      "repetition": "Samma ställning tre gånger. Det blev oavgjort.",
+      "material": "Ingen kan ge schackmatt längre. Det blev oavgjort.",
+      "fifty": "50 drag utan att någon tog en pjäs eller flyttade en bonde. Det blev oavgjort."
+    },
+    "friend": {
+      "title": "{{side}} vann!",
+      "line": "Schackmatt på {{n}} drag."
+    },
+    "tip": {
+      "queen": "{{animal}} gav schackmatt med damen. Håll koll på damens linjer mot din kung.",
+      "rook": "{{animal}} gav schackmatt med tornet. Se upp när din kung står vid kanten.",
+      "bishop": "{{animal}} gav schackmatt med löparen. Titta efter långa diagonaler mot din kung.",
+      "knight": "{{animal}} gav schackmatt med springaren. Springaren hoppar, så den går inte att stoppa med en pjäs emellan.",
+      "pawn": "{{animal}} gav schackmatt med en bonde. Även bönder kan ge schackmatt!"
+    },
+    "playAgain": "Spela igen",
+    "harder": "Vågar du möta {{animal}}?",
+    "easier": "Prova mot {{animal}}",
+    "change": "Byt motståndare",
+    "showBoard": "Visa brädet",
+    "showResult": "Visa resultat"
+  },
   "bar": {
     "you": "Du",
     "yourTurn": "Din tur",
@@ -128,17 +175,6 @@
       "check": "Schack.",
       "mate": "Schackmatt."
     },
-    "result": {
-      "checkmate": "Schackmatt! {{winner}} vann.",
-      "stalemate": "Patt. Ingen kan flytta, så det blir remi.",
-      "insufficientMaterial": "Remi. Det finns för få pjäser kvar för att ge matt.",
-      "threefoldRepetition": "Remi. Samma ställning har kommit tre gånger.",
-      "fiftyMove": "Remi. Femtio drag har gått utan att något hänt."
-    },
-    "gameOver": {
-      "title": "Partiet är slut"
-    },
-    "newGame": "Nytt parti",
     "promotion": {
       "title": "Välj en pjäs",
       "description": "Bonden har kommit fram! Vad vill du att den ska bli?",

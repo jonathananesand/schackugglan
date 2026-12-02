@@ -81,6 +81,10 @@
   --color-on-primary: #ffffff;
   --color-accent: #ffc53d; /* Solros */
   --color-on-accent: #22306b;
+  --color-accent-deep: #d99a0b; /* Solros deep: the rim of the gold medal */
+  /* The medal's ribbon. Decoration only, never text. */
+  --color-ribbon-red: #e5484d;
+  --color-ribbon-blue: #5068cf; /* Skymning */
   --color-focus: #3a4fb8; /* Skymning text shade */
   /* The board: warm cream and Skymning-family blue, chosen by the user over green. */
   --color-board-light: #fff3cf;
@@ -119,6 +123,19 @@
     }
   }
 
+  /* The confetti after a win: one burst, falls and fades in 2.5 s. Only under motion-safe. */
+  --animate-confetti: confetti 2.5s ease-out forwards;
+  @keyframes confetti {
+    0% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) rotate(var(--turn));
+    }
+  }
+
   --font-display: 'Baloo 2', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
 }
 
@@ -148,6 +165,17 @@
 /* Screens too short for the tall start layout, such as a phone held on its side. */
 @custom-variant short {
   @media (max-height: 520px) {
+    @slot;
+  }
+}
+
+/*
+ * Room for the result panel beside the board: a landscape screen at least 1100 px wide. The
+ * board is as tall as the screen allows, so it never grows past (height - ~190 px) and with the
+ * ratio at 3:2 the 460 px panel always fits next to it, without the board having to shrink.
+ */
+@custom-variant side-panel {
+  @media (min-width: 1100px) and (min-aspect-ratio: 3/2) {
     @slot;
   }
 }

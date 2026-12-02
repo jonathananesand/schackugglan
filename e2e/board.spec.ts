@@ -36,9 +36,9 @@ test('both sides can move in turn and a game can end in checkmate', async ({ pag
   }
   await tap(page, 'd8');
   await tap(page, 'h4');
-  await expect(page.getByRole('dialog')).toContainText('Schackmatt!');
-  // The board is locked once the game is over.
-  await page.getByRole('dialog').getByRole('button', { name: 'Stäng' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Svart vann!' })).toBeFocused();
+  // The board is locked once the game is over. Fold the result away (Escape) to reach it.
+  await page.keyboard.press('Escape');
   await tap(page, 'a2');
   await expect(page.locator('cg-board square.move-dest')).toHaveCount(0);
 });

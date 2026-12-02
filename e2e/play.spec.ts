@@ -18,7 +18,7 @@ test('home links to the game', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Spela', level: 1 })).toBeAttached();
 });
 
-test("Scholar's mate ends the game, announces it and offers a new game", async ({ page }) => {
+test("Scholar's mate ends the game, shows the result and offers a new game", async ({ page }) => {
   for (const [from, to] of [
     ['e2', 'e4'],
     ['e7', 'e5'],
@@ -34,10 +34,10 @@ test("Scholar's mate ends the game, announces it and offers a new game", async (
   await expect(bar(page, 'Vit')).not.toHaveAttribute('aria-current', 'true');
   await expect(bar(page, 'Svart')).not.toHaveAttribute('aria-current', 'true');
   await expect(page.getByText('Din tur')).toHaveCount(0);
-  const dialog = page.getByRole('dialog', { name: 'Partiet är slut' });
-  await expect(dialog).toContainText('Schackmatt! Vit vann.');
-  await dialog.getByRole('button', { name: 'Nytt parti' }).click();
-  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1, name: 'Vit vann!' })).toBeFocused();
+  await expect(page.getByText('Schackmatt på 4 drag.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Byt motståndare' }).click();
   await expect(page).toHaveURL(/#\/play\/new$/);
   await startGame(page);
   await expectTurn(page, 'Vit');
@@ -77,22 +77,27 @@ test('the back button is the one control beside the board, and it leads one step
 
 test('a dialog and its overlay are stacked above the board pieces', async ({ page }) => {
   // Pieces ignore the pointer, so a hit test cannot tell. Compare the stacking order instead:
-  // they used to be drawn on top of the dialog. Fool's mate ends the game and opens the dialog.
+  // they used to be drawn on top of the dialog. The promotion picker is the dialog on this screen.
   for (const [from, to] of [
-    ['f2', 'f3'],
-    ['e7', 'e5'],
-    ['g2', 'g4'],
-    ['d8', 'h4'],
+    ['h2', 'h4'],
+    ['g7', 'g5'],
+    ['h4', 'g5'],
+    ['h7', 'h6'],
+    ['g5', 'h6'],
+    ['a7', 'a6'],
+    ['h6', 'h7'],
+    ['a6', 'a5'],
+    ['h7', 'g8'],
   ] as const) {
-    await move(page, from, to);
+    await move(page, from, to, { promotion: from === 'h7' && to === 'g8' });
   }
-  const over = page.getByRole('dialog', { name: 'Partiet är slut' });
-  await expect(over).toBeVisible();
+  const picker = page.getByRole('dialog', { name: 'Välj en pjäs' });
+  await expect(picker).toBeVisible();
   const piece = await page
     .locator('cg-board piece')
     .first()
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
-  const dialog = await over.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+  const dialog = await picker.evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
   const overlay = await page
     .locator('[data-state="open"].fixed.inset-0')
     .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
@@ -236,7 +241,12 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     const board = page.locator('cg-board');
     // The browser lays the page out again a moment after the resize, so wait for it to settle.
-    await expect.poll(async () => (await bar(page, 'Vit').boundingBox())!.y + 1).toBeGreaterThan(0);
+    await expect
+      .poll(async () => {
+        const [squares, bottom] = [await board.boundingBox(), await bar(page, 'Vit').boundingBox()];
+        return bottom!.y - (squares!.y + squares!.height);
+      })
+      .toBeLessThan(24);
     const [top, boardBox, bottom] = [
       (await bar(page, 'Svart').boundingBox())!,
       (await board.boundingBox())!,

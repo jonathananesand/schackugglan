@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
 import { GameScreen } from './GameScreen';
-import { useGame } from './game-store';
+import { replay, useGame } from './game-store';
 
 // The board needs a real browser (chessground measures and animates); these tests are about the screen.
 vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
@@ -264,18 +264,63 @@ describe('GameScreen: the computer cannot answer', () => {
   });
 });
 
-describe('GameScreen: game over (until the result screen, phase 4)', () => {
+/** jsdom has no media queries: say whether the screen is wide enough for the result beside the board. */
+function wideScreen(wide: boolean) {
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    matches: wide,
+    media,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+describe('GameScreen: the result', () => {
   beforeEach(() => {
     useGame.setState(useGame.getInitialState(), true);
     useGame.getState().newGame();
   });
+  afterEach(() => vi.unstubAllGlobals());
 
-  it('opens the game-over dialog when the game ends, and Nytt parti leads to the setup screen', async () => {
+  const title = () => screen.queryByRole('heading', { level: 1, name: 'Svart vann!' });
+
+  it('appears when the game ends, with the title in focus, and no dialog', () => {
+    setup();
+    expect(screen.queryByRole('heading', { name: 'Svart vann!' })).not.toBeInTheDocument();
+    act(playFoolsMate);
+    expect(title()).toHaveFocus();
+    expect(screen.getByText('Schackmatt på 2 drag.')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // The board screen's own hidden heading makes way: the page has one h1.
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('tells a loss to an animal from the animal’s side, with a tip', () => {
+    useGame.getState().newGame({ level: 2, plays: 'black' });
+    setup();
+    const moves = ['f2f3', 'e7e5', 'g2g4', 'd8h4'].map((uci) => ({
+      from: uci.slice(0, 2) as 'a1',
+      to: uci.slice(2) as 'a1',
+    }));
+    act(() => useGame.setState({ moves, view: replay(moves).view }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Kaninen vann den här gången',
+    );
+    expect(screen.getByTestId('tip')).toHaveTextContent('med damen');
+  });
+
+  it('is gone once the child plays again, and the board is a fresh one', async () => {
     setup();
     act(playFoolsMate);
-    const over = await screen.findByRole('dialog', { name: 'Partiet är slut' });
-    expect(over).toHaveTextContent('Schackmatt! Svart vann.');
-    await userEvent.click(screen.getByRole('button', { name: 'Nytt parti' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(title()).not.toBeInTheDocument();
+    expect(useGame.getState().moves).toHaveLength(0);
+    expect(screen.getByRole('heading', { level: 1, name: 'Spela' })).toBeInTheDocument();
+  });
+
+  it('leads to the setup screen when the child wants another opponent', async () => {
+    setup();
+    act(playFoolsMate);
+    await userEvent.click(screen.getByRole('link', { name: 'Byt motståndare' }));
     expect(screen.getByText('Välj motståndare')).toBeInTheDocument();
   });
 
@@ -283,5 +328,56 @@ describe('GameScreen: game over (until the result screen, phase 4)', () => {
     playFoolsMate();
     setup();
     expect(screen.getByTestId('board')).toBeInTheDocument();
+    expect(title()).toBeInTheDocument();
+  });
+
+  describe('on a narrow screen, as a sheet', () => {
+    beforeEach(() => wideScreen(false));
+
+    it('folds away with Visa brädet and comes back with Visa resultat, which takes the focus', async () => {
+      setup();
+      act(playFoolsMate);
+      await userEvent.click(screen.getByRole('button', { name: 'Visa brädet' }));
+      expect(screen.getByRole('button', { name: 'Visa resultat' })).toHaveFocus();
+      expect(title()).not.toBeInTheDocument();
+      // The small bar keeps the title next to the button.
+      expect(screen.getByRole('button', { name: 'Visa resultat' }).parentElement).toHaveTextContent(
+        'Svart vann!',
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Visa resultat' }));
+      expect(title()).toHaveFocus();
+    });
+
+    it('folds away with Escape', async () => {
+      setup();
+      act(playFoolsMate);
+      await userEvent.keyboard('{Escape}');
+      expect(title()).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Visa resultat' })).toBeInTheDocument();
+    });
+
+    it('does not close by itself', () => {
+      vi.useFakeTimers();
+      try {
+        setup();
+        act(playFoolsMate);
+        act(() => vi.advanceTimersByTime(60_000));
+        expect(title()).toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
+
+  describe('on a wide screen, as a panel beside the board', () => {
+    beforeEach(() => wideScreen(true));
+
+    it('has nothing to fold away, so Escape and the sheet buttons are not there', async () => {
+      setup();
+      act(playFoolsMate);
+      expect(screen.queryByRole('button', { name: 'Visa brädet' })).not.toBeInTheDocument();
+      await userEvent.keyboard('{Escape}');
+      expect(title()).toBeInTheDocument();
+    });
   });
 });

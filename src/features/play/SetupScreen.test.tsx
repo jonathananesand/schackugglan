@@ -6,9 +6,9 @@ import { loadPlayPrefs, savePlayPrefs } from '../../storage/device-prefs';
 import { useGame } from './game-store';
 import { SetupScreen } from './SetupScreen';
 
-function setup() {
+function setup(state?: unknown) {
   render(
-    <MemoryRouter initialEntries={['/', '/play/new']} initialIndex={1}>
+    <MemoryRouter initialEntries={['/', { pathname: '/play/new', state }]} initialIndex={1}>
       <Routes>
         <Route path="/" element={<p>Startsidan</p>} />
         <Route path="/play/new" element={<SetupScreen />} />
@@ -145,6 +145,27 @@ describe('SetupScreen: remembering', () => {
     setup();
     expect(radio(/^En kompis/)).toBeChecked();
     expect(sides()).not.toBeInTheDocument();
+  });
+});
+
+describe('SetupScreen: coming from the result screen', () => {
+  it('has the suggested animal chosen instead of the remembered one, and keeps the colour', () => {
+    savePlayPrefs({ opponent: 2, color: 'black' });
+    setup({ opponent: 4 });
+    expect(radio(/^Björn/)).toBeChecked();
+    expect(radio('Svart')).toBeChecked();
+  });
+
+  it('remembers nothing until Starta is pressed', () => {
+    savePlayPrefs({ opponent: 2, color: 'white' });
+    setup({ opponent: 4 });
+    expect(loadPlayPrefs()).toEqual({ opponent: 2, color: 'white' });
+  });
+
+  it('ignores a suggestion that is not an animal', () => {
+    savePlayPrefs({ opponent: 2, color: 'white' });
+    setup({ opponent: 9 });
+    expect(radio(/^Kanin/)).toBeChecked();
   });
 });
 

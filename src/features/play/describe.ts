@@ -1,6 +1,5 @@
 import type { Move, PieceSymbol } from 'chess.js';
 import type { TFunction } from 'i18next';
-import type { GameResult } from '../../chess/result';
 
 const side = (color: 'w' | 'b') => (color === 'w' ? 'play.side.white' : 'play.side.black');
 
@@ -43,24 +42,6 @@ export function describeOwnMove(t: TFunction, move: Move): string {
   if (move.san.endsWith('#')) parts.push(t('bar.mate'));
   else if (move.san.endsWith('+')) parts.push(t('bar.check'));
   return parts.join('. ');
-}
-
-/** The end-of-game sentence, or an empty string while the game is still going. */
-export function describeResult(t: TFunction, result: GameResult): string {
-  if (result.status === 'ongoing') return '';
-  if (result.status === 'checkmate') {
-    return t('play.result.checkmate', { winner: t(side(result.winner)) });
-  }
-  switch (result.reason) {
-    case 'stalemate':
-      return t('play.result.stalemate');
-    case 'insufficient-material':
-      return t('play.result.insufficientMaterial');
-    case 'threefold-repetition':
-      return t('play.result.threefoldRepetition');
-    case 'fifty-move':
-      return t('play.result.fiftyMove');
-  }
 }
 
 /** Worth, highest first: the order captured pieces are shown and read in. */

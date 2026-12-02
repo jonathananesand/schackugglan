@@ -1,29 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate } from 'react-router';
 import { Button } from '../../components/Button';
-import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { Board } from './board/Board';
 import { BackButton } from './BackButton';
-import { describeOwnMove, describeResult } from './describe';
+import { describeOwnMove } from './describe';
+import { describeEnding } from './ending';
 import { chooseEngineMove } from './engine-player';
 import { useGame, type Orientation, type PromotionPiece } from './game-store';
 import { ANIMALS } from './opponents';
 import { PlayerBar, type PlayerBarProps } from './PlayerBar';
 import { PromotionDialog } from './PromotionDialog';
+import { ResultView } from './ResultView';
 
 /** One game at a time: against the computer, or two people sharing the device. */
 export function GameScreen() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const game = useGame();
-  const { started, view, orientation, opponent, engineFailed, tryMove } = game;
+  const { started, view, orientation, opponent, engineFailed, tryMove, moves } = game;
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
-  const [dismissedGame, setDismissedGame] = useState<string | null>(null);
 
   const over = view.result.status !== 'ongoing';
-  const resultText = describeResult(t, view.result);
+  const ending = describeEnding(t, { view, plies: moves.length, opponent });
   const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
 
   // Whenever it may have become the computer's turn, ask. The store ignores calls it does not need.
@@ -82,14 +81,15 @@ export function GameScreen() {
   };
 
   return (
-    <main className="flex min-h-dvh items-center justify-center p-(--pad) [--bar-h:60px] [--pad:0.5rem] sm:[--bar-h:68px] sm:[--pad:1rem] short:[--bar-h:52px]">
+    <main className="flex min-h-dvh items-center justify-center gap-8 p-(--pad) [--bar-h:60px] [--pad:0.5rem] sm:[--bar-h:68px] sm:[--pad:1rem] short:[--bar-h:52px]">
       <BackButton to="/play/new" className="absolute top-2 left-2 z-10" />
-      <h1 className="sr-only">{t('play.title')}</h1>
+      {/* While the result is up, its title is the page's heading. */}
+      {!ending && <h1 className="sr-only">{t('play.title')}</h1>}
       {/*
         Bar, board, bar: one column as wide as the board plus the 1.25rem the board keeps for its
         coordinates, and as tall as the screen allows. The bars start where the squares do.
       */}
-      <div className="board-column flex flex-col">
+      <div className="board-column flex shrink-0 flex-col">
         <PlayerBar {...barFor(top)} className="ml-5" />
         <Board
           label={t('play.boardLabel')}
@@ -124,14 +124,7 @@ export function GameScreen() {
         onChoose={choosePiece}
         onCancel={() => setPending(null)}
       />
-      <Dialog
-        open={over && dismissedGame !== view.pgn}
-        onOpenChange={(open) => !open && setDismissedGame(view.pgn)}
-        title={t('play.gameOver.title')}
-        description={resultText}
-      >
-        <Button onClick={() => void navigate('/play/new')}>{t('play.newGame')}</Button>
-      </Dialog>
+      {ending && <ResultView ending={ending} />}
     </main>
   );
 }

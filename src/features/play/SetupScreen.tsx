@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { cx } from '../../components/cx';
 import { Icon } from '../../components/Icon';
@@ -24,7 +24,11 @@ export function SetupScreen() {
   const navigate = useNavigate();
   const newGame = useGame((state) => state.newGame);
   const [remembered] = useState(loadPlayPrefs);
-  const [opponent, setOpponent] = useState<OpponentChoice>(remembered.opponent);
+  // The result screen can suggest an animal. It is only a preselection: nothing is saved until Starta.
+  const suggested = (useLocation().state as { opponent?: unknown } | null)?.opponent;
+  const [opponent, setOpponent] = useState<OpponentChoice>(
+    ANIMALS.find((animal) => animal.id === suggested)?.id ?? remembered.opponent,
+  );
   const [color, setColor] = useState<Color>(remembered.color);
 
   // The board is a separate chunk. Fetch it while the child chooses, so Starta does not meet a blank page.
