@@ -107,7 +107,7 @@ export function SetupScreen() {
   const pill = (glyph: string, text: string): Omit<RadioOption<Color>, 'value'> => ({
     className: (checked) =>
       cx(
-        'lip inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-lg font-bold transition-colors',
+        'lip inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-lg font-bold transition-colors short:landscape:px-4',
         checked ? 'bg-primary text-on-primary' : 'bg-surface text-ink hover:bg-surface-alt',
       ),
     children: (
@@ -129,7 +129,7 @@ export function SetupScreen() {
       <BackButton to="/" className="absolute top-2 left-2 z-10" />
       <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-16 pb-8 landscape:min-h-dvh landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-10 landscape:py-8 min-[1000px]:landscape:gap-14 short:landscape:py-1">
         {/* The owl: beside its bubble on a phone, above it on a wide screen. */}
-        <div className="flex items-center gap-4 landscape:w-[200px] landscape:shrink-0 landscape:flex-col landscape:gap-4 min-[1000px]:landscape:w-[300px] min-[1000px]:landscape:gap-5">
+        <div className="flex items-center gap-4 landscape:w-[200px] short:landscape:w-40 landscape:shrink-0 landscape:flex-col landscape:gap-4 min-[1000px]:landscape:w-[300px] min-[1000px]:landscape:gap-5">
           <Owl
             mood="neutral"
             className="size-[92px] sm:size-[130px] landscape:size-[140px] min-[1000px]:landscape:size-[220px] short:landscape:size-24"
@@ -155,7 +155,7 @@ export function SetupScreen() {
           />
 
           {opponent !== 'friend' && (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 short:landscape:flex-nowrap short:landscape:gap-x-3">
               <span aria-hidden="true" className="text-lg font-bold text-ink">
                 {t('setup.side')}
               </span>
