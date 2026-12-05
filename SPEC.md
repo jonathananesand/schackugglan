@@ -10,7 +10,7 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 
 ### Principles
 - **Learning over correcting.** Nothing is flagged "wrong" automatically. No blunder labels, red marks, scores against the kid, ratings, leaderboards or timers.
-- **Optional help.** Hints are pulled by the kid. A "Coach" toggle (off by default) lets the owl speak up, gently and only for big things.
+- **Optional help.** One switch, "Ugglan hjälper mig" (off by default, on the setup screen, remembered per profile). When it is on, the kid can pull hints, undo a move, and the owl speaks up, gently and only for big things. When it is off the board is plain.
 - **Both kids can read.** No text-to-speech in v1. Short sentences, informal "du" tone.
 - **Same path for both kids.** One lesson path and one exercise set. No age setting.
 
@@ -29,11 +29,11 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 - Move sounds on by default, with a mute toggle.
 
 **Hints (Coach)**
-- "Tips" button, pulled by the kid, three tiers:
+- "Tips" button, pulled by the kid and shown only when "Ugglan hjälper mig" is on, three tiers:
   1. A guiding question ("Är någon av dina pjäser i fara?", "Kan du ge schack?").
   2. A highlight of the relevant piece or area.
   3. The actual move, shown only if the kid asks again.
-- "Coach" toggle (off by default). When on, the owl speaks up only for big things (a piece about to be lost, a missed mate in 1), as a gentle question, and offers "Försök igen" (takeback).
+- "Ugglan hjälper mig" switch (the Coach toggle; off by default). When on, there is also an "Ångra" button (free takebacks), and the owl speaks up only for big things (a piece about to be lost, a missed mate in 1), as a gentle question, and offers "Försök igen" (takeback). No praise: the owl never judges a move. Decided 2026-12-05 with the user, following `docs/design/reference/setup-desktop.png` over the earlier "Tips always, Coach separate" wording.
 - **How hints are produced.** Tiers 1 and 2 come from deterministic detectors in `src/chess/` (own piece attacked and undefended or under-defended, opponent piece capturable for free, mate in 1 available, check available). The detector that fires picks the Swedish question template (tier 1) and the highlight (tier 2). If no detector fires, a generic question is used. Tier 3 and the Coach "big thing" trigger use Stockfish (short fixed-depth search): a hint move must be legal and must not lose material according to the engine. Detectors are unit-tested against FEN fixtures.
 - Messages come from Swedish templates. No LLM in v1.
 

@@ -260,17 +260,19 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/features/coach/hints.ts`, `templates.ts`, `sv.json`, `en.json`, tests
 
 - [ ] **T19: Tips button UI and board highlights** (M)
+  - Decided 2026-12-05: the Tips button, the owl and the speech bubble are shown only when "Ugglan hjälper mig" is on (see SPEC.md, "Hints (Coach)"). T19 adds the game-store flag `owlHelps` (default false, set by `newGame`, and by the e2e hook) and everything that depends on it. The switch itself, its storage and the setup screen row are T20. `HANDOFF-start-and-play.md` says the play screen has no owl: that was for that handoff only. With the switch off the play screen must be pixel-identical to today. With it on, the owl and bubble must not shrink the board at 1280×800, 740×360 and 390×844 (screenshots for the user).
   - "Tips" button, tier progression (ask again for more), owl speech bubble with the message, board highlight for tier 2 and arrow or highlight for tier 3, `aria-live` announcement, dismissible. Hint state resets after a move.
   - Acceptance: hints never appear unprompted. A kid can reach tier 3 with three taps and the suggested move can be played. No red styling. Axe passes.
   - Verify: Playwright (three tiers on a known position).
   - Depends on: T18, T13
   - Files: `src/features/coach/HintButton.tsx`, `OwlBubble.tsx`, `src/features/play/Board.tsx` (highlight layer), `e2e/hints.spec.ts`
 
-- [ ] **T20: Coach toggle** (S)
+- [ ] **T20: Coach toggle** (M)
+  - Decided 2026-12-05: the toggle is the "Ugglan hjälper mig" row on the setup screen (`docs/design/reference/setup-desktop.png`, copy "Tips, beröm och ångra under partiet"; change the copy to "Tips och ångra under partiet", there is no praise). It also turns on an "Ångra" button. Takeback logic is pulled forward from T16 (store `takeBack()`: undo the last move pair, or the last move if the engine has not replied, unlimited, never against a finished game); resign, draw offer and new game stay in T16, autosave in T15.
   - Setting (per profile, default off). When on, after the kid's move run a short check: piece about to be lost, or a missed mate in 1. If found, owl asks a gentle question and offers "Försök igen" (takeback). Throttled: at most once per few moves, never twice for the same position.
   - Acceptance: with Coach off, nothing ever interrupts. With Coach on, it fires on fixtures for hanging queen and missed mate in 1 and not on ordinary moves. "Försök igen" restores the position before the move.
   - Verify: unit tests with fixtures and Playwright.
-  - Depends on: T19, T16
+  - Depends on: T19 (T16's takeback logic is built here)
   - Files: `src/features/coach/coach.ts`, `CoachToggle.tsx`, `src/storage` (setting), tests
 
 ### Checkpoint F
