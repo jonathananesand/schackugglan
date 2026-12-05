@@ -95,10 +95,76 @@ describe('GameScreen: Ångra', () => {
     expect(useGame.getState().moves.map((m) => m.to)).toEqual(['e4']);
   });
 
-  it('is gone when the game is over: a finished game is not taken back', () => {
+  it('is not in the corner when the game is over: the result has its own Ångra', () => {
     startAt(['f2f3', 'e7e5', 'g2g4', 'd8h4'], null, false);
     setup();
-    expect(screen.queryByRole('button', { name: 'Ångra' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Ångra' })).toHaveLength(1);
+    expect(
+      within(screen.getByRole('region', { name: /vann/ })).getByRole('button', { name: 'Ångra' }),
+    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['without the owl', false],
+    ['with the owl', true],
+  ])(
+    'goes on playing after Ångra on the result of a game the child lost, %s',
+    async (_name, owlHelps) => {
+      startAt(['f2f3', 'e7e5', 'g2g4', 'd8h4'], FOX, owlHelps);
+      setup();
+      expect(screen.getByRole('button', { name: 'Spela igen' })).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Ångra' }));
+
+      expect(useGame.getState().moves.map((m) => m.to)).toEqual(['f3', 'e5']);
+      // No result art, title or buttons are left over, and the corner button is back.
+      expect(screen.queryByRole('button', { name: 'Spela igen' })).not.toBeInTheDocument();
+      expect(screen.queryByTestId('result-art')).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: /vann/ })).not.toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Ångra' })).toHaveLength(1);
+      expect(takeBack()).not.toHaveAttribute('aria-disabled');
+      if (owlHelps) {
+        // The owl has not been left on the result: not its title, its cheering mood or Tips off.
+        expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'neutral');
+        expect(within(coach()).queryByText(/vann/)).not.toBeInTheDocument();
+        expect(within(coach()).getByRole('button', { name: /Tips/ })).not.toHaveAttribute(
+          'aria-disabled',
+          'true',
+        );
+      }
+      // The computer is waiting for the child, who can move again.
+      play('g2', 'g3');
+      expect(useGame.getState().moves).toHaveLength(3);
+    },
+  );
+
+  it('leaves no hint on the board after Ångra on the result', async () => {
+    startAt(['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6'], FOX, true); // mate in 1 for White
+    setup();
+    await userEvent.click(within(coach()).getByRole('button', { name: /Tips/ }));
+    await userEvent.click(within(coach()).getByRole('button', { name: /tips/i }));
+    await waitFor(() => expect(screen.getByTestId('board').dataset.marks).not.toBe('null'));
+    play('h5', 'f7');
+    expect(useGame.getState().view.result.status).toBe('checkmate');
+    expect(screen.getByTestId('board').dataset.marks).toBe('null');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ångra' }));
+
+    expect(useGame.getState().view.result.status).toBe('ongoing');
+    expect(screen.getByTestId('board').dataset.marks).toBe('null');
+  });
+
+  it('asks the computer for its move again when the child took back a move that ended the game', async () => {
+    startAt(['f2f3', 'e7e5', 'g2g4'], { level: 3, plays: 'white' }, false);
+    useGame.setState({ orientation: 'black' });
+    play('d8', 'h4');
+    setup();
+    expect(useGame.getState().view.result.status).toBe('checkmate');
+    await userEvent.click(screen.getByRole('button', { name: 'Ångra' }));
+    expect(useGame.getState().view.turn).toBe('black');
+    // The child plays something else, and the computer answers it.
+    play('d7', 'd5');
+    await waitFor(() => expect(engine.choose).toHaveBeenCalled());
   });
 
   it('says Undo in English', async () => {

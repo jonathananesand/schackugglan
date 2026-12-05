@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { move, squareCentre, startGame } from './helpers';
+import { expectTurn, move, squareCentre, startGame } from './helpers';
 
 // "Ugglan hjälper mig": the switch on the setup screen, the owl speaking up and cheering after
 // the child's own move, and Ångra, which is there with the switch on or off. Games are put in a
@@ -203,8 +203,33 @@ test.describe('Ångra', () => {
     await expect.poll(() => pieceOn(page, 'e2', 'pawn.white')).toBe(true);
   });
 
-  test('is gone when the game is over', async ({ page }) => {
-    await openGame(page, { opponent: null, pgn: '1. f3 e5 2. g4 Qh4#' });
-    await expect(takeBack(page)).toHaveCount(0);
+  test('on the result screen takes the mate back, and the game goes on', async ({ page }) => {
+    await page.goto('#/play/new');
+    await startGame(page);
+    for (const [from, to] of [
+      ['f2', 'f3'],
+      ['e7', 'e5'],
+      ['g2', 'g4'],
+      ['d8', 'h4'],
+    ] as const) {
+      await move(page, from, to);
+    }
+    const result = page.getByRole('heading', { level: 1, name: /vann/ });
+    await expect(result).toBeVisible();
+    // The corner button gives way to the one on the result, so there is one Ångra at a time.
+    await expect(takeBack(page)).toHaveCount(1);
+    const box = (await takeBack(page).boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(48);
+
+    await takeBack(page).click();
+
+    await expect(result).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Spela igen' })).toHaveCount(0);
+    await expect(takeBack(page)).toHaveCount(1);
+    await expect.poll(() => pieceOn(page, 'd8', 'queen.black')).toBe(true);
+    await expectTurn(page, 'Svart');
+    // The board is playable: the same mate again ends the game again.
+    await move(page, 'd8', 'h4');
+    await expect(page.getByRole('heading', { level: 1, name: /vann/ })).toBeVisible();
   });
 });

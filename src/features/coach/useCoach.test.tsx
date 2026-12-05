@@ -174,4 +174,51 @@ describe('useCoach', () => {
     rerender({ ...props, over: true, moves: list('e4', 'g6', 'Qh5', 'gxh5') });
     expect(result.current).toBeNull();
   });
+
+  describe('a takeback from a finished game', () => {
+    const props = { opponent: AGAINST_BLACK, owlHelps: true, gameNo: 1 };
+
+    it('leaves no notice behind, and does not repeat a question about the same position', () => {
+      const { result, rerender } = start({ moves: list('e4', 'g6') });
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'Qh5') });
+      expect(result.current).toEqual(hanging);
+      rerender({ ...props, over: true, moves: list('e4', 'g6', 'Qh5', 'gxh5') });
+      expect(result.current).toBeNull();
+      // Ångra on the result: back before the child's move, with the game on again.
+      rerender({ ...props, over: false, moves: list('e4', 'g6') });
+      expect(result.current).toBeNull();
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'Qh5') });
+      expect(result.current).toBeNull(); // it has spoken about that position, and it stays so
+    });
+
+    it('still counts the child’s moves for the throttle, so a later slip is not asked about too soon', () => {
+      const { result, rerender } = start({ moves: list('e4', 'g6') });
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'Qh5') });
+      expect(result.current).toEqual(hanging); // the owl spoke at the child's 1st move
+      rerender({ ...props, over: true, moves: list('e4', 'g6', 'Qh5', 'gxh5') });
+      rerender({ ...props, over: false, moves: list('e4', 'g6') });
+      // A different slip from another position, two of the child's moves later: still too soon.
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'd4') });
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'd4', 'Bg7') });
+      rerender({ ...props, over: false, moves: list('e4', 'g6', 'd4', 'Bg7', 'Qh5') });
+      expect(result.current).toBeNull();
+
+      // The same two moves in a game where the owl has not spoken: it would have said something.
+      const fresh = start({ moves: list('e4', 'g6', 'd4', 'Bg7') });
+      fresh.rerender({ ...props, over: false, moves: list('e4', 'g6', 'd4', 'Bg7', 'Qh5') });
+      expect(fresh.result.current).toEqual(hanging);
+    });
+
+    it('carries on normally with a move the child plays instead of the one that ended the game', () => {
+      const { result, rerender } = start({ moves: list('e4', 'd5') });
+      // The child's own move ended the game: nothing is said, and there is no result to talk about.
+      rerender({ ...props, over: true, moves: list('e4', 'd5', 'exd5') });
+      expect(result.current).toBeNull();
+      rerender({ ...props, over: false, moves: list('e4', 'd5') });
+      expect(result.current).toBeNull();
+      // Another move, a capture: cheered like any other.
+      rerender({ ...props, over: false, moves: list('e4', 'd5', 'exd5') });
+      expect(result.current).toEqual({ kind: 'cheer', fact: 'capture', piece: 'p' });
+    });
+  });
 });

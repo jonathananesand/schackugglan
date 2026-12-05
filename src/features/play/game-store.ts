@@ -112,8 +112,10 @@ interface GameStore {
   requestEngineMove: (choose: MoveChooser) => Promise<void>;
   /**
    * "Ångra": undoes the child's last move and whatever the computer answered to it, or just the
-   * child's move if it has not answered. In a game for two it undoes one move. Unlimited. Does
-   * nothing when there is nothing to undo or the game is over (see `canTakeBack`). An answer the
+   * child's move if it has not answered (so a game the child walked into mate in is played on from
+   * before their move, and one they ended themselves from before that move). In a game for two it
+   * undoes one move. Unlimited, and also after the game has ended: the result goes with the
+   * moves. Does nothing when there is nothing to undo (see `canTakeBack`). An answer the
    * computer is still working on is thrown away, because the move list it was asked about is gone.
    */
   takeBack: () => void;
@@ -158,15 +160,15 @@ function attempt(
 }
 
 /**
- * The move list after a takeback, or null when there is nothing to take back: the game is over,
- * no move has been played, or (playing White's opponent first) only the computer has moved.
+ * The move list after a takeback, or null when there is nothing to take back: no move has been
+ * played, or (playing White's opponent first) only the computer has moved. A finished game is
+ * taken back like any other: it is the list that is cut, and the result follows from what is left.
  */
 function afterTakeBack(
   moves: readonly PlayedMove[],
   opponent: Opponent | null,
-  over: boolean,
 ): PlayedMove[] | null {
-  if (over || moves.length === 0) return null;
+  if (moves.length === 0) return null;
   if (!opponent) return moves.slice(0, -1);
   // White's moves are at even places in the list, Black's at odd ones.
   const childParity = opponent.plays === 'white' ? 1 : 0;
@@ -176,8 +178,8 @@ function afterTakeBack(
 }
 
 /** Whether `takeBack` would do anything now. */
-export const canTakeBack = (state: Pick<GameStore, 'moves' | 'opponent' | 'view'>): boolean =>
-  afterTakeBack(state.moves, state.opponent, state.view.result.status !== 'ongoing') !== null;
+export const canTakeBack = (state: Pick<GameStore, 'moves' | 'opponent'>): boolean =>
+  afterTakeBack(state.moves, state.opponent) !== null;
 
 export const useGame = create<GameStore>((set, get) => ({
   moves: [],
@@ -212,8 +214,8 @@ export const useGame = create<GameStore>((set, get) => ({
     })),
 
   takeBack: () => {
-    const { moves, opponent, view } = get();
-    const next = afterTakeBack(moves, opponent, view.result.status !== 'ongoing');
+    const { moves, opponent } = get();
+    const next = afterTakeBack(moves, opponent);
     if (next) set({ moves: next, view: replay(next).view, thinking: false, engineFailed: false });
   },
 
