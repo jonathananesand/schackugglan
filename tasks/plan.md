@@ -80,6 +80,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 ### Slice 1c: Profiles and storage
 - T8 Storage layer and migrations
 - T9 "Vem spelar?" profiles
+- T9b Profile in the game, edit and delete (hold-gate logic pulled forward from T10)
 - (T10 Parent gate and Parent area skeleton: deferred to Slice 1g, see below)
 - **Checkpoint C:** two profiles persist across reload
 
