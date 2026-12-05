@@ -1,7 +1,12 @@
 import { create } from 'zustand';
 import { openDb, StorageError, type StorageErrorCode } from '../../storage/db';
 import { loadActiveProfileId, saveActiveProfileId } from '../../storage/device-prefs';
-import { createProfile, listProfiles } from '../../storage/profiles-repo';
+import {
+  createProfile,
+  deleteProfile,
+  listProfiles,
+  updateProfile,
+} from '../../storage/profiles-repo';
 import type { Profile } from '../../storage/schema';
 import { isAvatarAnimal } from './avatars';
 
@@ -28,6 +33,12 @@ export type ProfilesStatus = 'idle' | 'loading' | 'ready' | 'unavailable' | 'err
 export type CreateResult =
   { ok: true; profile: Profile } | { ok: false; reason: 'name' | 'animal' | StorageErrorCode };
 
+export type UpdateResult =
+  | { ok: true; profile: Profile }
+  | { ok: false; reason: 'name' | 'animal' | 'missing' | StorageErrorCode };
+
+export type RemoveResult = { ok: true } | { ok: false; reason: StorageErrorCode };
+
 export interface ProfilesState {
   status: ProfilesStatus;
   /** In the order they were made. */
@@ -43,6 +54,16 @@ export interface ProfilesState {
   load: () => Promise<void>;
   /** Makes and stores a profile, and makes it the active one. Never rejects: failures are in the result. */
   create: (input: { name: string; animal: string }) => Promise<CreateResult>;
+  /**
+   * Renames a profile and changes its animal, with the same rules as `create`. Never rejects.
+   * Who is playing does not change. "missing" means the database no longer has that profile.
+   */
+  update: (id: number, input: { name: string; animal: string }) => Promise<UpdateResult>;
+  /**
+   * Removes a profile with its games and progress, and nothing of anyone else. If it was the
+   * active one, nobody is active afterwards. Never rejects; on failure nothing has changed.
+   */
+  remove: (id: number) => Promise<RemoveResult>;
   /** Chooses who plays and remembers it on this device. Someone who is not in the list is ignored. */
   select: (id: number | null) => void;
 }
@@ -68,6 +89,12 @@ export function createProfilesStore({ open = () => openDb() }: ProfilesDeps = {}
       db = undefined;
       throw error;
     }));
+
+  /** Takes someone out of the list; if they were playing, nobody is. */
+  const forget = (id: number) => {
+    store.setState((state) => ({ profiles: state.profiles.filter((p) => p.id !== id) }));
+    if (store.getState().activeId === id) store.getState().select(null);
+  };
 
   const store = create<ProfilesState>((set, get) => ({
     status: 'idle',
@@ -111,6 +138,38 @@ export function createProfilesStore({ open = () => openDb() }: ProfilesDeps = {}
         set((state) => ({ profiles: [...state.profiles, profile] }));
         get().select(profile.id);
         return { ok: true, profile };
+      } catch (error) {
+        return { ok: false, reason: codeOf(error) };
+      }
+    },
+
+    async update(id, { name, animal }) {
+      const trimmed = name.trim();
+      if (trimmed === '' || letters(trimmed).length > MAX_NAME_LENGTH) {
+        return { ok: false, reason: 'name' };
+      }
+      if (!isAvatarAnimal(animal)) return { ok: false, reason: 'animal' };
+      if (get().status !== 'ready') return { ok: false, reason: 'unavailable' };
+      try {
+        const profile = await updateProfile(await connect(), id, { name: trimmed, animal });
+        if (!profile) {
+          // Gone from the database (removed in another tab): the list should not keep showing it.
+          forget(id);
+          return { ok: false, reason: 'missing' };
+        }
+        set((state) => ({ profiles: state.profiles.map((p) => (p.id === id ? profile : p)) }));
+        return { ok: true, profile };
+      } catch (error) {
+        return { ok: false, reason: codeOf(error) };
+      }
+    },
+
+    async remove(id) {
+      if (get().status !== 'ready') return { ok: false, reason: 'unavailable' };
+      try {
+        await deleteProfile(await connect(), id);
+        forget(id);
+        return { ok: true };
       } catch (error) {
         return { ok: false, reason: codeOf(error) };
       }

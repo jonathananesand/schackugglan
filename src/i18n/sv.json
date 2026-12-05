@@ -5,7 +5,11 @@
   },
   "common": {
     "close": "Stäng",
-    "retry": "Försök igen"
+    "retry": "Försök igen",
+    "hold": {
+      "hint": "Håll in i {{seconds}} sekunder",
+      "holding": "Håll kvar … {{seconds}}"
+    }
   },
   "hub": {
     "play": {
@@ -145,6 +149,19 @@
         "quota": "Det finns inte plats att spara på den här enheten.",
         "blocked": "Stäng andra flikar med Schackugglan och försök igen.",
         "unavailable": "Det gick inte att spara. Försök igen."
+      }
+    },
+    "edit": {
+      "action": "Ändra {{name}}",
+      "title": "Ändra spelare",
+      "grownUps": "För vuxna",
+      "delete": "Ta bort {{name}}",
+      "confirm": {
+        "title": "Ta bort {{name}}?",
+        "body": "Alla partier och all träning för {{name}} tas bort från den här enheten. Det går inte att ångra.",
+        "yes": "Ta bort",
+        "no": "Behåll",
+        "error": "Det gick inte att ta bort. Försök igen."
       }
     },
     "unavailable": {

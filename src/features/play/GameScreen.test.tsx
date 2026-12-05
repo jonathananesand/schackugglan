@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
 import { GameScreen } from './GameScreen';
+import { useProfiles } from '../profiles/profiles-store';
 import { replay, useGame } from './game-store';
 
 // The board needs a real browser (chessground measures and animates); these tests are about the screen.
@@ -129,6 +130,57 @@ describe('GameScreen: player bars against the computer', () => {
     act(() => void useGame.getState().tryMove('e2', 'e4'));
     expect(current('Du')).toBeNull();
     expect(current('Räven')).toBe('true');
+  });
+});
+
+describe('GameScreen: the active profile in the bars', () => {
+  const astrid = { id: 1, name: 'Astrid', animal: 'katt', createdAt: 0 };
+  const nobody = { status: 'ready' as const, profiles: [astrid], activeId: null };
+
+  beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
+    useProfiles.reset();
+    engine.choose.mockReset();
+    engine.choose.mockReturnValue(new Promise(() => {}));
+  });
+  afterEach(() => useProfiles.reset());
+
+  it('shows the name and animal of the active profile on the child’s bar, against the computer', () => {
+    useProfiles.setState({ ...nobody, activeId: 1 });
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    const you = bar('Astrid');
+    expect(you.querySelector('[data-animal="katt"]')).not.toBeNull();
+    expect(within(you).getByText('Din tur')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Du' })).not.toBeInTheDocument();
+    // The animal's bar is as it was.
+    expect(bar('Räven').querySelector('[data-animal]')).toBeNull();
+  });
+
+  it('says Du with the plain figure when nobody is active', () => {
+    useProfiles.setState(nobody);
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    expect(bar('Du').querySelector('[data-animal]')).toBeNull();
+    expect(bar('Du').querySelector('[data-icon="figur"]')).not.toBeNull();
+  });
+
+  it('uses the new name when the profile is renamed', () => {
+    useProfiles.setState({ ...nobody, activeId: 1 });
+    useGame.getState().newGame({ level: 3, plays: 'black' });
+    setup();
+    act(() => useProfiles.setState({ profiles: [{ ...astrid, name: 'Astrid B' }] }));
+    expect(bar('Astrid B')).toBeInTheDocument();
+  });
+
+  it('keeps Vit and Svart for two people sharing the screen: neither is the active profile', () => {
+    useProfiles.setState({ ...nobody, activeId: 1 });
+    useGame.getState().newGame();
+    setup();
+    expect(bar('Vit')).toBeInTheDocument();
+    expect(bar('Svart')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Astrid' })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-animal]')).toBeNull();
   });
 });
 

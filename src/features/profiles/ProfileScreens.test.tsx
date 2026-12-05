@@ -1,11 +1,12 @@
 import 'fake-indexeddb/auto';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IDBFactory } from 'fake-indexeddb';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadActiveProfileId } from '../../storage/device-prefs';
 import { CreateProfile } from './CreateProfile';
+import { EditProfile } from './EditProfile';
 import { ProfilePicker } from './ProfilePicker';
 import { activeProfile, useProfiles } from './profiles-store';
 
@@ -17,6 +18,7 @@ function renderAt(path: string) {
         <Route path="/play/new" element={<p>Välj motståndare</p>} />
         <Route path="/profiles" element={<ProfilePicker />} />
         <Route path="/profiles/new" element={<CreateProfile />} />
+        <Route path="/profiles/:id/edit" element={<EditProfile />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -231,4 +233,158 @@ describe('the form for a new player', () => {
     expect(await screen.findByLabelText('What is your name?')).toBeVisible();
     expect(screen.getByRole('radio', { name: 'frog' })).toBeVisible();
   });
+});
+
+const idOf = (name: string) => useProfiles.getState().profiles.find((p) => p.name === name)!.id;
+
+describe('changing a player', () => {
+  it('has an edit button next to each tile, named after the player, 48px big', async () => {
+    await makeProfile('Astrid', 'katt');
+    await makeProfile('Olle', 'groda');
+    useProfiles.reset();
+    renderAt('/profiles');
+    const edit = await screen.findByRole('button', { name: 'Ändra Astrid' });
+    expect(screen.getByRole('button', { name: 'Ändra Olle' })).toBeVisible();
+    expect(edit).toHaveClass('size-12');
+    // Beside the tile, not inside it.
+    expect(screen.getByRole('button', { name: 'Astrid, katt' })).not.toContainElement(edit);
+  });
+
+  it('opens the form with the name and animal the player has', async () => {
+    await makeProfile('Astrid', 'katt');
+    useProfiles.reset();
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    await user.click(await screen.findByRole('button', { name: 'Ändra Astrid' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ändra spelare' })).toBeVisible();
+    expect(screen.getByLabelText('Vad heter du?')).toHaveValue('Astrid');
+    expect(screen.getByRole('radio', { name: 'katt' })).toBeChecked();
+  });
+
+  it('renames and changes the animal, and goes back to the choice without changing who plays', async () => {
+    await makeProfile('Astrid', 'katt');
+    await makeProfile('Olle', 'groda'); // active
+    useProfiles.reset();
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    await user.click(await screen.findByRole('button', { name: 'Ändra Astrid' }));
+    const name = await screen.findByLabelText('Vad heter du?');
+    await user.clear(name);
+    await user.type(name, '  Astrid B ');
+    await user.click(screen.getByRole('radio', { name: 'val' }));
+    await user.click(screen.getByRole('button', { name: 'Klart' }));
+    expect(await screen.findByRole('button', { name: 'Astrid B, val' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Olle, groda' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+  });
+
+  it('needs a name, and cuts it at twenty letters, as when making a player', async () => {
+    await makeProfile('Astrid', 'katt');
+    useProfiles.reset();
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    await user.click(await screen.findByRole('button', { name: 'Ändra Astrid' }));
+    const name = await screen.findByLabelText('Vad heter du?');
+    await user.clear(name);
+    expect(screen.getByRole('button', { name: 'Klart' })).toBeDisabled();
+    await user.type(name, '🐸'.repeat(21));
+    expect(Array.from((name as HTMLInputElement).value)).toHaveLength(20);
+  });
+
+  it('keeps what was typed and says so when the device is full', async () => {
+    await makeProfile('Astrid', 'katt');
+    useProfiles.reset();
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    await user.click(await screen.findByRole('button', { name: 'Ändra Astrid' }));
+    const name = await screen.findByLabelText('Vad heter du?');
+    await user.type(name, ' B');
+    const transaction = IDBDatabase.prototype.transaction;
+    vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(function (
+      this: IDBDatabase,
+      ...args: Parameters<IDBDatabase['transaction']>
+    ) {
+      if (args[1] === 'readwrite') throw new DOMException('full', 'QuotaExceededError');
+      return transaction.apply(this, args);
+    });
+    await user.click(screen.getByRole('button', { name: 'Klart' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Det finns inte plats att spara');
+    expect(name).toHaveValue('Astrid B');
+    vi.restoreAllMocks();
+  });
+
+  it('sends a link to someone who is not there back to the choice', async () => {
+    await makeProfile('Astrid', 'katt');
+    useProfiles.reset();
+    renderAt('/profiles/999/edit');
+    expect(await screen.findByRole('button', { name: 'Astrid, katt' })).toBeVisible();
+  });
+});
+
+describe('removing a player', () => {
+  async function openEdit(name: string) {
+    useProfiles.reset();
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    await user.click(await screen.findByRole('button', { name: `Ändra ${name}` }));
+    const hold = await screen.findByRole('button', { name: new RegExp(`^Ta bort ${name}`) });
+    return { user, hold };
+  }
+
+  it('is behind a button that says to hold, and a tap does not open anything', async () => {
+    await makeProfile('Astrid', 'katt');
+    const { user, hold } = await openEdit('Astrid');
+    expect(hold).toHaveTextContent('Håll in i 3 sekunder');
+    await user.click(hold);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useProfiles.getState().profiles).toHaveLength(1);
+  });
+
+  it('asks a grown-up after the hold, and "Behåll" leaves everything as it was', async () => {
+    await makeProfile('Astrid', 'katt');
+    const { user, hold } = await openEdit('Astrid');
+    fireEvent.keyDown(hold, { key: 'Enter' });
+    const dialog = await screen.findByRole(
+      'dialog',
+      { name: 'Ta bort Astrid?' },
+      { timeout: 4500 },
+    );
+    expect(dialog).toHaveAccessibleDescription(/Alla partier och all träning för Astrid/);
+    await user.click(within(dialog).getByRole('button', { name: 'Behåll' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(useProfiles.getState().profiles).toHaveLength(1);
+  }, 10_000);
+
+  it('removes only that player, and nobody is playing if it was the active one', async () => {
+    await makeProfile('Astrid', 'katt');
+    await makeProfile('Olle', 'groda'); // active
+    const olle = idOf('Olle');
+    const { user, hold } = await openEdit('Olle');
+    fireEvent.keyDown(hold, { key: ' ' });
+    const dialog = await screen.findByRole('dialog', { name: 'Ta bort Olle?' }, { timeout: 4500 });
+    await user.click(within(dialog).getByRole('button', { name: 'Ta bort' }));
+    expect(await screen.findByRole('button', { name: 'Astrid, katt' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Olle, groda' })).not.toBeInTheDocument();
+    expect(useProfiles.getState().profiles.map((p) => p.name)).toEqual(['Astrid']);
+    expect(useProfiles.getState().profiles.some((p) => p.id === olle)).toBe(false);
+    expect(useProfiles.getState().activeId).toBeNull();
+    expect(loadActiveProfileId()).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Astrid, katt' })).toBeVisible());
+  }, 10_000);
+
+  it('leads to making a new player when the last one is removed', async () => {
+    await makeProfile('Astrid', 'katt');
+    const { user, hold } = await openEdit('Astrid');
+    fireEvent.keyDown(hold, { key: 'Enter' });
+    const dialog = await screen.findByRole(
+      'dialog',
+      { name: 'Ta bort Astrid?' },
+      { timeout: 4500 },
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Ta bort' }));
+    expect(await screen.findByLabelText('Vad heter du?')).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Ny spelare' })).toBeVisible();
+  }, 10_000);
 });

@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
+import { Avatar } from '../profiles/Avatar';
+import { activeProfile, useProfiles } from '../profiles/profiles-store';
+import { useLoadProfiles } from '../profiles/useLoadProfiles';
 import { Board } from './board/Board';
 import { BackButton } from '../../components/BackButton';
 import { describeOwnMove } from './describe';
@@ -20,6 +23,9 @@ export function GameScreen() {
   const game = useGame();
   const { started, view, orientation, opponent, engineFailed, tryMove, moves } = game;
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  // Who is playing: shown on the child's bar when it is "you against the computer".
+  const me = useProfiles(activeProfile);
+  useLoadProfiles();
 
   const over = view.result.status !== 'ongoing';
   const ending = describeEnding(t, { view, plies: moves.length, opponent });
@@ -59,16 +65,25 @@ export function GameScreen() {
 
   const barFor = (color: Orientation): PlayerBarProps => {
     const isAnimal = animal !== null && opponent!.plays === color;
+    // The active profile is "you" only against the computer. Two people sharing the screen are
+    // two players, and one profile cannot stand for both, so those bars stay Vit and Svart.
+    const you = !isAnimal && opponent !== null ? me : undefined;
     const mine = view.turn === color && !over;
     const moved = view.last && (view.last.color === 'w' ? 'white' : 'black') === color;
     return {
       name: isAnimal
         ? t(`bar.animal.${animal.id}`)
         : opponent
-          ? t('bar.you')
+          ? (you?.name ?? t('bar.you'))
           : t(`play.side.${color}`),
-      avatar: isAnimal ? animal.emoji : <Icon name="figur" className="size-7" />,
-      avatarClass: isAnimal ? 'bg-surface-alt' : 'bg-accent text-ink',
+      avatar: isAnimal ? (
+        animal.emoji
+      ) : you ? (
+        <Avatar animal={you.animal} className="size-full" />
+      ) : (
+        <Icon name="figur" className="size-7" />
+      ),
+      avatarClass: isAnimal || you ? 'bg-surface-alt' : 'bg-accent text-ink',
       color,
       showColor: opponent !== null,
       level: isAnimal ? animal.id : undefined,

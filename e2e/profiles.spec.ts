@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { bar, startGame } from './helpers';
 
 // "Vem spelar?": two profiles are made, survive a reload and can be switched. No passwords.
 // Each test starts with an empty browser, so nobody has made a profile yet.
@@ -167,3 +168,211 @@ test('English', async ({ page }) => {
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(chip(page, 'Astrid, change player')).toBeVisible();
 });
+
+// Profile in the game, rename and delete.
+
+/** A hold, as a finger or a mouse does it: down, wait, and the caller decides when to let go. */
+async function holdFor(page: Page, name: string, ms: number) {
+  const hold = page.getByRole('button', { name });
+  await hold.hover();
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+}
+
+async function makeTwoPlayers(page: Page) {
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Astrid', 'katt');
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Olle', 'groda'); // the active one
+}
+
+test('the player bar shows the active profile, and says Du when nobody is active', async ({
+  page,
+}) => {
+  await page.goto('#/play/new');
+  await startGame(page, 'Mus');
+  await expect(bar(page, 'Du')).toBeVisible();
+  await expect(bar(page, 'Du').locator('img[data-animal]')).toHaveCount(0);
+
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Astrid', 'katt');
+  await page.goto('#/play/new');
+  await startGame(page, 'Mus');
+  await expect(bar(page, 'Astrid')).toBeVisible();
+  await expect(bar(page, 'Astrid').locator('img[data-animal="katt"]')).toBeVisible();
+  await expect(bar(page, 'Du')).toHaveCount(0);
+  await expect(bar(page, 'Astrid').getByText('Din tur')).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  // After a reload the game is gone, but the next one still knows who plays.
+  await page.reload();
+  await page.goto('#/play/new');
+  await startGame(page, 'Mus');
+  await expect(bar(page, 'Astrid')).toBeVisible();
+});
+
+test('two people on one screen keep Vit and Svart: no single profile is both of them', async ({
+  page,
+}) => {
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Astrid', 'katt');
+  await page.goto('#/play/new');
+  await startGame(page, 'En kompis');
+  await expect(bar(page, 'Vit')).toBeVisible();
+  await expect(bar(page, 'Svart')).toBeVisible();
+  await expect(page.locator('img[data-animal]')).toHaveCount(0);
+});
+
+test('a rename and a new animal are kept after a reload, and the other player is untouched', async ({
+  page,
+}) => {
+  await makeTwoPlayers(page);
+  await chip(page, 'Olle, byt spelare').click();
+  await page.getByRole('button', { name: 'Ändra Astrid' }).click();
+  await expect(page.getByRole('heading', { name: 'Ändra spelare', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Vad heter du?')).toHaveValue('Astrid');
+  await expect(page.getByRole('radio', { name: 'katt', exact: true })).toBeChecked();
+  await page.getByLabel('Vad heter du?').fill('Astrid B');
+  await page.getByRole('radio', { name: 'val', exact: true }).click();
+  await page.getByRole('button', { name: 'Klart' }).click();
+  await expect(page).toHaveURL(/#\/profiles$/);
+  await expect(page.getByRole('button', { name: 'Astrid B, val' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Astrid B, val' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Olle, groda' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+});
+
+test('removing a player takes a three second hold and a yes, and only that player goes', async ({
+  page,
+}) => {
+  await makeTwoPlayers(page);
+  await chip(page, 'Olle, byt spelare').click();
+  await page.getByRole('button', { name: 'Ändra Olle' }).click();
+  const hold = page.getByRole('button', { name: 'Ta bort Olle' });
+  await expect(hold).toContainText('Håll in i 3 sekunder');
+
+  // A tap, a click and a short hold open nothing.
+  await hold.click();
+  await holdFor(page, 'Ta bort Olle', 1500);
+  await expect(hold).toContainText('Håll kvar');
+  await page.mouse.up();
+  await page.waitForTimeout(1800);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  // The whole hold asks.
+  await holdFor(page, 'Ta bort Olle', 3300);
+  const dialog = page.getByRole('dialog', { name: 'Ta bort Olle?' });
+  await expect(dialog).toBeVisible();
+  await page.mouse.up();
+  await expectNoAxeViolations(page);
+
+  // "Behåll" changes nothing.
+  await dialog.getByRole('button', { name: 'Behåll' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/profiles\/\d+\/edit$/);
+
+  await holdFor(page, 'Ta bort Olle', 3300);
+  await page.mouse.up();
+  await page.getByRole('dialog').getByRole('button', { name: 'Ta bort' }).click();
+  await expect(page).toHaveURL(/#\/profiles$/);
+  await expect(page.getByRole('button', { name: 'Olle, groda' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Astrid, katt' })).toBeVisible();
+  // Olle was playing: now nobody is.
+  await expect(page.getByRole('button', { name: 'Astrid, katt' })).not.toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Olle, groda' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Astrid, katt' })).toBeVisible();
+  await page.goto('#/');
+  await expect(chip(page, 'Vem spelar?')).toBeVisible();
+});
+
+test('the hold works from the keyboard: Space held for three seconds, let go early cancels', async ({
+  page,
+}) => {
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Astrid', 'katt');
+  await chip(page, 'Astrid, byt spelare').click();
+  await page.getByRole('button', { name: 'Ändra Astrid' }).click();
+  const hold = page.getByRole('button', { name: 'Ta bort Astrid' });
+  await hold.focus();
+
+  await page.keyboard.down('Enter');
+  await page.waitForTimeout(1500);
+  await page.keyboard.up('Enter');
+  await page.waitForTimeout(2000);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.keyboard.press('Space'); // a press is not a hold
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.keyboard.down('Space');
+  await expect(page.getByRole('dialog', { name: 'Ta bort Astrid?' })).toBeVisible({
+    timeout: 5000,
+  });
+  await page.keyboard.up('Space');
+});
+
+test('the hold has a progress cue that is not only colour, and does not animate for reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('#/profiles/new');
+  await makePlayer(page, 'Astrid', 'katt');
+  await chip(page, 'Astrid, byt spelare').click();
+  await page.getByRole('button', { name: 'Ändra Astrid' }).click();
+  const hold = page.getByRole('button', { name: 'Ta bort Astrid' });
+  await hold.hover();
+  await page.mouse.down();
+  await expect(hold).toContainText('Håll kvar … 3');
+  await expect(hold).toContainText('Håll kvar … 2');
+  expect(
+    await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === 'running').length,
+    ),
+    'nothing animates',
+  ).toBe(0);
+  await page.mouse.up();
+});
+
+for (const [name, width, height] of [
+  ['desktop', 1280, 800],
+  ['phone', 390, 844],
+  ['small phone', 360, 640],
+] as const) {
+  test(`the edit screen and the picker with edit buttons pass axe and have big targets (${name}, ${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await makeTwoPlayers(page);
+    await chip(page, 'Olle, byt spelare').click();
+    await expect(page.getByRole('heading', { name: 'Vem spelar?', level: 1 })).toBeVisible();
+    await expectNoAxeViolations(page);
+    for (const edit of await page.getByRole('button', { name: /^Ändra / }).all()) {
+      const box = (await edit.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(48);
+      expect(box.height).toBeGreaterThanOrEqual(48);
+    }
+    await page.getByRole('button', { name: 'Ändra Olle' }).click();
+    await expect(page.getByRole('heading', { name: 'Ändra spelare', level: 1 })).toBeVisible();
+    await expectNoAxeViolations(page);
+    const hold = (await page.getByRole('button', { name: 'Ta bort Olle' }).boundingBox())!;
+    expect(hold.height).toBeGreaterThanOrEqual(48);
+    for (const radio of await page.getByRole('radio').all()) {
+      const box = (await radio.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(48);
+      expect(box.height).toBeGreaterThanOrEqual(48);
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      'no sideways scrolling',
+    ).toBeLessThanOrEqual(width);
+  });
+}

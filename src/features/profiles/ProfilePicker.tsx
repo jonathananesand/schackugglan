@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
 import { cx } from '../../components/cx';
+import { Icon } from '../../components/Icon';
+import { ICON_BUTTON_CLASS } from '../../components/iconButtonClass';
 import { CheckBadge } from './CheckBadge';
 import { Frame } from './Frame';
 import { Avatar } from './Avatar';
@@ -29,7 +31,7 @@ function Tiles() {
         {profiles.map((profile) => {
           const active = profile.id === activeId;
           return (
-            <li key={profile.id}>
+            <li key={profile.id} className="relative">
               <button
                 type="button"
                 aria-current={active ? 'true' : undefined}
@@ -61,6 +63,19 @@ function Tiles() {
                 >
                   {profile.name}
                 </span>
+              </button>
+              {/* Next to the tile, not in it: a button inside a button is not allowed. */}
+              <button
+                type="button"
+                aria-label={t('profiles.edit.action', { name: profile.name })}
+                title={t('profiles.edit.action', { name: profile.name })}
+                onClick={() => void navigate(`/profiles/${profile.id}/edit`)}
+                className={cx(
+                  ICON_BUTTON_CLASS,
+                  'absolute top-0 left-0 bg-surface text-ink ring-2 ring-border hover:bg-surface-alt',
+                )}
+              >
+                <Icon name="penna" className="size-6" />
               </button>
             </li>
           );

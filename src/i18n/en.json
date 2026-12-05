@@ -5,7 +5,11 @@
   },
   "common": {
     "close": "Close",
-    "retry": "Try again"
+    "retry": "Try again",
+    "hold": {
+      "hint": "Hold for {{seconds}} seconds",
+      "holding": "Keep holding … {{seconds}}"
+    }
   },
   "hub": {
     "play": {
@@ -145,6 +149,19 @@
         "quota": "There is no room to save on this device.",
         "blocked": "Close other tabs with Schackugglan and try again.",
         "unavailable": "Could not save. Try again."
+      }
+    },
+    "edit": {
+      "action": "Edit {{name}}",
+      "title": "Change player",
+      "grownUps": "For grown-ups",
+      "delete": "Delete {{name}}",
+      "confirm": {
+        "title": "Delete {{name}}?",
+        "body": "All games and training for {{name}} are removed from this device. This cannot be undone.",
+        "yes": "Delete",
+        "no": "Keep",
+        "error": "Could not delete. Try again."
       }
     },
     "unavailable": {
