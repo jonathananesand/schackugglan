@@ -154,7 +154,6 @@
     "edit": {
       "action": "Edit {{name}}",
       "title": "Change player",
-      "grownUps": "For grown-ups",
       "delete": "Delete {{name}}",
       "confirm": {
         "title": "Delete {{name}}?",

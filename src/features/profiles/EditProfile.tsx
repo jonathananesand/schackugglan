@@ -31,13 +31,7 @@ function DeleteSection({ id, name }: { id: number; name: string }) {
   }
 
   return (
-    <section
-      aria-labelledby="grown-ups"
-      className="flex w-full max-w-xl flex-col items-center gap-2 short:gap-1"
-    >
-      <h2 id="grown-ups" className="text-base font-bold text-ink">
-        {t('profiles.edit.grownUps')}
-      </h2>
+    <div className="flex w-full max-w-xl flex-col items-center gap-2 short:gap-1">
       <HoldButton onComplete={() => setAsking(true)} className="w-full max-w-xs">
         {t('profiles.edit.delete', { name })}
       </HoldButton>
@@ -70,7 +64,7 @@ function DeleteSection({ id, name }: { id: number; name: string }) {
           </Button>
         </div>
       </Dialog>
-    </section>
+    </div>
   );
 }
 
