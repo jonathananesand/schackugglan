@@ -87,14 +87,18 @@ export function GameScreen() {
       coachNotice && {
         text: describeNotice(t, coachNotice),
         mood: moodForNotice(coachNotice),
+        // A cheer repeats a fact the player bar has just read out ("Tog bonde på d5").
+        announce: coachNotice.kind !== 'cheer',
         onTryAgain: coachNotice.kind === 'speakUp' ? takeBack : undefined,
       },
     [coachNotice, t, takeBack],
   );
   const marks = useMemo<BoardMarks | undefined>(() => {
+    // A hint that was up when the game went on with a friend is not drawn any more.
+    if (!owlHelps) return undefined;
     if (hint?.move) return { move: [hint.move.from, hint.move.to] };
     return hint && hint.squares.length > 0 ? { squares: hint.squares } : undefined;
-  }, [hint]);
+  }, [hint, owlHelps]);
   // The result takes the room beside the board on a wide screen, and the owl leaves it to the result.
   const showCoach = owlHelps && !(ending && resultBeside);
 

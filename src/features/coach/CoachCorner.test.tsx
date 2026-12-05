@@ -32,6 +32,16 @@ describe('CoachCorner: a notice from the owl (what a later speak-up or cheer plu
     expect(screen.getByTestId('owl')).toHaveAttribute('data-mood', 'glad');
   });
 
+  it('shows a notice that is marked as already announced without a live region of its own', () => {
+    render(corner({ notice: { text: 'Du tog en löpare!', mood: 'glad', announce: false } }));
+    expect(screen.getByText('Du tog en löpare!')).toBeInTheDocument();
+    expect(screen.getByText('Du tog en löpare!').closest('[aria-live]')).toBeNull();
+    expect(screen.queryByText('Nu börjar spelet.')).not.toBeInTheDocument();
+    // The one live region is still in the page, empty, for hints and questions.
+    expect(screen.getByTestId('owl-message')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByTestId('owl-message')).toBeEmptyDOMElement();
+  });
+
   it('gives way to a hint the child asked for', () => {
     const hint = {
       tier: 1 as const,

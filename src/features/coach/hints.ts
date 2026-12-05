@@ -1,6 +1,14 @@
 import { Chess, type Move, type Square } from 'chess.js';
-import { checksAvailable, freeCaptures, hangingPieces, mateInOne } from '../../chess/detectors';
-import type { MoveSquares, Side } from '../../chess/detectors';
+import {
+  checksAvailable,
+  colorOf,
+  freeCaptures,
+  hangingPieces,
+  mateInOne,
+  toSquares,
+  type MoveSquares,
+  type Side,
+} from '../../chess/detectors';
 import { EngineError, type Engine } from '../../engine/engine';
 import { messageKeyFor, type HintMessageKey, type HintTier, type HintTopic } from './templates';
 
@@ -76,7 +84,7 @@ async function moveHint(fen: string, side: Side, engine: Engine): Promise<Hint> 
   const game = new Chess(fen);
   const legal = game.moves({ verbose: true });
   const first = legal[0];
-  if (!first || game.turn() !== (side === 'white' ? 'w' : 'b')) throw new EngineError('no-move');
+  if (!first || game.turn() !== colorOf(side)) throw new EngineError('no-move');
 
   const lines = await engine.candidates(fen, {
     depth: HINT_SEARCH.depth,
@@ -98,8 +106,4 @@ async function moveHint(fen: string, side: Side, engine: Engine): Promise<Hint> 
 
 function uci(move: Move): string {
   return move.from + move.to + (move.promotion ?? '');
-}
-
-function toSquares({ from, to, promotion }: Move): MoveSquares {
-  return { from, to, ...(promotion && { promotion: promotion as MoveSquares['promotion'] }) };
 }

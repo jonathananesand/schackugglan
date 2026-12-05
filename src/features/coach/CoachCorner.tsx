@@ -19,11 +19,16 @@ export interface CoachCornerProps {
   hints: Hints;
   /**
    * Something the owl says on its own (a speak-up, a cheer). It replaces the calm line and is read
-   * out, but gives way to a hint the child asks for. Hints are never a `notice`: they only come from `hints`.
+   * out (unless `announce` is false), but gives way to a hint the child asks for. Hints are never a `notice`: they only come from `hints`.
    */
   notice?: {
     text: string;
     mood?: OwlMood;
+    /**
+     * Whether a screen reader is told. True when left out. False for what something else on the
+     * screen already announces, such as a cheer about a capture the player bar reads out.
+     */
+    announce?: boolean;
     /** A "Försök igen" button next to Tips, for a question that asks the child to look again. */
     onTryAgain?: () => void;
   };
@@ -50,7 +55,8 @@ export function CoachCorner({
   const { hint, asking, failed } = hints;
   const tips = useRef<HTMLButtonElement>(null);
 
-  let message: string | undefined = notice?.text;
+  let message: string | undefined = notice?.announce === false ? undefined : notice?.text;
+  const quiet = notice?.announce === false && !hint && !failed ? notice.text : undefined;
   if (failed) message = t('coach.line.hintFailed');
   else if (hint) {
     message = t(hint.messageKey);
@@ -69,6 +75,7 @@ export function CoachCorner({
         mood={asking ? 'tanker' : (!hint && !failed && notice?.mood) || mood}
         line={asking ? t('coach.line.hintThinking') : line}
         message={asking ? undefined : message}
+        quiet={asking ? undefined : quiet}
       />
       <div className="flex flex-wrap gap-2">
         <HintButton
@@ -98,7 +105,7 @@ export function CoachCorner({
             }}
           >
             <Icon name="stang" className="size-5" />
-            {t('coach.tips.close')}
+            {t('common.close')}
           </Button>
         )}
       </div>

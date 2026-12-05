@@ -78,7 +78,8 @@ interface GameStore {
   opponent: Opponent | null;
   /**
    * "Ugglan hjälper mig": the owl, its speech bubble and the Tips button are on the play screen.
-   * Chosen when the game starts and never changed during it (not even by `playWithFriend`).
+   * Chosen when the game starts and never changed during it, except that `playWithFriend` turns it
+   * off: a game for two has no owl (so a rematch of it has none either).
    */
   owlHelps: boolean;
   /**
@@ -118,7 +119,7 @@ interface GameStore {
   takeBack: () => void;
   /** Clears a failure so `requestEngineMove` asks again. */
   retryEngine: () => void;
-  /** Drops the computer opponent and keeps the position, so the game goes on with a friend. */
+  /** Drops the computer opponent and keeps the position, so the game goes on with a friend, without the owl. */
   playWithFriend: () => void;
 }
 
@@ -236,5 +237,6 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   retryEngine: () => set({ engineFailed: false }),
-  playWithFriend: () => set({ opponent: null, thinking: false, engineFailed: false }),
+  playWithFriend: () =>
+    set({ opponent: null, owlHelps: false, thinking: false, engineFailed: false }),
 }));

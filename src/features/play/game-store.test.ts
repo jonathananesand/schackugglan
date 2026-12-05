@@ -162,9 +162,9 @@ describe('game store: Ugglan hjälper mig', () => {
     expect(game().owlHelps).toBe(false);
   });
 
-  it('stays on when the computer is swapped for a friend mid-game', () => {
+  it('goes off when the computer is swapped for a friend mid-game: a game for two has no owl', () => {
     game().newGame({ plays: 'black', level: 2 }, { owlHelps: true });
     game().playWithFriend();
-    expect(game().owlHelps).toBe(true);
+    expect(game().owlHelps).toBe(false);
   });
 });

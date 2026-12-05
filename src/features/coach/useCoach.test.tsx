@@ -98,6 +98,15 @@ describe('useCoach', () => {
     expect(result.current).toBeNull();
   });
 
+  it('drops a standing question at once when the computer is swapped for a friend', () => {
+    const { result, rerender } = start({ moves: list('e4', 'g6') });
+    const moves = list('e4', 'g6', 'Qh5');
+    rerender({ moves, opponent: AGAINST_BLACK, owlHelps: true, gameNo: 1, over: false });
+    expect(result.current).toEqual(hanging);
+    rerender({ moves, opponent: null, owlHelps: false, gameNo: 1, over: false });
+    expect(result.current).toBeNull();
+  });
+
   it('says nothing about the computer’s own moves', () => {
     // Black takes a pawn with the queen and could lose it: not the child's business.
     const { result, rerender } = start({ moves: list('e4', 'g6', 'd3', 'h5', 'Nf3') });
