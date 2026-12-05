@@ -136,10 +136,6 @@
     "tile": "{{name}}, {{animal}}",
     "change": "{{name}}, change player",
     "loading": "Getting the players",
-    "owl": {
-      "pick": "Tap yourself!",
-      "create": "Tell me who you are, and I will remember you next time."
-    },
     "create": {
       "title": "New player",
       "nameLabel": "What is your name?",

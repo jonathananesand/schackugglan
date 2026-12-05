@@ -4,7 +4,7 @@ import { Navigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { Board } from './board/Board';
-import { BackButton } from './BackButton';
+import { BackButton } from '../../components/BackButton';
 import { describeOwnMove } from './describe';
 import { describeEnding } from './ending';
 import { chooseEngineMove } from './engine-player';

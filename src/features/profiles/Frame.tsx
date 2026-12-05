@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
+import { BackButton } from '../../components/BackButton';
 import { Owl, type OwlMood } from '../../components/Owl';
-import { BackButton } from '../play/BackButton';
 
 /** The yellow ground the choosing screens share: back button, owl and title, then the content. */
 export function Frame({

@@ -1,10 +1,11 @@
-import { useEffect, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { Frame } from './Frame';
 import { useProfiles } from './profiles-store';
+import { useLoadProfiles } from './useLoadProfiles';
 
 /**
  * Shows `children` once the profiles are read. Until then, or when they cannot be read, it shows
@@ -17,10 +18,7 @@ export function ProfilesGate({ title, children }: { title: string; children: Rea
   const error = useProfiles((state) => state.error);
   const load = useProfiles((state) => state.load);
 
-  // Only the first time: a failure shows a button, it does not loop.
-  useEffect(() => {
-    if (useProfiles.getState().status === 'idle') void load();
-  }, [load]);
+  useLoadProfiles();
 
   if (status === 'ready') return <>{children}</>;
 
@@ -30,9 +28,14 @@ export function ProfilesGate({ title, children }: { title: string; children: Rea
         <Card className="flex max-w-md flex-col items-center gap-4 text-center">
           <h2 className="text-2xl text-ink">{t('profiles.unavailable.title')}</h2>
           <p className="text-lg font-bold text-ink">{t('profiles.unavailable.body')}</p>
-          <Button size="lg" onClick={() => void navigate('/play/new')}>
-            {t('profiles.unavailable.play')}
-          </Button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button size="lg" onClick={() => void load()}>
+              {t('common.retry')}
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => void navigate('/play/new')}>
+              {t('profiles.unavailable.play')}
+            </Button>
+          </div>
         </Card>
       </Frame>
     );

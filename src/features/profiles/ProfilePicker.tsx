@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
+import { cx } from '../../components/cx';
+import { CheckBadge } from './CheckBadge';
 import { Frame } from './Frame';
 import { Avatar } from './Avatar';
 import { isAvatarAnimal } from './avatars';
@@ -43,8 +45,15 @@ function Tiles() {
                   select(profile.id);
                   void navigate('/');
                 }}
-                className={`${TILE} ${active ? 'bg-primary text-on-primary' : 'bg-surface text-ink hover:bg-surface-alt'}`}
+                className={cx(
+                  TILE,
+                  'relative',
+                  active
+                    ? 'bg-primary text-on-primary'
+                    : 'bg-surface text-ink hover:bg-surface-alt',
+                )}
               >
+                {active && <CheckBadge />}
                 <Avatar animal={profile.animal} className="size-24 sm:size-28 short:size-14" />
                 <span
                   aria-hidden="true"
@@ -60,7 +69,7 @@ function Tiles() {
           <button
             type="button"
             onClick={() => void navigate('/profiles/new')}
-            className={`${TILE} bg-surface-alt text-ink hover:bg-surface`}
+            className={cx(TILE, 'bg-surface-alt text-ink hover:bg-surface')}
           >
             <span
               aria-hidden="true"

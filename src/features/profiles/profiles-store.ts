@@ -7,6 +7,14 @@ import { isAvatarAnimal } from './avatars';
 
 export const MAX_NAME_LENGTH = 20;
 
+const letters = (name: string) => Array.from(name);
+
+/**
+ * The first 20 letters of what was typed. Counted as the store counts them (code points), which
+ * an input's `maxLength` does not: it counts UTF-16 units and would cut an emoji name in half.
+ */
+export const clampName = (name: string) => letters(name).slice(0, MAX_NAME_LENGTH).join('');
+
 /**
  * - idle: nothing asked yet.
  * - loading: waiting for the database.
@@ -93,7 +101,7 @@ export function createProfilesStore({ open = () => openDb() }: ProfilesDeps = {}
 
     async create({ name, animal }) {
       const trimmed = name.trim();
-      if (trimmed === '' || Array.from(trimmed).length > MAX_NAME_LENGTH) {
+      if (trimmed === '' || letters(trimmed).length > MAX_NAME_LENGTH) {
         return { ok: false, reason: 'name' };
       }
       if (!isAvatarAnimal(animal)) return { ok: false, reason: 'animal' };

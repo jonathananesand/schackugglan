@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Avatar } from './Avatar';
 import { activeProfile, useProfiles } from './profiles-store';
+import { useLoadProfiles } from './useLoadProfiles';
 
 /**
  * Who is playing, as a link to the picker: the start page's way into "Vem spelar?". It asks for
@@ -12,11 +12,7 @@ export function ProfileChip() {
   const { t } = useTranslation();
   const status = useProfiles((state) => state.status);
   const active = useProfiles(activeProfile);
-  const load = useProfiles((state) => state.load);
-
-  useEffect(() => {
-    if (useProfiles.getState().status === 'idle') void load();
-  }, [load]);
+  useLoadProfiles();
 
   if (status === 'idle' || status === 'loading') return null;
 

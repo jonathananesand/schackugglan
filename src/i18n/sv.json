@@ -136,10 +136,6 @@
     "tile": "{{name}}, {{animal}}",
     "change": "{{name}}, byt spelare",
     "loading": "Hämtar spelare",
-    "owl": {
-      "pick": "Tryck på dig själv!",
-      "create": "Berätta vem du är, så minns jag dig nästa gång."
-    },
     "create": {
       "title": "Ny spelare",
       "nameLabel": "Vad heter du?",

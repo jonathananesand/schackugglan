@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { cx } from '../../components/cx';
-import { Icon } from '../../components/Icon';
-import { ICON_BUTTON_CLASS } from '../../components/iconButtonClass';
+import { cx } from './cx';
+import { Icon } from './Icon';
+import { ICON_BUTTON_CLASS } from './iconButtonClass';
 
 /**
  * The way one step up: an arrow with no text, so it takes no room beside the board.

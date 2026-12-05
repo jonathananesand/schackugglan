@@ -4,12 +4,12 @@ import { useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { cx } from '../../components/cx';
-import { Icon } from '../../components/Icon';
 import { RadioGroup, type RadioOption } from '../../components/RadioGroup';
 import { Avatar } from './Avatar';
 import { AVATAR_ANIMALS, type AvatarAnimal } from './avatars';
+import { CheckBadge } from './CheckBadge';
 import { Frame } from './Frame';
-import { MAX_NAME_LENGTH, useProfiles } from './profiles-store';
+import { clampName, useProfiles } from './profiles-store';
 import { ProfilesGate } from './ProfilesGate';
 
 function Form() {
@@ -55,14 +55,7 @@ function Form() {
     children: (
       <>
         <Avatar animal={value} className="size-16 sm:size-24 short:size-12" />
-        {animal === value && (
-          <span
-            aria-hidden="true"
-            className="absolute -top-2 -right-2 flex size-8 items-center justify-center rounded-full bg-accent text-on-accent"
-          >
-            <Icon name="bock" className="size-5" />
-          </span>
-        )}
+        {animal === value && <CheckBadge />}
       </>
     ),
   }));
@@ -83,8 +76,7 @@ function Form() {
               id="profile-name"
               type="text"
               value={name}
-              onChange={(event) => setName(event.target.value)}
-              maxLength={MAX_NAME_LENGTH}
+              onChange={(event) => setName(clampName(event.target.value))}
               autoComplete="off"
               autoCapitalize="words"
               spellCheck={false}

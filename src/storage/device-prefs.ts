@@ -36,6 +36,15 @@ export function loadPlayPrefs(): PlayPrefs {
   }
 }
 
+/** Never throws: not being able to remember is not worth stopping a game for. */
+export function savePlayPrefs(prefs: PlayPrefs): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(prefs));
+  } catch {
+    // Storage is full or blocked (private mode). The choice is simply not remembered.
+  }
+}
+
 const PROFILE_KEY = 'schackugglan.profile';
 
 /**
@@ -59,14 +68,5 @@ export function saveActiveProfileId(id: number | null): void {
     else localStorage.setItem(PROFILE_KEY, JSON.stringify(id));
   } catch {
     // Not remembered: the picker simply asks again after a reload.
-  }
-}
-
-/** Never throws: not being able to remember is not worth stopping a game for. */
-export function savePlayPrefs(prefs: PlayPrefs): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(prefs));
-  } catch {
-    // Storage is full or blocked (private mode). The choice is simply not remembered.
   }
 }

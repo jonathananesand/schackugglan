@@ -88,6 +88,17 @@ describe('Vem spelar? (the picker)', () => {
     );
   });
 
+  it('also shows who is playing with a check mark, not only with colour', async () => {
+    await makeProfile('Astrid', 'katt');
+    await makeProfile('Olle', 'groda'); // the active one
+    useProfiles.reset();
+    renderAt('/profiles');
+    const olle = await screen.findByRole('button', { name: 'Olle, groda' });
+    const astrid = screen.getByRole('button', { name: 'Astrid, katt' });
+    expect(olle.querySelector('[data-testid="check-badge"]')).not.toBeNull();
+    expect(astrid.querySelector('[data-testid="check-badge"]')).toBeNull();
+  });
+
   it('leads to the form from "Ny spelare"', async () => {
     await makeProfile('Astrid', 'katt');
     useProfiles.reset();
@@ -106,6 +117,16 @@ describe('Vem spelar? (the picker)', () => {
     expect(screen.queryByRole('button', { name: 'Ny spelare' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Spela ändå' }));
     expect(await screen.findByText('Välj motståndare')).toBeVisible();
+  });
+
+  it('offers to try again, next to "Spela ändå", when storage was not available', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    const user = userEvent.setup();
+    renderAt('/profiles');
+    expect(await screen.findByRole('button', { name: 'Spela ändå' })).toBeVisible();
+    vi.stubGlobal('indexedDB', new IDBFactory()); // it was only a hiccup
+    await user.click(screen.getByRole('button', { name: 'Försök igen' }));
+    expect(await screen.findByLabelText('Vad heter du?')).toBeVisible(); // now ready, and empty
   });
 
   it('offers to try again when the players could not be read', async () => {
@@ -155,6 +176,19 @@ describe('the form for a new player', () => {
       animal: 'pingvin',
     });
     expect(loadActiveProfileId()).not.toBeNull();
+  });
+
+  it('lets a child type as many emoji as the store allows, and no more', async () => {
+    const user = userEvent.setup();
+    renderAt('/profiles/new');
+    const input = await screen.findByLabelText('Vad heter du?');
+    await user.type(input, '🐸'.repeat(20));
+    expect(Array.from((input as HTMLInputElement).value)).toHaveLength(20);
+    await user.type(input, '🐸');
+    expect(Array.from((input as HTMLInputElement).value)).toHaveLength(20);
+    await user.click(screen.getByRole('button', { name: 'Klart' }));
+    expect(await screen.findByText('Startsidan')).toBeVisible();
+    expect(Array.from(activeProfile(useProfiles.getState())!.name)).toHaveLength(20);
   });
 
   it('can be sent with Enter in the name field', async () => {
