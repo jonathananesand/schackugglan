@@ -171,15 +171,10 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T2, T8
   - Files: `src/features/profiles/*`, `src/assets/avatars/*`, `e2e/profiles.spec.ts`
 
-- [ ] **T10: Parent gate and Parent area skeleton** (S)
-  - "Hold for 3 seconds" gate (works with touch, mouse and keyboard). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
-  - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
-  - Verify: unit test for the hold logic with fake timers, Playwright test.
-  - Depends on: T9
-  - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
+- T10 (Parent gate and Parent area skeleton) is deferred to Slice 1g, just before T22. See below.
 
 ### Checkpoint C
-- [ ] Two profiles persist across reload. Reset works. **Human review.**
+- [ ] Two profiles persist across reload. **Human review.**
 
 ---
 
@@ -283,6 +278,13 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Verify: Playwright offline test against `preview` with the real base path (spec criterion). Manual on devices.
   - Depends on: T13 (and T4)
   - Files: `vite.config.ts`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
+
+- [ ] **T10: Parent gate and Parent area skeleton** (S) — deferred 2026-12-05 from Slice 1c. Nothing before T22 needs it: there is no progress to reset until Slice 2, and the language switch is not urgent. Its first real content is the T22 install guide.
+  - "Hold for 3 seconds" gate (works with touch, mouse and keyboard). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
+  - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
+  - Verify: unit test for the hold logic with fake timers, Playwright test.
+  - Depends on: T9
+  - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
 
 - [ ] **T22: Sounds and install guides** (S)
   - CC0 move, capture and check sounds with a mute toggle (per profile). Parent area: Android "Installera" button (`beforeinstallprompt`) and an iPad "Lägg till på hemskärmen" guide with the eviction warning.
