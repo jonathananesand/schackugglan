@@ -85,6 +85,8 @@
   /* The medal's ribbon. Decoration only, never text. */
   --color-ribbon-red: #e5484d;
   --color-ribbon-blue: #5068cf; /* Skymning */
+  /* The track of a switch that is on. Not text: it needs 3:1 against the white card, like the focus ring. */
+  --color-switch-on: #1b7f55;
   --color-focus: #3a4fb8; /* Skymning text shade */
   /* The board: warm cream and Skymning-family blue, chosen by the user over green. */
   --color-board-light: #fff3cf;

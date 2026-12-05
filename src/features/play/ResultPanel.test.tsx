@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Ending } from './ending';
-import { useGame } from './game-store';
+import { replay, useGame } from './game-store';
 import { ResultPanel } from './ResultPanel';
 
 const win: Ending = {
@@ -76,6 +76,15 @@ describe('ResultPanel', () => {
     expect(useGame.getState().moves).toHaveLength(0);
   });
 
+  it('does not bring the owl back for a rematch after the computer was swapped for a friend', async () => {
+    useGame.getState().newGame({ level: 3, plays: 'black' }, { owlHelps: true });
+    useGame.getState().playWithFriend();
+    setup({ kind: 'win', animal: null, title: 'Vit vann!', line: 'Schackmatt på 4 drag.' });
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(useGame.getState().opponent).toBeNull();
+    expect(useGame.getState().owlHelps).toBe(false);
+  });
+
   it('offers the suggested animal, which opens the setup screen with that animal chosen', async () => {
     setup(win);
     await userEvent.click(screen.getByRole('link', { name: 'Vågar du möta Björnen?' }));
@@ -91,5 +100,54 @@ describe('ResultPanel', () => {
     setup(win);
     await userEvent.click(screen.getByRole('link', { name: 'Byt motståndare' }));
     expect(screen.getByText('Välj motståndare null')).toBeInTheDocument(); // nothing preselected
+  });
+
+  describe('Ångra', () => {
+    /** A game that has really ended (fool's mate), as the result screen is only shown for one. */
+    function finish(opponent: { level: 3; plays: 'white' | 'black' } | null, owlHelps: boolean) {
+      const moves = [
+        { from: 'f2', to: 'f3' },
+        { from: 'e7', to: 'e5' },
+        { from: 'g2', to: 'g4' },
+        { from: 'd8', to: 'h4' },
+      ] as const;
+      useGame.setState({ started: true, opponent, owlHelps, moves, view: replay(moves).view });
+    }
+
+    it.each([
+      ['win', 'Du vann mot Räven!'],
+      ['loss', 'Räven vann'],
+      ['draw', 'Remi'],
+    ] as const)('is offered after a %s, with the switch on or off', (kind, title) => {
+      for (const owlHelps of [true, false]) {
+        finish({ level: 3, plays: 'white' }, owlHelps);
+        const { unmount } = render(
+          <MemoryRouter>
+            <ResultPanel ending={{ kind, animal: 3, title, line: 'Bra match.' }} />
+          </MemoryRouter>,
+        );
+        expect(screen.getByRole('button', { name: 'Ångra' })).not.toHaveAttribute('aria-disabled');
+        unmount();
+      }
+    });
+
+    it('takes the game back to before the mate, so there is no result any more', async () => {
+      finish({ level: 3, plays: 'black' }, false);
+      expect(useGame.getState().view.result.status).toBe('checkmate');
+      setup(win);
+      await userEvent.click(screen.getByRole('button', { name: 'Ångra' }));
+      expect(useGame.getState().view.result.status).toBe('ongoing');
+      expect(useGame.getState().moves).toHaveLength(2);
+    });
+
+    it('is a secondary button, so that Spela igen stays the one that stands out', () => {
+      finish({ level: 3, plays: 'white' }, false);
+      setup(win);
+      const undo = screen.getByRole('button', { name: 'Ångra' });
+      const again = screen.getByRole('button', { name: 'Spela igen' });
+      expect(undo.className).toContain('border-2');
+      expect(undo.className).not.toContain('bg-primary');
+      expect(again.className).toContain('bg-primary');
+    });
   });
 });

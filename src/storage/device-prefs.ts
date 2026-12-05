@@ -70,3 +70,26 @@ export function saveActiveProfileId(id: number | null): void {
     // Not remembered: the picker simply asks again after a reload.
   }
 }
+
+const OWL_HELPS_KEY = 'schackugglan.owlHelps';
+
+/**
+ * "Ugglan hjälper mig" for a child who has no profile chosen, or when the database cannot be used.
+ * A profile keeps its own choice in the database (`settings-repo.ts`). Off when nothing was saved.
+ */
+export function loadOwlHelpsOnDevice(): boolean {
+  try {
+    return localStorage.getItem(OWL_HELPS_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+/** Never throws, like `savePlayPrefs`. */
+export function saveOwlHelpsOnDevice(on: boolean): void {
+  try {
+    localStorage.setItem(OWL_HELPS_KEY, String(on));
+  } catch {
+    // Not remembered.
+  }
+}

@@ -35,6 +35,11 @@ export interface Opponent {
   plays: Orientation;
 }
 
+export interface NewGameOptions {
+  /** Turns on the owl, its bubble and the Tips button for this game. Off when left out. */
+  owlHelps?: boolean;
+}
+
 /** Works out the opponent's move (UCI notation, e.g. `e7e5`) for a position. May throw. */
 export type MoveChooser = (fen: string, level: Level) => Promise<string>;
 
@@ -71,6 +76,17 @@ interface GameStore {
   started: boolean;
   /** The computer opponent, or null in a game for two on one device. */
   opponent: Opponent | null;
+  /**
+   * "Ugglan hjälper mig": the owl, its speech bubble and the Tips button are on the play screen.
+   * Chosen when the game starts and never changed during it, except that `playWithFriend` turns it
+   * off: a game for two has no owl (so a rematch of it has none either).
+   */
+  owlHelps: boolean;
+  /**
+   * Counts the games started: `newGame` and the e2e hook add one. Lets things that follow a game
+   * (the owl's memory of what it has said) tell a new game from a takeback.
+   */
+  gameNo: number;
   /** True from asking the engine for a move until it has answered or failed. */
   thinking: boolean;
   /** The engine could not answer. Cleared by `retryEngine` or `playWithFriend`. */
@@ -86,7 +102,7 @@ interface GameStore {
    * Against the computer the board turns so the child is at the bottom. In a game for two White
    * is at the bottom: nothing on the screen turns the board, so it must not keep an old turn.
    */
-  newGame: (opponent?: Opponent | null) => void;
+  newGame: (opponent?: Opponent | null, options?: NewGameOptions) => void;
   /**
    * If it is the computer's turn, asks `choose` for its move and plays it. Safe to call whenever
    * the screen changes: it does nothing on the child's turn, after the game ends, while an
@@ -94,9 +110,18 @@ interface GameStore {
    * is thrown away.
    */
   requestEngineMove: (choose: MoveChooser) => Promise<void>;
+  /**
+   * "Ångra": undoes the child's last move and whatever the computer answered to it, or just the
+   * child's move if it has not answered (so a game the child walked into mate in is played on from
+   * before their move, and one they ended themselves from before that move). In a game for two it
+   * undoes one move. Unlimited, and also after the game has ended: the result goes with the
+   * moves. Does nothing when there is nothing to undo (see `canTakeBack`). An answer the
+   * computer is still working on is thrown away, because the move list it was asked about is gone.
+   */
+  takeBack: () => void;
   /** Clears a failure so `requestEngineMove` asks again. */
   retryEngine: () => void;
-  /** Drops the computer opponent and keeps the position, so the game goes on with a friend. */
+  /** Drops the computer opponent and keeps the position, so the game goes on with a friend, without the owl. */
   playWithFriend: () => void;
 }
 
@@ -134,11 +159,35 @@ function attempt(
   };
 }
 
+/**
+ * The move list after a takeback, or null when there is nothing to take back: no move has been
+ * played, or (playing White's opponent first) only the computer has moved. A finished game is
+ * taken back like any other: it is the list that is cut, and the result follows from what is left.
+ */
+function afterTakeBack(
+  moves: readonly PlayedMove[],
+  opponent: Opponent | null,
+): PlayedMove[] | null {
+  if (moves.length === 0) return null;
+  if (!opponent) return moves.slice(0, -1);
+  // White's moves are at even places in the list, Black's at odd ones.
+  const childParity = opponent.plays === 'white' ? 1 : 0;
+  const last = moves.length - 1;
+  const childsLast = last % 2 === childParity ? last : last - 1;
+  return childsLast < 0 ? null : moves.slice(0, childsLast);
+}
+
+/** Whether `takeBack` would do anything now. */
+export const canTakeBack = (state: Pick<GameStore, 'moves' | 'opponent'>): boolean =>
+  afterTakeBack(state.moves, state.opponent) !== null;
+
 export const useGame = create<GameStore>((set, get) => ({
   moves: [],
   orientation: 'white',
   view: replay([]).view,
   started: false,
+  owlHelps: false,
+  gameNo: 0,
   opponent: null,
   thinking: false,
   engineFailed: false,
@@ -151,8 +200,10 @@ export const useGame = create<GameStore>((set, get) => ({
     return result.outcome;
   },
 
-  newGame: (opponent = null) =>
-    set({
+  newGame: (opponent = null, { owlHelps = false } = {}) =>
+    set((state) => ({
+      owlHelps,
+      gameNo: state.gameNo + 1,
       moves: [],
       view: replay([]).view,
       started: true,
@@ -160,7 +211,13 @@ export const useGame = create<GameStore>((set, get) => ({
       thinking: false,
       engineFailed: false,
       orientation: opponent?.plays === 'white' ? 'black' : 'white',
-    }),
+    })),
+
+  takeBack: () => {
+    const { moves, opponent } = get();
+    const next = afterTakeBack(moves, opponent);
+    if (next) set({ moves: next, view: replay(next).view, thinking: false, engineFailed: false });
+  },
 
   requestEngineMove: async (choose) => {
     const { moves, view, opponent, thinking, engineFailed } = get();
@@ -182,5 +239,6 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   retryEngine: () => set({ engineFailed: false }),
-  playWithFriend: () => set({ opponent: null, thinking: false, engineFailed: false }),
+  playWithFriend: () =>
+    set({ opponent: null, owlHelps: false, thinking: false, engineFailed: false }),
 }));

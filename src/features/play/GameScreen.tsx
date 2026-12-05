@@ -1,18 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 import { Button } from '../../components/Button';
+import { cx } from '../../components/cx';
+import { useMediaQuery } from '../../components/useMediaQuery';
+import { CoachCorner } from '../coach/CoachCorner';
+import { describeNotice, moodForNotice } from '../coach/notice-text';
+import { useCoach } from '../coach/useCoach';
+import { useHints } from '../coach/useHints';
 import { Icon } from '../../components/Icon';
 import { Avatar } from '../profiles/Avatar';
 import { activeProfile, useProfiles } from '../profiles/profiles-store';
 import { useLoadProfiles } from '../profiles/useLoadProfiles';
-import { Board } from './board/Board';
+import { Board, type BoardMarks } from './board/Board';
 import { BackButton } from '../../components/BackButton';
-import { describeOwnMove } from './describe';
+import { describeMove, describeOwnMove } from './describe';
 import { describeEnding } from './ending';
-import { chooseEngineMove } from './engine-player';
-import { useGame, type Orientation, type PromotionPiece } from './game-store';
+import { chooseEngineMove, hintEngine } from './engine-player';
+import { canTakeBack, useGame, type Orientation, type PromotionPiece } from './game-store';
+import { SIDE_PANEL } from './layout';
+import { TakeBackButton } from './TakeBackButton';
 import { ANIMALS } from './opponents';
+import { moodForGame } from './owl-mood';
 import { PlayerBar, type PlayerBarProps } from './PlayerBar';
 import { PromotionDialog } from './PromotionDialog';
 import { ResultView } from './ResultView';
@@ -21,7 +30,19 @@ import { ResultView } from './ResultView';
 export function GameScreen() {
   const { t } = useTranslation();
   const game = useGame();
-  const { started, view, orientation, opponent, engineFailed, tryMove, moves } = game;
+  const {
+    started,
+    view,
+    orientation,
+    opponent,
+    engineFailed,
+    tryMove,
+    takeBack,
+    moves,
+    owlHelps,
+    thinking,
+    gameNo,
+  } = game;
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
   // Who is playing: shown on the child's bar when it is "you against the computer".
   const me = useProfiles(activeProfile);
@@ -30,6 +51,8 @@ export function GameScreen() {
   const over = view.result.status !== 'ongoing';
   const ending = describeEnding(t, { view, plies: moves.length, opponent });
   const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
+
+  const resultBeside = useMediaQuery(SIDE_PANEL);
 
   // Whenever it may have become the computer's turn, ask. The store ignores calls it does not need.
   const { requestEngineMove } = game;
@@ -45,6 +68,39 @@ export function GameScreen() {
           ? 'black'
           : 'white'
         : 'both';
+
+  // "Ugglan hjälper mig": hints are only ever given when the child asks, and only on their turn.
+  const canAsk =
+    owlHelps && !over && !engineToMove && !engineFailed && !thinking && pending === null;
+  const hints = useHints({
+    fen: view.fen,
+    side: view.turn,
+    resetKey: moves,
+    enabled: canAsk,
+    getEngine: hintEngine,
+  });
+  const { hint } = hints;
+  // What the owl says on its own after the child's move: a question about something big, or a cheer.
+  const coachNotice = useCoach({ moves, opponent, owlHelps, gameNo, over });
+  const notice = useMemo(
+    () =>
+      coachNotice && {
+        text: describeNotice(t, coachNotice),
+        mood: moodForNotice(coachNotice),
+        // A cheer repeats a fact the player bar has just read out ("Tog bonde på d5").
+        announce: coachNotice.kind !== 'cheer',
+        onTryAgain: coachNotice.kind === 'speakUp' ? takeBack : undefined,
+      },
+    [coachNotice, t, takeBack],
+  );
+  const marks = useMemo<BoardMarks | undefined>(() => {
+    // A hint that was up when the game went on with a friend is not drawn any more.
+    if (!owlHelps) return undefined;
+    if (hint?.move) return { move: [hint.move.from, hint.move.to] };
+    return hint && hint.squares.length > 0 ? { squares: hint.squares } : undefined;
+  }, [hint, owlHelps]);
+  // The result takes the room beside the board on a wide screen, and the owl leaves it to the result.
+  const showCoach = owlHelps && !(ending && resultBeside);
 
   function onBoardMove(from: string, to: string) {
     if (tryMove(from, to) === 'promotion') setPending({ from, to });
@@ -99,9 +155,41 @@ export function GameScreen() {
     };
   };
 
+  // The owl's calm line: a fact about the game, so that it showing up never signals a problem.
+  const mover = view.last && (view.last.color === 'w' ? 'white' : 'black');
+  const moverName = !opponent
+    ? undefined
+    : animal && mover === opponent.plays
+      ? t(`bar.animal.${animal.id}`)
+      : (me?.name ?? t('bar.you'));
+  const calmLine = ending
+    ? ending.title
+    : animal && engineToMove && !engineFailed
+      ? t('coach.line.thinking', { name: t(`bar.animal.${animal.id}`) })
+      : view.last
+        ? describeMove(t, view.last, moverName)
+        : t('coach.line.start', { side: t(`play.side.${view.turn}`) });
+
   return (
-    <main className="flex min-h-dvh items-center justify-center gap-8 p-(--pad) [--bar-h:60px] [--pad:0.5rem] sm:[--bar-h:68px] sm:[--pad:1rem] short:[--bar-h:52px]">
+    <main
+      className={cx(
+        'flex min-h-dvh items-center justify-center p-(--pad) [--bar-h:60px] [--pad:0.5rem] sm:[--bar-h:68px] sm:[--pad:1rem] short:[--bar-h:52px]',
+        // The owl corner is under the board on an upright screen (and the back arrow gets room
+        // above it), beside it in landscape. Its size is taken off the board's: see board.css.
+        showCoach
+          ? 'flex-col gap-2 pt-14 [--coach-h:12.5rem] landscape:flex-row landscape:gap-8 landscape:pt-(--pad) landscape:[--coach-h:0px] landscape:[--coach-w:17rem]'
+          : 'gap-8',
+      )}
+    >
       <BackButton to="/play/new" className="absolute top-2 left-2 z-10" />
+      {/* In the corner opposite the back arrow, where it takes no room from the board. A finished game is not taken back. */}
+      {!over && (
+        <TakeBackButton
+          available={canTakeBack(game) && pending === null}
+          onClick={takeBack}
+          className="absolute top-2 right-2 z-10"
+        />
+      )}
       {/* While the result is up, its title is the page's heading. */}
       {!ending && <h1 className="sr-only">{t('play.title')}</h1>}
       {/*
@@ -117,6 +205,7 @@ export function GameScreen() {
           orientation={orientation}
           movableColor={movableColor}
           lastMove={view.lastMove}
+          marks={marks}
           onMove={onBoardMove}
         />
         <PlayerBar {...barFor(bottom)} className="ml-5" />
@@ -137,6 +226,17 @@ export function GameScreen() {
           </div>
         )}
       </div>
+
+      {showCoach && (
+        <CoachCorner
+          fen={view.fen}
+          mood={moodForGame(view.result, { thinking, engineFailed })}
+          line={calmLine}
+          notice={notice ?? undefined}
+          hints={hints}
+          available={canAsk}
+        />
+      )}
 
       <PromotionDialog
         open={pending !== null}

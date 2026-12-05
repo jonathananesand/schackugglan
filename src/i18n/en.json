@@ -34,7 +34,11 @@
     "black": "Black",
     "start": "Start",
     "level": "{{name}}, level {{n}} of 5",
-    "friendLabel": "{{name}}, {{players}}"
+    "friendLabel": "{{name}}, {{players}}",
+    "owlHelps": {
+      "title": "The owl helps me",
+      "hint": "Hints and clues from the owl during the game"
+    }
   },
   "owl": {
     "neutral": "Schackugglan",
@@ -195,6 +199,48 @@
       "home": "Back to start"
     }
   },
+  "coach": {
+    "hint": {
+      "tier1": {
+        "mate": "Can you checkmate in one move?",
+        "hanging": "Is one of your pieces in danger?",
+        "capture": "Can you take a piece safely?",
+        "check": "Can you give check?",
+        "generic": "What does your opponent want to do? Are your pieces safe?"
+      },
+      "tier2": {
+        "mate": "Look at the marked squares. Can one of those pieces checkmate?",
+        "hanging": "Look at the marked squares. Can your opponent take something there?",
+        "capture": "Look at the marked squares. Can you take something there?",
+        "check": "Look at the marked squares. Can one of those pieces give check?",
+        "generic": "Look at your pieces one by one. What can each one do?"
+      },
+      "tier3": {
+        "move": "Want to try this move?"
+      },
+      "move": "Move {{piece}} from {{from}} to {{to}}."
+    },
+    "tips": {
+      "button": "Hint",
+      "more": "More hints"
+    },
+    "line": {
+      "start": "The game begins. {{side}} moves first.",
+      "thinking": "{{name}} is thinking …",
+      "hintThinking": "Let me think …",
+      "hintFailed": "I could not think of a hint just now. Press Hint again in a moment!"
+    },
+    "speakUp": {
+      "hanging": "Can your opponent take {{piece}} on {{square}}? Want to try again?",
+      "mate": "Can you give mate in one move? Want to take another look?"
+    },
+    "cheer": {
+      "capture": "You took {{piece}}!",
+      "check": "Check!",
+      "castle": "You castled!",
+      "promotion": "You got {{piece}}!"
+    }
+  },
   "play": {
     "title": "Play",
     "backLabel": "Back",
@@ -247,6 +293,7 @@
       "title": "The owl could not answer",
       "body": "Something went wrong. Try again, or carry on with a friend.",
       "withFriend": "Play with a friend"
-    }
+    },
+    "takeBack": "Undo"
   }
 }

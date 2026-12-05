@@ -58,6 +58,26 @@ cg-board square.selected {
   box-shadow: inset 0 0 0 4px var(--color-ink);
 }
 
+/*
+ * A square the owl points out (a hint): a dark ring with a yellow one inside it. The dark ring
+ * shows on the cream squares and on the blue ones, the yellow one is the owl's colour. It is a
+ * shape, not a tint, so it works for everyone, and it is not red.
+ */
+cg-board square.hint-square {
+  box-shadow:
+    inset 0 0 0 4px var(--color-ink),
+    inset 0 0 0 8px var(--color-accent);
+}
+
+/*
+ * The arrow of a hint takes the text colour: dark, with the white edge chessground gives it.
+ * Chessground makes its drawings 60% see-through, which turns a dark arrow muddy on the blue squares.
+ */
+.cg-wrap svg.cg-shapes {
+  color: var(--color-ink);
+  opacity: 0.9;
+}
+
 /* A king in check gets a warm orange glow. We avoid red: it reads as "wrong" to a young child. */
 cg-board square.check {
   background: radial-gradient(
@@ -148,11 +168,16 @@ cg-board square.check {
  * That is exact at whole device pixel ratios (1, 2, 3); at 1.25 or 1.5 (zoom, Windows scaling) the
  * bars can end a couple of pixels past the squares.
  * The square is as large as the width or the height of the screen allows: the height left after
- * two bars, the page padding and the coordinates.
+ * two bars, the page padding and the coordinates. With "Ugglan hjälper mig" on, the owl corner
+ * takes its room first: --coach-w beside the board (landscape) or --coach-h below it (upright),
+ * and 0 when the owl is not there, so the board is then exactly as it was.
  */
 .board-column {
   --coords: 1.25rem;
-  --square: min(100% - var(--coords), 100dvh - 2 * var(--bar-h) - 2 * var(--pad) - var(--coords));
+  --square: min(
+    100% - var(--coords) - var(--coach-w, 0px),
+    100dvh - 2 * var(--bar-h) - 2 * var(--pad) - var(--coords) - var(--coach-h, 0px)
+  );
   width: calc(var(--square) + var(--coords));
 }
 

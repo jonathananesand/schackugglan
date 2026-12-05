@@ -6,9 +6,10 @@ import { cx } from '../../components/cx';
 import { Icon } from '../../components/Icon';
 import { Dots } from './Dots';
 import type { Ending } from './ending';
-import { useGame } from './game-store';
+import { canTakeBack, useGame } from './game-store';
 import { ANIMALS } from './opponents';
 import { ResultArt } from './ResultArt';
+import { TakeBackButton } from './TakeBackButton';
 
 /** The way a game ended, what to learn from it and what to do next. Placed by `ResultView`. */
 export function ResultPanel({
@@ -27,6 +28,9 @@ export function ResultPanel({
   const { t } = useTranslation();
   const opponent = useGame((state) => state.opponent);
   const newGame = useGame((state) => state.newGame);
+  const owlHelps = useGame((state) => state.owlHelps);
+  const takeBack = useGame((state) => state.takeBack);
+  const undoable = useGame(canTakeBack);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -59,7 +63,11 @@ export function ResultPanel({
         </div>
       )}
 
-      <Button size="lg" className="w-full rounded-full! py-4" onClick={() => newGame(opponent)}>
+      <Button
+        size="lg"
+        className="w-full rounded-full! py-4"
+        onClick={() => newGame(opponent, { owlHelps })}
+      >
         {t('result.playAgain')}
       </Button>
 
@@ -83,12 +91,16 @@ export function ResultPanel({
         </Link>
       )}
 
-      <Link
-        to="/play/new"
-        className="inline-flex min-h-12 items-center justify-center rounded-full px-4 font-bold text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        {t('result.change')}
-      </Link>
+      {/* Quiet actions side by side, under the one that matters: Ångra undoes the game's last move, the link leaves. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <TakeBackButton available={undoable} onClick={takeBack} className="rounded-full!" />
+        <Link
+          to="/play/new"
+          className="inline-flex min-h-12 items-center justify-center rounded-full px-4 font-bold text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {t('result.change')}
+        </Link>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { promisify, transact } from './db';
 import { STORES, type NewProfile, type Profile } from './schema';
+import { profileSettingPrefix } from './settings-repo';
 
 const { profiles } = STORES;
 
@@ -46,11 +47,22 @@ export function updateProfile(
 
 /** Removes the profile and everything that belongs to it, or does nothing if there is none. */
 export function deleteProfile(db: IDBDatabase, id: number): Promise<void> {
-  return transact(db, [profiles, STORES.games, STORES.progress], 'readwrite', async (tx) => {
-    tx.objectStore(profiles).delete(id);
-    tx.objectStore(STORES.progress).delete(id);
-    const games = tx.objectStore(STORES.games);
-    const keys = await promisify(games.index('profileId').getAllKeys(id));
-    for (const key of keys) games.delete(key);
-  });
+  return transact(
+    db,
+    [profiles, STORES.games, STORES.progress, STORES.settings],
+    'readwrite',
+    async (tx) => {
+      tx.objectStore(profiles).delete(id);
+      tx.objectStore(STORES.progress).delete(id);
+      // A few records at most, so reading the keys is simpler than a key range.
+      const prefix = profileSettingPrefix(id);
+      const settings = tx.objectStore(STORES.settings);
+      for (const key of await promisify(settings.getAllKeys())) {
+        if (typeof key === 'string' && key.startsWith(prefix)) settings.delete(key);
+      }
+      const games = tx.objectStore(STORES.games);
+      const keys = await promisify(games.index('profileId').getAllKeys(id));
+      for (const key of keys) games.delete(key);
+    },
+  );
 }
