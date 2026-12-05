@@ -81,6 +81,11 @@ interface GameStore {
    * Chosen when the game starts and never changed during it (not even by `playWithFriend`).
    */
   owlHelps: boolean;
+  /**
+   * Counts the games started: `newGame` and the e2e hook add one. Lets things that follow a game
+   * (the owl's memory of what it has said) tell a new game from a takeback.
+   */
+  gameNo: number;
   /** True from asking the engine for a move until it has answered or failed. */
   thinking: boolean;
   /** The engine could not answer. Cleared by `retryEngine` or `playWithFriend`. */
@@ -104,6 +109,13 @@ interface GameStore {
    * is thrown away.
    */
   requestEngineMove: (choose: MoveChooser) => Promise<void>;
+  /**
+   * "Ångra": undoes the child's last move and whatever the computer answered to it, or just the
+   * child's move if it has not answered. In a game for two it undoes one move. Unlimited. Does
+   * nothing when there is nothing to undo or the game is over (see `canTakeBack`). An answer the
+   * computer is still working on is thrown away, because the move list it was asked about is gone.
+   */
+  takeBack: () => void;
   /** Clears a failure so `requestEngineMove` asks again. */
   retryEngine: () => void;
   /** Drops the computer opponent and keeps the position, so the game goes on with a friend. */
@@ -144,12 +156,35 @@ function attempt(
   };
 }
 
+/**
+ * The move list after a takeback, or null when there is nothing to take back: the game is over,
+ * no move has been played, or (playing White's opponent first) only the computer has moved.
+ */
+function afterTakeBack(
+  moves: readonly PlayedMove[],
+  opponent: Opponent | null,
+  over: boolean,
+): PlayedMove[] | null {
+  if (over || moves.length === 0) return null;
+  if (!opponent) return moves.slice(0, -1);
+  // White's moves are at even places in the list, Black's at odd ones.
+  const childParity = opponent.plays === 'white' ? 1 : 0;
+  const last = moves.length - 1;
+  const childsLast = last % 2 === childParity ? last : last - 1;
+  return childsLast < 0 ? null : moves.slice(0, childsLast);
+}
+
+/** Whether `takeBack` would do anything now. */
+export const canTakeBack = (state: Pick<GameStore, 'moves' | 'opponent' | 'view'>): boolean =>
+  afterTakeBack(state.moves, state.opponent, state.view.result.status !== 'ongoing') !== null;
+
 export const useGame = create<GameStore>((set, get) => ({
   moves: [],
   orientation: 'white',
   view: replay([]).view,
   started: false,
   owlHelps: false,
+  gameNo: 0,
   opponent: null,
   thinking: false,
   engineFailed: false,
@@ -163,8 +198,9 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   newGame: (opponent = null, { owlHelps = false } = {}) =>
-    set({
+    set((state) => ({
       owlHelps,
+      gameNo: state.gameNo + 1,
       moves: [],
       view: replay([]).view,
       started: true,
@@ -172,7 +208,13 @@ export const useGame = create<GameStore>((set, get) => ({
       thinking: false,
       engineFailed: false,
       orientation: opponent?.plays === 'white' ? 'black' : 'white',
-    }),
+    })),
+
+  takeBack: () => {
+    const { moves, opponent, view } = get();
+    const next = afterTakeBack(moves, opponent, view.result.status !== 'ongoing');
+    if (next) set({ moves: next, view: replay(next).view, thinking: false, engineFailed: false });
+  },
 
   requestEngineMove: async (choose) => {
     const { moves, view, opponent, thinking, engineFailed } = get();

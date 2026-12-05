@@ -27,7 +27,8 @@ window.__schackugglan = {
       to,
       ...(promotion && { promotion: promotion as PlayedMove['promotion'] }),
     }));
-    useGame.setState({
+    useGame.setState((state) => ({
+      gameNo: state.gameNo + 1,
       moves,
       view: replay(moves).view,
       started: true,
@@ -36,6 +37,6 @@ window.__schackugglan = {
       thinking: false,
       engineFailed: false,
       orientation: opponent?.plays === 'white' ? 'black' : 'white',
-    });
+    }));
   },
 };

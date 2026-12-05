@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
@@ -14,6 +14,10 @@ import {
   type OpponentChoice,
 } from '../../storage/device-prefs';
 import { BackButton } from '../../components/BackButton';
+import { CoachToggle } from '../coach/CoachToggle';
+import { owlHelpsSetting } from '../coach/owl-helps-setting';
+import { useProfiles } from '../profiles/profiles-store';
+import { useLoadProfiles } from '../profiles/useLoadProfiles';
 import { Dots } from './Dots';
 import { useGame } from './game-store';
 import { ANIMALS, FRIEND } from './opponents';
@@ -31,6 +35,29 @@ export function SetupScreen() {
   );
   const [color, setColor] = useState<Color>(remembered.color);
 
+  // "Ugglan hjälper mig" is kept per profile (or on the device when nobody is chosen). It is read
+  // once the profiles are known; a press before the answer arrives is not undone by it.
+  useLoadProfiles();
+  const profilesReady = useProfiles(
+    (state) => state.status !== 'idle' && state.status !== 'loading',
+  );
+  const profileId = useProfiles((state) => state.activeId);
+  const [owlHelps, setOwlHelps] = useState(false);
+  const owlHelpsPressed = useRef(false);
+  const owlHelpsRead = useRef(false);
+  useEffect(() => {
+    if (!profilesReady) return;
+    let current = true;
+    void owlHelpsSetting.load(profileId).then((on) => {
+      if (!current || owlHelpsPressed.current) return;
+      owlHelpsRead.current = true;
+      setOwlHelps(on);
+    });
+    return () => {
+      current = false;
+    };
+  }, [profilesReady, profileId]);
+
   // The board is a separate chunk. Fetch it while the child chooses, so Starta does not meet a blank page.
   useEffect(() => {
     void import('./GameScreen');
@@ -38,17 +65,21 @@ export function SetupScreen() {
 
   function start() {
     savePlayPrefs({ opponent, color });
+    // The choice is remembered even when this game is for two, where it does not apply.
+    if (owlHelpsPressed.current || owlHelpsRead.current)
+      void owlHelpsSetting.save(profileId, owlHelps);
     newGame(
       opponent === 'friend'
         ? null
         : { level: opponent, plays: color === 'white' ? 'black' : 'white' },
+      { owlHelps: opponent !== 'friend' && owlHelps },
     );
     void navigate('/play');
   }
 
   const cardClass = (checked: boolean) =>
     cx(
-      'lip flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 transition-colors landscape:min-h-[120px] min-[1000px]:landscape:min-h-[150px] short:landscape:min-h-[84px] short:landscape:py-2',
+      'lip flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 transition-colors max-sm:py-2 landscape:min-h-[120px] min-[1000px]:landscape:min-h-[150px] short:landscape:min-h-[84px] short:landscape:py-1.5',
       checked ? 'bg-primary text-on-primary' : 'bg-surface text-ink hover:bg-surface-alt',
     );
 
@@ -127,7 +158,7 @@ export function SetupScreen() {
   return (
     <main className="brand-checker relative min-h-dvh bg-accent">
       <BackButton to="/" className="absolute top-2 left-2 z-10" />
-      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-16 pb-8 landscape:min-h-dvh landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-10 landscape:py-8 min-[1000px]:landscape:gap-14 short:landscape:py-1">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 pt-16 pb-8 max-sm:pt-14 max-sm:pb-4 landscape:min-h-dvh landscape:flex-row landscape:items-center landscape:gap-8 landscape:px-10 landscape:py-8 min-[1000px]:landscape:gap-14 short:landscape:py-0">
         {/* The owl: beside its bubble on a phone, above it on a wide screen. */}
         <div className="flex items-center gap-4 landscape:w-[200px] short:landscape:w-40 landscape:shrink-0 landscape:flex-col landscape:gap-4 min-[1000px]:landscape:w-[300px] min-[1000px]:landscape:gap-5">
           <Owl
@@ -141,8 +172,8 @@ export function SetupScreen() {
           </SpeechBubble>
         </div>
 
-        <div className="flex flex-1 flex-col gap-5 short:landscape:gap-3">
-          <h1 className="text-3xl leading-tight text-ink landscape:text-4xl min-[1000px]:landscape:text-[3.25rem] short:landscape:text-2xl">
+        <div className="flex flex-1 flex-col gap-5 max-sm:gap-4 short:landscape:gap-2.5">
+          <h1 className="text-3xl leading-tight text-ink landscape:text-4xl min-[1000px]:landscape:text-[3.25rem] short:landscape:sr-only">
             {t('setup.title')}
           </h1>
 
@@ -169,9 +200,19 @@ export function SetupScreen() {
             </div>
           )}
 
+          {opponent !== 'friend' && (
+            <CoachToggle
+              checked={owlHelps}
+              onChange={(on) => {
+                owlHelpsPressed.current = true;
+                setOwlHelps(on);
+              }}
+            />
+          )}
+
           <Button
             size="xl"
-            className="w-full max-sm:min-h-16! max-sm:text-2xl! short:landscape:min-h-14! short:landscape:text-2xl!"
+            className="w-full max-sm:min-h-16! max-sm:text-2xl! short:landscape:min-h-12! short:landscape:py-2! short:landscape:text-2xl!"
             onClick={start}
           >
             <Icon name="spela" className="size-7" />

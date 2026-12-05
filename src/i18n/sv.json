@@ -34,7 +34,11 @@
     "black": "Svart",
     "start": "Starta",
     "level": "{{name}}, nivå {{n}} av 5",
-    "friendLabel": "{{name}}, {{players}}"
+    "friendLabel": "{{name}}, {{players}}",
+    "owlHelps": {
+      "title": "Ugglan hjälper mig",
+      "hint": "Tips och ledtrådar från ugglan under partiet"
+    }
   },
   "owl": {
     "neutral": "Schackugglan",
@@ -226,6 +230,16 @@
       "thinking": "{{name}} tänker …",
       "hintThinking": "Jag tänker efter …",
       "hintFailed": "Jag kom inte på något tips just nu. Tryck på Tips igen om en stund!"
+    },
+    "speakUp": {
+      "hanging": "Kan motståndaren ta {{piece}} på {{square}}? Vill du prova igen?",
+      "mate": "Kan du sätta matt i ett drag? Vill du titta en gång till?"
+    },
+    "cheer": {
+      "capture": "Du tog {{piece}}!",
+      "check": "Schack!",
+      "castle": "Du rockerade!",
+      "promotion": "Du fick {{piece}}!"
     }
   },
   "play": {
@@ -280,6 +294,7 @@
       "title": "Ugglan kunde inte svara",
       "body": "Något gick fel. Försök igen, eller spela vidare med en kompis.",
       "withFriend": "Spela med en kompis"
-    }
+    },
+    "takeBack": "Ångra"
   }
 }

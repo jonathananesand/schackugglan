@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   loadActiveProfileId,
+  loadOwlHelpsOnDevice,
+  saveOwlHelpsOnDevice,
   loadPlayPrefs,
   saveActiveProfileId,
   savePlayPrefs,
@@ -85,5 +87,22 @@ describe('the active profile on this device', () => {
     });
     expect(loadActiveProfileId()).toBeNull();
     expect(() => saveActiveProfileId(1)).not.toThrow();
+  });
+});
+
+describe('"Ugglan hjälper mig" on this device', () => {
+  it('is off until it is saved, and can be turned on and off', () => {
+    expect(loadOwlHelpsOnDevice()).toBe(false);
+    saveOwlHelpsOnDevice(true);
+    expect(loadOwlHelpsOnDevice()).toBe(true);
+    saveOwlHelpsOnDevice(false);
+    expect(loadOwlHelpsOnDevice()).toBe(false);
+  });
+
+  it('is off when storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    expect(loadOwlHelpsOnDevice()).toBe(false);
   });
 });
