@@ -164,7 +164,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T1
   - Files: `src/storage/db.ts`, `schema.ts`, `profiles-repo.ts`, `migrations.ts`, tests
 
-- [ ] **T9: "Vem spelar?" profiles** (M)
+- [x] **T9: "Vem spelar?" profiles** (M) — done 2026-12-05. Routes `#/profiles` (picker) and `#/profiles/new` (form); a chip on the start page shows the active player. `useProfiles` store (`src/features/profiles/profiles-store.ts`) has `load`, `create` and `select`, and `activeProfile(state)` reads the active one. The active id lives in `localStorage` via `device-prefs`, so it works without IndexedDB. Six drawn avatars: groda, katt, pingvin, igelkott, panda, val. The app still opens on the start page: nothing sends a child to the picker first, and the play flow does not use the active profile yet. There is no rename or delete, and T10 does not cover them either. New dev dependency `@axe-core/playwright` (T23 can reuse it).
   - Profile picker with two avatar tiles (name plus animal). First-run creation flow (name, animal). Active profile in the store. Loading, empty and error states (including "storage unavailable, you can still play but nothing is saved").
   - Acceptance: two profiles can be created, survive reload and be switched. No passwords. 48px tiles. Axe passes.
   - Verify: Playwright test for create, reload, switch.
