@@ -80,7 +80,7 @@ export function useCoach(options: CoachOptions): CoachNotice | null {
   if (
     seen.moves !== options.moves ||
     seen.gameNo !== options.gameNo ||
-    (options.over && seen.notice)
+    ((options.over || !options.owlHelps || !options.opponent) && seen.notice)
   ) {
     const next = follow(seen, options);
     setSeen(next);

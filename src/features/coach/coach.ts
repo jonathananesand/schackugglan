@@ -1,5 +1,11 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
-import { hangingPieces, mateInOne, type MoveSquares, type Side } from '../../chess/detectors';
+import {
+  hangingPieces,
+  mateInOne,
+  PIECE_VALUE,
+  type MoveSquares,
+  type Side,
+} from '../../chess/detectors';
 
 /**
  * What the owl says on its own after the child's move, when "Ugglan hjälper mig" is on. A speak-up
@@ -29,7 +35,6 @@ export const NO_MEMORY: CoachMemory = { moves: 0, lastSpokeAt: null, spoken: [] 
 export const SPEAK_UP_EVERY = 4;
 
 /** Pieces worth an interruption. Pawns are not, and the king is never "lost". */
-const WORTH: Partial<Record<PieceSymbol, number>> = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 const WORTH_SPEAKING_UP = ['q', 'r', 'b', 'n'] as const;
 
 /** The position as a place to be in: the FEN without the move counters. */
@@ -102,14 +107,14 @@ function speakUp(
   if (mates.length > 0 && !gaveMate) return { kind: 'speakUp', topic: 'mate' };
 
   // Worth more than what this move took, so a rook that takes a queen is not nagged about.
-  const won = captured ? (WORTH[captured] ?? 0) : 0;
+  const won = captured ? PIECE_VALUE[captured] : 0;
   const endangered = hangingPieces(after, side)
     .filter(
       (found) =>
         (WORTH_SPEAKING_UP as readonly string[]).includes(found.piece) &&
-        (WORTH[found.piece] ?? 0) > won,
+        PIECE_VALUE[found.piece] > won,
     )
-    .sort((a, b) => (WORTH[b.piece] ?? 0) - (WORTH[a.piece] ?? 0))[0];
+    .sort((a, b) => PIECE_VALUE[b.piece] - PIECE_VALUE[a.piece])[0];
   return endangered
     ? {
         kind: 'speakUp',

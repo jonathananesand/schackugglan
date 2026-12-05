@@ -1,15 +1,7 @@
-import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
+import { Chess, type Move, type Square } from 'chess.js';
 import { byMove, colorOf, compare, opposite, toSquares, withTurn } from './position';
+import { PIECE_VALUE } from './values';
 import type { FreeCapture, HangingPiece, Side } from './types';
-
-const VALUE: Record<PieceSymbol, number> = {
-  p: 1,
-  n: 3,
-  b: 3,
-  r: 5,
-  q: 9,
-  k: Infinity,
-};
 
 /** Where the captured piece stands. Not `move.to` for en passant. */
 function targetSquare(move: Move): Square {
@@ -22,7 +14,7 @@ function targetSquare(move: Move): Square {
  * moves do the work, so a pinned defender or a pinned attacker is handled without special cases.
  */
 function winsMaterial(game: Chess, move: Move): boolean {
-  if (move.captured && VALUE[move.captured] > VALUE[move.piece]) return true;
+  if (move.captured && PIECE_VALUE[move.captured] > PIECE_VALUE[move.piece]) return true;
   game.move(move);
   const canRecapture = game
     .moves({ verbose: true })

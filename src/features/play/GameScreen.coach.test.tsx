@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,7 +7,11 @@ import { GameScreen } from './GameScreen';
 import { replay, useGame, type Opponent, type PlayedMove } from './game-store';
 
 // The board needs a real browser; these tests are about what the owl says and about Ångra.
-vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
+vi.mock('./board/Board', () => ({
+  Board: ({ marks }: { marks?: unknown }) => (
+    <div data-testid="board" data-marks={JSON.stringify(marks ?? null)} />
+  ),
+}));
 const engine = vi.hoisted(() => ({ choose: vi.fn(), hint: vi.fn() }));
 vi.mock('./engine-player', () => ({ chooseEngineMove: engine.choose, hintEngine: engine.hint }));
 
@@ -147,13 +151,27 @@ describe('GameScreen: the owl speaks up and cheers', () => {
     expect(within(coach()).queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
   });
 
-  it('reads the notice out through the one live region', () => {
+  it('reads a question out through the one live region of the owl', () => {
+    startAt(['e2e4', 'g7g6'], FOX, true);
+    setup();
+    play('d1', 'h5');
+    const regions = coach().querySelectorAll('[aria-live]');
+    expect(regions).toHaveLength(1);
+    expect(regions[0]).toHaveTextContent('Kan motståndaren ta damen på h5?');
+  });
+
+  it('does not read a cheer out a second time: the child’s bar already says what was taken', () => {
     startAt(['e2e4', 'd7d5'], FOX, true);
     setup();
     play('e4', 'd5');
+    // The owl shows it and the glad mood goes with it, but it is not in a live region.
+    expect(within(coach()).getByText('Du tog en bonde!').closest('[aria-live]')).toBeNull();
     const regions = coach().querySelectorAll('[aria-live]');
     expect(regions).toHaveLength(1);
-    expect(regions[0]).toHaveTextContent('Du tog en bonde!');
+    expect(regions[0]).toHaveTextContent('');
+    // Heard once, from the bar.
+    const bar = screen.getByRole('group', { name: 'Du' });
+    expect(bar.querySelector('[aria-live]:not(:empty)')).toHaveTextContent('Du: Tog bonden på d5');
   });
 
   it('says nothing about an ordinary move', () => {
@@ -171,6 +189,33 @@ describe('GameScreen: the owl speaks up and cheers', () => {
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
     expect(screen.queryByText(/Kan motståndaren/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('takes the owl, Tips and a standing speak-up away when the computer cannot answer and the game goes on with a friend', async () => {
+    startAt(['e2e4', 'g7g6'], FOX, true);
+    engine.choose.mockRejectedValue(new Error('no engine'));
+    setup();
+    play('d1', 'h5');
+    const question = 'Kan motståndaren ta damen på h5? Vill du prova igen?';
+    expect(within(coach()).getByText(question)).toBeInTheDocument();
+
+    const alert = await screen.findByRole('alert');
+    await userEvent.click(within(alert).getByRole('button', { name: 'Spela med en kompis' }));
+
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Tips/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(question)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('takes the highlight of a hint off the board when the game goes on with a friend', async () => {
+    startAt(['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6'], FOX, true); // mate in 1 for White
+    setup();
+    await userEvent.click(within(coach()).getByRole('button', { name: /Tips/ }));
+    await userEvent.click(within(coach()).getByRole('button', { name: /tips/i }));
+    await waitFor(() => expect(screen.getByTestId('board').dataset.marks).not.toBe('null'));
+    act(() => useGame.getState().playWithFriend());
+    expect(screen.getByTestId('board').dataset.marks).toBe('null');
   });
 
   it('does not cheer when the game ends: the result says it', () => {

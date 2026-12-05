@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -365,5 +365,38 @@ describe('SetupScreen: Ugglan hjälper mig', () => {
     release();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(owlSwitch()).toBeChecked(); // the stored "off" did not undo the press
+  });
+
+  it('waits for the stored answer when Starta is pressed before it has arrived', async () => {
+    let release!: () => void;
+    gate.wait = new Promise((resolve) => (release = resolve));
+    remembered.set(null, true);
+    useProfiles.setState({ status: 'ready', profiles: [], activeId: null });
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(screen.queryByText('Brädet')).not.toBeInTheDocument();
+    release();
+    await screen.findByText('Brädet');
+    expect(useGame.getState().owlHelps).toBe(true);
+    expect(remembered.get(null)).toBe(true);
+  });
+
+  it('takes the other profile’s stored answer when the profile changes after a press', async () => {
+    const profiles = [
+      { id: 5, name: 'Astrid', animal: 'katt', createdAt: 1 },
+      { id: 6, name: 'Olle', animal: 'groda', createdAt: 2 },
+    ];
+    remembered.set(5, true);
+    remembered.set(6, true);
+    useProfiles.setState({ status: 'ready', profiles, activeId: 5 });
+    setup();
+    await waitFor(() => expect(owlSwitch()).toBeChecked());
+    await userEvent.click(owlSwitch());
+    expect(owlSwitch()).not.toBeChecked();
+
+    act(() => useProfiles.setState({ activeId: 6 }));
+    await waitFor(() => expect(owlSwitch()).toBeChecked());
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(useGame.getState().owlHelps).toBe(true);
   });
 });

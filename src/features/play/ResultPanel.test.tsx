@@ -76,6 +76,15 @@ describe('ResultPanel', () => {
     expect(useGame.getState().moves).toHaveLength(0);
   });
 
+  it('does not bring the owl back for a rematch after the computer was swapped for a friend', async () => {
+    useGame.getState().newGame({ level: 3, plays: 'black' }, { owlHelps: true });
+    useGame.getState().playWithFriend();
+    setup({ kind: 'win', animal: null, title: 'Vit vann!', line: 'Schackmatt på 4 drag.' });
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(useGame.getState().opponent).toBeNull();
+    expect(useGame.getState().owlHelps).toBe(false);
+  });
+
   it('offers the suggested animal, which opens the setup screen with that animal chosen', async () => {
     setup(win);
     await userEvent.click(screen.getByRole('link', { name: 'Vågar du möta Björnen?' }));

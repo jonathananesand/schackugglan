@@ -145,7 +145,9 @@ test.describe('with the switch on', () => {
   test('cheers a fact about the child’s own move with the glad owl', async ({ page }) => {
     await openGame(page, { owlHelps: true, pgn: PAWN_CAN_BE_TAKEN });
     await move(page, 'e4', 'd5');
-    await expect(message(page)).toHaveText('Du tog en bonde!');
+    // Shown but not read out: the child's bar announces the capture.
+    await expect(page.getByTestId('owl-quiet')).toHaveText('Du tog en bonde!');
+    await expect(message(page)).toBeEmpty();
     await expect(owl(page)).toHaveAttribute('data-mood', 'glad');
     await expect(tryAgain(page)).toHaveCount(0);
     await expectNoAxeViolations(page);

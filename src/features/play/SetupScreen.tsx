@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
 import { Button } from '../../components/Button';
@@ -22,6 +22,12 @@ import { Dots } from './Dots';
 import { useGame } from './game-store';
 import { ANIMALS, FRIEND } from './opponents';
 
+/** What the switch says for one profile (null: nobody chosen). */
+interface ProfileAnswer {
+  profileId: number | null;
+  on: boolean;
+}
+
 /** Who to play and, against the computer, which colour. The yellow "choosing" screen before a game. */
 export function SetupScreen() {
   const { t } = useTranslation();
@@ -35,47 +41,57 @@ export function SetupScreen() {
   );
   const [color, setColor] = useState<Color>(remembered.color);
 
-  // "Ugglan hjälper mig" is kept per profile (or on the device when nobody is chosen). It is read
-  // once the profiles are known; a press before the answer arrives is not undone by it.
+  // "Ugglan hjälper mig" is kept per profile (or on the device when nobody is chosen). Two answers
+  // can exist, each tied to the profile it was given for, so a change of profile never carries one
+  // over: what the child pressed on the switch, and what storage said. The press wins.
   useLoadProfiles();
   const profilesReady = useProfiles(
     (state) => state.status !== 'idle' && state.status !== 'loading',
   );
   const profileId = useProfiles((state) => state.activeId);
-  const [owlHelps, setOwlHelps] = useState(false);
-  const owlHelpsPressed = useRef(false);
-  const owlHelpsRead = useRef(false);
+  const [pressedOwlHelps, setPressedOwlHelps] = useState<ProfileAnswer | null>(null);
+  const [storedOwlHelps, setStoredOwlHelps] = useState<ProfileAnswer | null>(null);
+  const answerFor = (answer: ProfileAnswer | null) =>
+    answer?.profileId === profileId ? answer.on : undefined;
+  // Undefined until the profiles are known and the answer has arrived (or the child has pressed).
+  const owlHelps = profilesReady
+    ? (answerFor(pressedOwlHelps) ?? answerFor(storedOwlHelps))
+    : undefined;
   useEffect(() => {
     if (!profilesReady) return;
     let current = true;
     void owlHelpsSetting.load(profileId).then((on) => {
-      if (!current || owlHelpsPressed.current) return;
-      owlHelpsRead.current = true;
-      setOwlHelps(on);
+      if (current) setStoredOwlHelps({ profileId, on });
     });
     return () => {
       current = false;
     };
   }, [profilesReady, profileId]);
 
+  // Starta pressed before the answer was known: the game starts as soon as it is.
+  const [starting, setStarting] = useState(false);
+  const begin = useEffectEvent((owlHelpsOn: boolean) => {
+    savePlayPrefs({ opponent, color });
+    // The choice is remembered even when this game is for two, where it does not apply.
+    void owlHelpsSetting.save(profileId, owlHelpsOn);
+    newGame(
+      opponent === 'friend'
+        ? null
+        : { level: opponent, plays: color === 'white' ? 'black' : 'white' },
+      { owlHelps: opponent !== 'friend' && owlHelpsOn },
+    );
+    void navigate('/play');
+  });
+  useEffect(() => {
+    if (starting && owlHelps !== undefined) begin(owlHelps);
+  }, [starting, owlHelps]);
+
   // The board is a separate chunk. Fetch it while the child chooses, so Starta does not meet a blank page.
   useEffect(() => {
     void import('./GameScreen');
   }, []);
 
-  function start() {
-    savePlayPrefs({ opponent, color });
-    // The choice is remembered even when this game is for two, where it does not apply.
-    if (owlHelpsPressed.current || owlHelpsRead.current)
-      void owlHelpsSetting.save(profileId, owlHelps);
-    newGame(
-      opponent === 'friend'
-        ? null
-        : { level: opponent, plays: color === 'white' ? 'black' : 'white' },
-      { owlHelps: opponent !== 'friend' && owlHelps },
-    );
-    void navigate('/play');
-  }
+  const start = () => setStarting(true);
 
   const cardClass = (checked: boolean) =>
     cx(
@@ -202,11 +218,8 @@ export function SetupScreen() {
 
           {opponent !== 'friend' && (
             <CoachToggle
-              checked={owlHelps}
-              onChange={(on) => {
-                owlHelpsPressed.current = true;
-                setOwlHelps(on);
-              }}
+              checked={owlHelps ?? false}
+              onChange={(on) => setPressedOwlHelps({ profileId, on })}
             />
           )}
 

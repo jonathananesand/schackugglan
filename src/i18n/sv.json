@@ -222,8 +222,7 @@
     },
     "tips": {
       "button": "Tips",
-      "more": "Mer tips",
-      "close": "Stäng"
+      "more": "Mer tips"
     },
     "line": {
       "start": "Nu börjar spelet. {{side}} flyttar först.",

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
+import { cx } from '../../components/cx';
 import { Icon } from '../../components/Icon';
 
 export interface TakeBackButtonProps {
@@ -21,7 +22,7 @@ export function TakeBackButton({ available, onClick, className }: TakeBackButton
       variant="secondary"
       aria-disabled={available ? undefined : true}
       onClick={() => available && onClick()}
-      className={`px-4! aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${className ?? ''}`}
+      className={cx('px-4! aria-disabled:cursor-not-allowed aria-disabled:opacity-50', className)}
     >
       <Icon name="angra" className="size-5" />
       {t('play.takeBack')}

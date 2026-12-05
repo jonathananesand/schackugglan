@@ -222,8 +222,7 @@
     },
     "tips": {
       "button": "Hint",
-      "more": "More hints",
-      "close": "Close"
+      "more": "More hints"
     },
     "line": {
       "start": "The game begins. {{side}} moves first.",
