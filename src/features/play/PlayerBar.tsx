@@ -72,7 +72,9 @@ export function PlayerBar({
       {/* A bar is always --bar-h tall, which the size of the board counts on: what does not fit is cut. */}
       <div className="flex min-w-0 flex-1 flex-col justify-center overflow-hidden">
         <div className="flex items-center gap-x-2 whitespace-nowrap">
-          <span className="font-display text-xl leading-tight font-extrabold text-ink">{name}</span>
+          <span className="font-display min-w-0 truncate text-xl leading-tight font-extrabold text-ink">
+            {name}
+          </span>
           {showColor && (
             <span className="inline-flex items-center gap-1 shrink-0 rounded-full bg-surface-alt px-2 text-sm leading-6 font-bold text-ink short:hidden">
               <span aria-hidden="true">{color === 'white' ? '♔' : '♚'}</span>

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { HomePage } from './HomePage';
@@ -10,6 +10,9 @@ function renderHub(features?: { lessons: boolean; puzzles: boolean }) {
     </MemoryRouter>,
   );
 }
+
+/** The cards of the hub. The profile chip is a link too, but it is not a card. */
+const cards = () => within(screen.getByRole('navigation')).getAllByRole('link');
 
 describe('HomePage (the hub)', () => {
   it('has the wordmark as its one heading, with the tagline', () => {
@@ -27,7 +30,7 @@ describe('HomePage (the hub)', () => {
 
   it('shows only Spela while lessons and puzzles are switched off', () => {
     renderHub({ lessons: false, puzzles: false });
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(cards()).toHaveLength(1);
     expect(screen.queryByText('Lektioner')).not.toBeInTheDocument();
     expect(screen.queryByText('Pussel')).not.toBeInTheDocument();
   });
@@ -46,7 +49,7 @@ describe('HomePage (the hub)', () => {
   it('shows all three cards when both flags are on', () => {
     renderHub({ lessons: true, puzzles: true });
     expect(screen.getByRole('link', { name: /Pussel/ })).toHaveAttribute('href', '/puzzles');
-    expect(screen.getAllByRole('link')).toHaveLength(3);
+    expect(cards()).toHaveLength(3);
   });
 
   it('has the language menu button and no old Svenska/English buttons', () => {

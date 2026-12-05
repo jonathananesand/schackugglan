@@ -13,6 +13,18 @@ const SetupScreen = lazy(() =>
   import('../features/play/SetupScreen').then((m) => ({ default: m.SetupScreen })),
 );
 
+const ProfilePicker = lazy(() =>
+  import('../features/profiles/ProfilePicker').then((m) => ({ default: m.ProfilePicker })),
+);
+
+const CreateProfile = lazy(() =>
+  import('../features/profiles/CreateProfile').then((m) => ({ default: m.CreateProfile })),
+);
+
+const EditProfile = lazy(() =>
+  import('../features/profiles/EditProfile').then((m) => ({ default: m.EditProfile })),
+);
+
 function AppShell() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center gap-6 p-3 sm:p-6">
@@ -39,6 +51,30 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <SetupScreen />
+            </Suspense>
+          }
+        />
+        <Route
+          path="profiles"
+          element={
+            <Suspense fallback={null}>
+              <ProfilePicker />
+            </Suspense>
+          }
+        />
+        <Route
+          path="profiles/new"
+          element={
+            <Suspense fallback={null}>
+              <CreateProfile />
+            </Suspense>
+          }
+        />
+        <Route
+          path="profiles/:id/edit"
+          element={
+            <Suspense fallback={null}>
+              <EditProfile />
             </Suspense>
           }
         />

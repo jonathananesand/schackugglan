@@ -19,7 +19,7 @@ for (const { name, width, height } of sizes) {
       await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
       await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
       await expect(page.getByTestId('owl')).toBeVisible();
-      await expect(page.getByRole('link')).toHaveCount(1);
+      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(1);
       await expect(page.getByText('Lektioner')).toHaveCount(0);
       await expect(page.getByText('Pussel')).toHaveCount(0);
       expect(

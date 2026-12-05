@@ -13,7 +13,7 @@ import {
   type Color,
   type OpponentChoice,
 } from '../../storage/device-prefs';
-import { BackButton } from './BackButton';
+import { BackButton } from '../../components/BackButton';
 import { Dots } from './Dots';
 import { useGame } from './game-store';
 import { ANIMALS, FRIEND } from './opponents';

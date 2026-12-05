@@ -29,7 +29,7 @@ T1 toolchain
  │     ├── T3 CI + Pages deploy (sub-path)
  │     │     └── T4 Playwright + Stockfish smoke on sub-path   ← fail-fast risk spike
  │     ├── T6 Adopt chessground, board component (human confirms on real tablet)
- │     └── T9 Profiles screen ── T10 Parent gate/area
+ │     └── T9 Profiles screen ── (T10 Parent gate/area, deferred: now just before T22)
  ├── D1 brand ADR ─┬─ D2 icons + manifest ── D8 social preview + README
  │                 └─ D3 tokens + fonts ── D4 logo ── D5 prototype ── B2 (human picks) ─┬─ D6 owl moods
  │                                                                                      ├─ D7 icons
@@ -80,7 +80,8 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 ### Slice 1c: Profiles and storage
 - T8 Storage layer and migrations
 - T9 "Vem spelar?" profiles
-- T10 Parent gate and Parent area skeleton
+- T9b Profile in the game, edit and delete (hold-gate logic pulled forward from T10)
+- (T10 Parent gate and Parent area skeleton: deferred to Slice 1g, see below)
 - **Checkpoint C:** two profiles persist across reload
 
 ### Slice 1d: Opponent
@@ -104,6 +105,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 
 ### Slice 1g: Offline and polish
 - T21 PWA and offline
+- T10 Parent gate and Parent area skeleton (deferred here from Slice 1c on 2026-12-05)
 - T22 Sounds and install guides
 - T23 Accessibility and responsive pass
 - **Checkpoint G (Slice 1 complete):** all Slice 1 success criteria met, playtest with the kids on real tablets

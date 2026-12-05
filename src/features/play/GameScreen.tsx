@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Navigate } from 'react-router';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
+import { Avatar } from '../profiles/Avatar';
+import { activeProfile, useProfiles } from '../profiles/profiles-store';
+import { useLoadProfiles } from '../profiles/useLoadProfiles';
 import { Board } from './board/Board';
-import { BackButton } from './BackButton';
+import { BackButton } from '../../components/BackButton';
 import { describeOwnMove } from './describe';
 import { describeEnding } from './ending';
 import { chooseEngineMove } from './engine-player';
@@ -20,6 +23,9 @@ export function GameScreen() {
   const game = useGame();
   const { started, view, orientation, opponent, engineFailed, tryMove, moves } = game;
   const [pending, setPending] = useState<{ from: string; to: string } | null>(null);
+  // Who is playing: shown on the child's bar when it is "you against the computer".
+  const me = useProfiles(activeProfile);
+  useLoadProfiles();
 
   const over = view.result.status !== 'ongoing';
   const ending = describeEnding(t, { view, plies: moves.length, opponent });
@@ -59,18 +65,31 @@ export function GameScreen() {
 
   const barFor = (color: Orientation): PlayerBarProps => {
     const isAnimal = animal !== null && opponent!.plays === color;
+    // The active profile is "you" on the bottom bar, against the computer or a friend. The friend
+    // on the same screen is "Kompis". With nobody active, two people sharing the screen stay Vit
+    // and Svart.
+    const you = !isAnimal && (opponent !== null || color === bottom) ? me : undefined;
+    const friend = opponent === null && me !== undefined && color === top;
     const mine = view.turn === color && !over;
     const moved = view.last && (view.last.color === 'w' ? 'white' : 'black') === color;
     return {
       name: isAnimal
         ? t(`bar.animal.${animal.id}`)
         : opponent
-          ? t('bar.you')
-          : t(`play.side.${color}`),
-      avatar: isAnimal ? animal.emoji : <Icon name="figur" className="size-7" />,
-      avatarClass: isAnimal ? 'bg-surface-alt' : 'bg-accent text-ink',
+          ? (you?.name ?? t('bar.you'))
+          : friend
+            ? t('bar.friend')
+            : (you?.name ?? t(`play.side.${color}`)),
+      avatar: isAnimal ? (
+        animal.emoji
+      ) : you ? (
+        <Avatar animal={you.animal} className="size-full" />
+      ) : (
+        <Icon name="figur" className="size-7" />
+      ),
+      avatarClass: isAnimal || you ? 'bg-surface-alt' : 'bg-accent text-ink',
       color,
-      showColor: opponent !== null,
+      showColor: opponent !== null || me !== undefined,
       level: isAnimal ? animal.id : undefined,
       active: mine,
       yourTurn: mine && !isAnimal && !engineFailed,

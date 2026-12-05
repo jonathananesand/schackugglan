@@ -157,29 +157,31 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ## Slice 1c: Profiles and storage
 
-- [ ] **T8: Storage layer and migrations** (M, TDD)
+- [x] **T8: Storage layer and migrations** (M, TDD) — done 2026-12-05. `openDb()` returns an `IDBDatabase`, repos take the db first and reject with `StorageError` (`quota`, `blocked` or `unavailable`; no `indexedDB` is `unavailable`). `profiles-repo` has list, get, create, update and delete; delete also removes that profile's `games` and `progress` rows. Profile ids are auto-increment numbers, so the Slice 4 backup import must keep or remap them. `fake-indexeddb` still needs a line in `docs/credits.md` at T22.
   - IndexedDB schema v1 (profiles, settings, games, progress placeholders), repository functions, migration runner with a tested v0→v1 and a stub for future versions. Use `fake-indexeddb` in tests.
   - Acceptance: CRUD tests pass. A migration test shows data survives a version bump. Storage errors surface as typed errors (quota, blocked, unavailable).
   - Verify: `npm test -- src/storage`
   - Depends on: T1
   - Files: `src/storage/db.ts`, `schema.ts`, `profiles-repo.ts`, `migrations.ts`, tests
 
-- [ ] **T9: "Vem spelar?" profiles** (M)
+- [x] **T9: "Vem spelar?" profiles** (M) — done 2026-12-05. Routes `#/profiles` (picker) and `#/profiles/new` (form); a chip on the start page shows the active player. `useProfiles` store (`src/features/profiles/profiles-store.ts`) has `load`, `create` and `select`, and `activeProfile(state)` reads the active one. The active id lives in `localStorage` via `device-prefs`, so it works without IndexedDB. Six drawn avatars: groda, katt, pingvin, igelkott, panda, val. The app still opens on the start page: nothing sends a child to the picker first, and the play flow does not use the active profile yet. Rename and delete are covered by T9b. New dev dependency `@axe-core/playwright` (T23 can reuse it).
   - Profile picker with two avatar tiles (name plus animal). First-run creation flow (name, animal). Active profile in the store. Loading, empty and error states (including "storage unavailable, you can still play but nothing is saved").
   - Acceptance: two profiles can be created, survive reload and be switched. No passwords. 48px tiles. Axe passes.
   - Verify: Playwright test for create, reload, switch.
   - Depends on: T2, T8
   - Files: `src/features/profiles/*`, `src/assets/avatars/*`, `e2e/profiles.spec.ts`
 
-- [ ] **T10: Parent gate and Parent area skeleton** (S)
-  - "Hold for 3 seconds" gate (works with touch, mouse and keyboard). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
-  - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
-  - Verify: unit test for the hold logic with fake timers, Playwright test.
+- [x] **T9b: Profile in the game, edit and delete** (S) — done 2026-12-05, added after trying T9. In a game against the computer the bottom bar shows the active profile (falls back to "Du"); in a two-player game the bars stay Vit and Svart. Each picker tile has a pencil that opens `#/profiles/:id/edit` (rename, change animal; the form is shared with create). Delete is on the edit screen under "För vuxna": a 3 s hold, then a confirm dialog; deleting the active profile makes nobody active. The hold logic is `src/components/useHold.ts` and `HoldButton.tsx`, for T10 to reuse. A plain activation (screen reader) does nothing by design: T23 should check how a screen-reader user gets past the hold.
+  - The player bar on the game screens shows the active profile's avatar and name instead of "Du" and the generic icon; with no active profile it falls back to "Du". The opponent bar and game logic are unchanged. An edit action on the picker lets the child rename and change animal (same name rules as creation). Delete is behind a "hold for 3 seconds" gate (works with touch, mouse and keyboard) and a confirm dialog; deleting the active profile makes nobody active.
+  - Acceptance: a quick tap on the gate does not open it, a 3 s hold does, it is keyboard-operable. Rename and animal change persist across reload. Delete removes the profile and its games and progress after confirmation, and only that profile. The game bar shows the active profile and falls back to "Du". Axe passes, tiles 48px, nothing animates under reduced motion.
+  - Verify: unit test for the hold logic with fake timers, component tests, Playwright test for rename and delete and for the bar.
   - Depends on: T9
-  - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
+  - Files: `src/features/profiles/*`, `src/features/play/PlayerBar.tsx`, `src/components/` (hold button), `e2e/profiles.spec.ts`
+
+- T10 (Parent gate and Parent area skeleton) is deferred to Slice 1g, just before T22. The hold-gate logic itself moves to T9b: T10 reuses it. See below.
 
 ### Checkpoint C
-- [ ] Two profiles persist across reload. Reset works. **Human review.**
+- [ ] Two profiles persist across reload. **Human review.**
 
 ---
 
@@ -225,6 +227,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Persist the unfinished game (FEN/PGN, colour, level, undo history) after every move, per profile. Resume prompt on start. Keep a short list (last 20) of finished games with result.
   - Acceptance: reload mid-game resumes the same position for the same profile and not for the other. Finished games listed. Storage failure does not break play.
   - Verify: Playwright (play, reload, resume; switch profile).
+  - Decide before building: the profile list is read once per tab and never refreshed (no `storage` event handling), and `PlayPrefs` in `device-prefs.ts` are device-wide while SPEC.md:21 says opponent level is per profile. Also: in a game for two people the active profile is White and the other bar says "Kompis"; two siblings sharing the tablet should be able to pick a second profile for the other bar, so a finished game can be filed under both.
   - Depends on: T8, T13
   - Files: `src/storage/games-repo.ts`, `src/features/play/game-store.ts`, `ResumeDialog.tsx`, `SavedGames.tsx`, `e2e/resume.spec.ts`
 
@@ -283,6 +286,13 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Verify: Playwright offline test against `preview` with the real base path (spec criterion). Manual on devices.
   - Depends on: T13 (and T4)
   - Files: `vite.config.ts`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
+
+- [ ] **T10: Parent gate and Parent area skeleton** (S) — deferred 2026-12-05 from Slice 1c. Nothing before T22 needs it: there is no progress to reset until Slice 2, and the language switch is not urgent. Its first real content is the T22 install guide.
+  - "Hold for 3 seconds" gate (built in T9b, reuse it here). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
+  - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
+  - Verify: unit test for the hold logic with fake timers, Playwright test.
+  - Depends on: T9
+  - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
 
 - [ ] **T22: Sounds and install guides** (S)
   - CC0 move, capture and check sounds with a mute toggle (per profile). Parent area: Android "Installera" button (`beforeinstallprompt`) and an iPad "Lägg till på hemskärmen" guide with the eviction warning.

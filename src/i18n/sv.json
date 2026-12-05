@@ -5,7 +5,11 @@
   },
   "common": {
     "close": "Stäng",
-    "retry": "Försök igen"
+    "retry": "Försök igen",
+    "hold": {
+      "hint": "Håll in i {{seconds}} sekunder",
+      "holding": "Håll kvar … {{seconds}}"
+    }
   },
   "hub": {
     "play": {
@@ -94,6 +98,7 @@
   },
   "bar": {
     "you": "Du",
+    "friend": "Kompis",
     "yourTurn": "Din tur",
     "thinking": "Tänker",
     "captured": "{{name}} har tagit: {{pieces}}",
@@ -129,6 +134,54 @@
     "sv": "Svenska",
     "en": "English",
     "menu": "Välj språk"
+  },
+  "profiles": {
+    "title": "Vem spelar?",
+    "newPlayer": "Ny spelare",
+    "tile": "{{name}}, {{animal}}",
+    "change": "{{name}}, byt spelare",
+    "loading": "Hämtar spelare",
+    "create": {
+      "title": "Ny spelare",
+      "nameLabel": "Vad heter du?",
+      "animalLabel": "Välj ditt djur",
+      "done": "Klart",
+      "errors": {
+        "quota": "Det finns inte plats att spara på den här enheten.",
+        "blocked": "Stäng andra flikar med Schackugglan och försök igen.",
+        "unavailable": "Det gick inte att spara. Försök igen."
+      }
+    },
+    "edit": {
+      "action": "Ändra {{name}}",
+      "title": "Ändra spelare",
+      "delete": "Ta bort {{name}}",
+      "confirm": {
+        "title": "Ta bort {{name}}?",
+        "body": "Alla partier och all träning för {{name}} tas bort från den här enheten. Det går inte att ångra.",
+        "yes": "Ta bort",
+        "no": "Behåll",
+        "error": "Det gick inte att ta bort. Försök igen."
+      }
+    },
+    "unavailable": {
+      "title": "Här sparas ingenting",
+      "body": "Webbläsaren låter oss inte spara just nu. Du kan ändå spela, men ingenting sparas.",
+      "play": "Spela ändå"
+    },
+    "error": {
+      "title": "Spelarna gick inte att hämta",
+      "blocked": "Stäng andra flikar med Schackugglan och försök igen.",
+      "other": "Något gick fel. Försök igen."
+    },
+    "animal": {
+      "groda": "groda",
+      "katt": "katt",
+      "pingvin": "pingvin",
+      "igelkott": "igelkott",
+      "panda": "panda",
+      "val": "val"
+    }
   },
   "errors": {
     "generic": {

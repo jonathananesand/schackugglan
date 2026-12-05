@@ -187,11 +187,11 @@ Slice 1 is delivered as thin vertical increments, each independently verifiable:
 1. **1a:** scaffold, app shell, i18n, lint/typecheck/unit/CI, deployed to the static host from a sub-path.
 2. **1b:** board with legal-move dots, tap and drag, two-player play on one device.
    **1b+:** owl identity (palette, fonts, logo, owl moods, icons, app icons, social preview), tasks D1 to D9. No new features.
-3. **1c:** profiles ("Vem spelar?"), IndexedDB, parent gate skeleton.
+3. **1c:** profiles ("Vem spelar?"), IndexedDB.
 4. **1d:** Stockfish worker, 5 levels, lazy load, error and retry state.
 5. **1e:** autosave and resume, finished-games list, resign, draw, free takebacks.
 6. **1f:** hints (3 tiers) and the Coach toggle.
-7. **1g:** PWA and offline, install guides, sounds.
+7. **1g:** PWA and offline, parent gate skeleton (deferred from 1c), install guides, sounds.
 
 Then:
 

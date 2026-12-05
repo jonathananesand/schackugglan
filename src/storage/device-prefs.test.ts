@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadPlayPrefs, savePlayPrefs } from './device-prefs';
+import {
+  loadActiveProfileId,
+  loadPlayPrefs,
+  saveActiveProfileId,
+  savePlayPrefs,
+} from './device-prefs';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -48,5 +53,37 @@ describe('play preferences on this device', () => {
       throw new DOMException('full', 'QuotaExceededError');
     });
     expect(() => savePlayPrefs({ opponent: 2, color: 'white' })).not.toThrow();
+  });
+});
+
+describe('the active profile on this device', () => {
+  it('is nobody until a profile has been chosen', () => {
+    expect(loadActiveProfileId()).toBeNull();
+  });
+
+  it('is remembered, and can be forgotten', () => {
+    saveActiveProfileId(7);
+    expect(loadActiveProfileId()).toBe(7);
+    saveActiveProfileId(null);
+    expect(loadActiveProfileId()).toBeNull();
+  });
+
+  it.each(['hej', '"3"', '-1', '1.5', '0', 'null', '{}'])(
+    'is nobody when the saved value is %s',
+    (saved) => {
+      localStorage.setItem('schackugglan.profile', saved);
+      expect(loadActiveProfileId()).toBeNull();
+    },
+  );
+
+  it('does not throw when the browser refuses to read or write storage', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(loadActiveProfileId()).toBeNull();
+    expect(() => saveActiveProfileId(1)).not.toThrow();
   });
 });
