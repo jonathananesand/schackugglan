@@ -157,7 +157,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ## Slice 1c: Profiles and storage
 
-- [ ] **T8: Storage layer and migrations** (M, TDD)
+- [x] **T8: Storage layer and migrations** (M, TDD) — done 2026-12-05. `openDb()` returns an `IDBDatabase`, repos take the db first and reject with `StorageError` (`quota`, `blocked` or `unavailable`; no `indexedDB` is `unavailable`). `profiles-repo` has list, get, create, update and delete; delete also removes that profile's `games` and `progress` rows. Profile ids are auto-increment numbers, so the Slice 4 backup import must keep or remap them. `fake-indexeddb` still needs a line in `docs/credits.md` at T22.
   - IndexedDB schema v1 (profiles, settings, games, progress placeholders), repository functions, migration runner with a tested v0→v1 and a stub for future versions. Use `fake-indexeddb` in tests.
   - Acceptance: CRUD tests pass. A migration test shows data survives a version bump. Storage errors surface as typed errors (quota, blocked, unavailable).
   - Verify: `npm test -- src/storage`
