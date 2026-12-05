@@ -130,6 +130,46 @@
     "en": "English",
     "menu": "Choose language"
   },
+  "profiles": {
+    "title": "Who is playing?",
+    "newPlayer": "New player",
+    "tile": "{{name}}, {{animal}}",
+    "change": "{{name}}, change player",
+    "loading": "Getting the players",
+    "owl": {
+      "pick": "Tap yourself!",
+      "create": "Tell me who you are, and I will remember you next time."
+    },
+    "create": {
+      "title": "New player",
+      "nameLabel": "What is your name?",
+      "animalLabel": "Pick your animal",
+      "done": "Done",
+      "errors": {
+        "quota": "There is no room to save on this device.",
+        "blocked": "Close other tabs with Schackugglan and try again.",
+        "unavailable": "Could not save. Try again."
+      }
+    },
+    "unavailable": {
+      "title": "Nothing is saved here",
+      "body": "The browser does not let us save right now. You can still play, but nothing is saved.",
+      "play": "Play anyway"
+    },
+    "error": {
+      "title": "Could not get the players",
+      "blocked": "Close other tabs with Schackugglan and try again.",
+      "other": "Something went wrong. Try again."
+    },
+    "animal": {
+      "groda": "frog",
+      "katt": "cat",
+      "pingvin": "penguin",
+      "igelkott": "hedgehog",
+      "panda": "panda",
+      "val": "whale"
+    }
+  },
   "errors": {
     "generic": {
       "title": "Oops, something went wrong",

@@ -36,6 +36,32 @@ export function loadPlayPrefs(): PlayPrefs {
   }
 }
 
+const PROFILE_KEY = 'schackugglan.profile';
+
+/**
+ * Which profile was last chosen on this device. It lives here, not in the profiles database: it
+ * is about this device and not about a child, and it must not depend on IndexedDB being there.
+ * Whether the profile still exists is for the caller to check. Null means nobody was chosen.
+ */
+export function loadActiveProfileId(): number | null {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(PROFILE_KEY) ?? 'null');
+    return typeof saved === 'number' && Number.isInteger(saved) && saved > 0 ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Never throws, like `savePlayPrefs`. Null forgets the choice. */
+export function saveActiveProfileId(id: number | null): void {
+  try {
+    if (id === null) localStorage.removeItem(PROFILE_KEY);
+    else localStorage.setItem(PROFILE_KEY, JSON.stringify(id));
+  } catch {
+    // Not remembered: the picker simply asks again after a reload.
+  }
+}
+
 /** Never throws: not being able to remember is not worth stopping a game for. */
 export function savePlayPrefs(prefs: PlayPrefs): void {
   try {

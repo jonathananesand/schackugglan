@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { cx } from '../components/cx';
 import { Icon, type IconName } from '../components/Icon';
 import { Owl } from '../components/Owl';
+import { ProfileChip } from '../features/profiles/ProfileChip';
 import { FEATURES, type Features } from './features';
 import { LanguageMenu } from './LanguageMenu';
 
@@ -61,6 +62,9 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
   const { t } = useTranslation();
   return (
     <main className="brand-checker relative flex min-h-dvh flex-col items-center justify-center gap-8 bg-accent p-6 sm:gap-14 short:gap-4 short:p-4">
+      <div className="absolute top-2 left-3 z-10 sm:top-4 sm:left-6">
+        <ProfileChip />
+      </div>
       <div className="absolute top-2 right-3 z-10 sm:top-4 sm:right-6">
         <LanguageMenu />
       </div>
