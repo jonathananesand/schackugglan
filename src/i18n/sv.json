@@ -195,6 +195,27 @@
       "home": "Till startsidan"
     }
   },
+  "coach": {
+    "hint": {
+      "tier1": {
+        "mate": "Kan du sätta matt i ett drag?",
+        "hanging": "Är någon av dina pjäser i fara?",
+        "capture": "Kan du ta en pjäs på ett säkert sätt?",
+        "check": "Kan du ge schack?",
+        "generic": "Vad vill motståndaren göra? Är dina pjäser trygga?"
+      },
+      "tier2": {
+        "mate": "Titta på de markerade rutorna. Kan en av pjäserna sätta matt?",
+        "hanging": "Titta på de markerade rutorna. Kan motståndaren ta något där?",
+        "capture": "Titta på de markerade rutorna. Kan du ta något där?",
+        "check": "Titta på de markerade rutorna. Kan en av pjäserna ge schack?",
+        "generic": "Titta på dina pjäser en och en. Vad kan var och en göra?"
+      },
+      "tier3": {
+        "move": "Vill du prova det här draget?"
+      }
+    }
+  },
   "play": {
     "title": "Spela",
     "backLabel": "Tillbaka",
