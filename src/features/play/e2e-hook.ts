@@ -9,14 +9,17 @@ import { replay, useGame, type Opponent, type PlayedMove } from './game-store';
 declare global {
   interface Window {
     __schackugglan?: {
-      /** Starts a game that has already been played to the end of `pgn`. Then go to #/play. */
-      loadGame: (game: { pgn: string; opponent: Opponent | null }) => void;
+      /**
+       * Starts a game that has already been played to the end of `pgn` (which may also stop
+       * halfway, to look at a position). `owlHelps` turns on "Ugglan hjälper mig". Then go to #/play.
+       */
+      loadGame: (game: { pgn: string; opponent: Opponent | null; owlHelps?: boolean }) => void;
     };
   }
 }
 
 window.__schackugglan = {
-  loadGame({ pgn, opponent }) {
+  loadGame({ pgn, opponent, owlHelps = false }) {
     const chess = new Chess();
     chess.loadPgn(pgn);
     const moves: PlayedMove[] = chess.history({ verbose: true }).map(({ from, to, promotion }) => ({
@@ -28,6 +31,7 @@ window.__schackugglan = {
       moves,
       view: replay(moves).view,
       started: true,
+      owlHelps,
       opponent,
       thinking: false,
       engineFailed: false,

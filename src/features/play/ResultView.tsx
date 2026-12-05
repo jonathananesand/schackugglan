@@ -4,10 +4,8 @@ import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useMediaQuery } from '../../components/useMediaQuery';
 import type { Ending } from './ending';
+import { SIDE_PANEL } from './layout';
 import { ResultPanel } from './ResultPanel';
-
-/** The same condition as the `side-panel` variant in tokens.css, which sizes the board to leave room. */
-const SIDE_PANEL = '(min-width: 1100px) and (min-aspect-ratio: 3/2)';
 
 /**
  * Where the result goes. On a wide landscape screen it is a panel beside the board. On any other

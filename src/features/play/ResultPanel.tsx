@@ -27,6 +27,7 @@ export function ResultPanel({
   const { t } = useTranslation();
   const opponent = useGame((state) => state.opponent);
   const newGame = useGame((state) => state.newGame);
+  const owlHelps = useGame((state) => state.owlHelps);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -59,7 +60,11 @@ export function ResultPanel({
         </div>
       )}
 
-      <Button size="lg" className="w-full rounded-full! py-4" onClick={() => newGame(opponent)}>
+      <Button
+        size="lg"
+        className="w-full rounded-full! py-4"
+        onClick={() => newGame(opponent, { owlHelps })}
+      >
         {t('result.playAgain')}
       </Button>
 

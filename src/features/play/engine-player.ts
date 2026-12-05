@@ -28,3 +28,14 @@ export const chooseEngineMove: MoveChooser = async (fen, level) => {
   useEngineStatus.setState({ awake: true });
   return chooseMove(ready, fen, level, Math.random);
 };
+
+/**
+ * The same engine for the hints of the Tips button (tier 3 asks it for a move). Questions are
+ * answered one at a time, so a hint never runs alongside the computer's own move.
+ */
+export async function hintEngine(): Promise<Engine> {
+  const ready = await sharedEngine();
+  await ready.init();
+  useEngineStatus.setState({ awake: true });
+  return ready;
+}

@@ -213,7 +213,19 @@
       },
       "tier3": {
         "move": "Vill du prova det här draget?"
-      }
+      },
+      "move": "Flytta {{piece}} från {{from}} till {{to}}."
+    },
+    "tips": {
+      "button": "Tips",
+      "more": "Mer tips",
+      "close": "Stäng"
+    },
+    "line": {
+      "start": "Nu börjar spelet. {{side}} flyttar först.",
+      "thinking": "{{name}} tänker …",
+      "hintThinking": "Jag tänker efter …",
+      "hintFailed": "Jag kom inte på något tips just nu. Tryck på Tips igen om en stund!"
     }
   },
   "play": {

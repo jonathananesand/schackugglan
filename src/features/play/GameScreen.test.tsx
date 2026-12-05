@@ -5,14 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n';
 import { GameScreen } from './GameScreen';
 import { useProfiles } from '../profiles/profiles-store';
+import { FakeEngine } from '../../engine/fake-engine';
+import { EngineError } from '../../engine/engine';
 import { replay, useGame } from './game-store';
 
 // The board needs a real browser (chessground measures and animates); these tests are about the screen.
-vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
+vi.mock('./board/Board', () => ({
+  Board: ({ marks }: { marks?: unknown }) => (
+    <div data-testid="board" data-marks={JSON.stringify(marks ?? null)} />
+  ),
+}));
 
 // No real engine here: the computer's answer is whatever a test lets it be.
-const engine = vi.hoisted(() => ({ choose: vi.fn() }));
-vi.mock('./engine-player', () => ({ chooseEngineMove: engine.choose }));
+const engine = vi.hoisted(() => ({ choose: vi.fn(), hint: vi.fn() }));
+vi.mock('./engine-player', () => ({ chooseEngineMove: engine.choose, hintEngine: engine.hint }));
 
 afterEach(() => i18n.changeLanguage('sv'));
 
@@ -382,6 +388,14 @@ describe('GameScreen: the result', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Spela' })).toBeInTheDocument();
   });
 
+  it('keeps Ugglan hjälper mig on when the child plays again', async () => {
+    useGame.getState().newGame(null, { owlHelps: true });
+    setup();
+    act(playFoolsMate);
+    await userEvent.click(screen.getByRole('button', { name: 'Spela igen' }));
+    expect(useGame.getState().owlHelps).toBe(true);
+  });
+
   it('leads to the setup screen when the child wants another opponent', async () => {
     setup();
     act(playFoolsMate);
@@ -443,6 +457,194 @@ describe('GameScreen: the result', () => {
       expect(screen.queryByRole('button', { name: 'Visa brädet' })).not.toBeInTheDocument();
       await userEvent.keyboard('{Escape}');
       expect(title()).toBeInTheDocument();
+    });
+  });
+});
+
+describe('GameScreen: Ugglan hjälper mig', () => {
+  // White to mate in one with Qxf7#.
+  const SCHOLAR = ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6'];
+  const playAll = (moves: string[]) =>
+    act(() => {
+      for (const uci of moves) useGame.getState().tryMove(uci.slice(0, 2), uci.slice(2, 4));
+    });
+
+  const coach = () => screen.getByRole('complementary');
+  const bubble = () => within(coach());
+  const tips = () => within(coach()).getByRole('button', { name: /tips/i });
+  /** Pressing does nothing: really disabled, or "spent" (aria-disabled keeps the focus in place). */
+  const isOff = (button: HTMLElement) =>
+    (button as HTMLButtonElement).disabled || button.getAttribute('aria-disabled') === 'true';
+  const marks = () => JSON.parse(screen.getByTestId('board').dataset.marks!);
+  const live = () => coach().querySelectorAll('[aria-live]');
+
+  beforeEach(() => {
+    useGame.setState(useGame.getInitialState(), true);
+    engine.choose.mockReset();
+    engine.choose.mockReturnValue(new Promise(() => {}));
+    engine.hint.mockReset();
+    engine.hint.mockResolvedValue(new FakeEngine(() => [{ move: 'h5f7', cp: 900 }]));
+  });
+
+  describe('switched off', () => {
+    it('has no owl, no bubble and no Tips button, even deep into a game', () => {
+      useGame.getState().newGame();
+      setup();
+      playAll(SCHOLAR);
+      expect(screen.queryByTestId('owl')).not.toBeInTheDocument();
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /tips/i })).not.toBeInTheDocument();
+      expect(screen.getByTestId('board').dataset.marks).toBe('null');
+    });
+  });
+
+  describe('switched on', () => {
+    beforeEach(() => useGame.getState().newGame(null, { owlHelps: true }));
+
+    it('shows the owl and a calm line from the very start, and a Tips button of its own', () => {
+      setup();
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'neutral');
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('alt', '');
+      expect(bubble().getByText('Nu börjar spelet. Vit flyttar först.')).toBeInTheDocument();
+      expect(tips()).toBeEnabled();
+      // Nothing is said or marked until the child asks.
+      expect(marks()).toBeNull();
+      expect(live()).toHaveLength(1);
+      expect(live()[0]).toHaveTextContent('');
+    });
+
+    it('says what was just played, in the same calm way', () => {
+      setup();
+      playAll(['e2e4']);
+      expect(bubble().getByText('Vit flyttade bonden från e2 till e4.')).toBeInTheDocument();
+    });
+
+    it('names the animal and thinks along while the computer works out its move', () => {
+      useGame.getState().newGame({ level: 3, plays: 'black' }, { owlHelps: true });
+      setup();
+      playAll(['e2e4']);
+      expect(bubble().getByText('Räven tänker …')).toBeInTheDocument();
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'tanker');
+      expect(tips()).toBeDisabled();
+    });
+
+    it('goes from a question to the marked squares to the move, one tap at a time', async () => {
+      setup();
+      playAll(SCHOLAR);
+      expect(tips()).toHaveTextContent('Tips');
+
+      await userEvent.click(tips());
+      expect(live()[0]).toHaveTextContent('Kan du sätta matt i ett drag?');
+      expect(bubble().queryByText('Nu börjar spelet. Vit flyttar först.')).not.toBeInTheDocument();
+      expect(marks()).toBeNull();
+      expect(tips()).toHaveTextContent('Mer tips');
+
+      await userEvent.click(tips());
+      expect(live()[0]).toHaveTextContent(
+        'Titta på de markerade rutorna. Kan en av pjäserna sätta matt?',
+      );
+      expect(marks()).toEqual({ squares: ['h5'] });
+
+      await userEvent.click(tips());
+      await waitFor(() => expect(marks()).toEqual({ move: ['h5', 'f7'] }));
+      expect(live()[0]).toHaveTextContent(
+        'Vill du prova det här draget? Flytta damen från h5 till f7.',
+      );
+      // There is nothing more to give.
+      expect(isOff(tips())).toBe(true);
+    });
+
+    it('keeps the owl calm and thinking while the engine looks for the move', async () => {
+      engine.hint.mockReturnValue(new Promise(() => {}));
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      expect(await bubble().findByText('Jag tänker efter …')).toBeInTheDocument();
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'tanker');
+      expect(isOff(tips())).toBe(true);
+    });
+
+    it('starts again when a move is played, and never shows a hint by itself', async () => {
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      expect(marks()).toEqual({ squares: ['h5'] });
+
+      playAll(['c4f7']);
+      expect(marks()).toBeNull();
+      expect(live()[0]).toHaveTextContent('');
+      expect(bubble().getByText('Vit tog en bonde med löparen på f7. Schack.')).toBeInTheDocument();
+      expect(tips()).toHaveTextContent('Tips');
+    });
+
+    it('can be closed, and the next ask starts from the first question', async () => {
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      await userEvent.click(bubble().getByRole('button', { name: 'Stäng' }));
+      expect(marks()).toBeNull();
+      expect(live()[0]).toHaveTextContent('');
+      expect(bubble().queryByRole('button', { name: 'Stäng' })).not.toBeInTheDocument();
+      await userEvent.click(tips());
+      expect(live()[0]).toHaveTextContent('Kan du sätta matt i ett drag?');
+    });
+
+    it('says so kindly when the engine fails, and stays on the tier it had', async () => {
+      engine.hint.mockResolvedValue(
+        new FakeEngine(() => {
+          throw new EngineError('timeout');
+        }),
+      );
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      expect(await bubble().findByText(/Jag kom inte på något tips just nu/)).toBeInTheDocument();
+      expect(marks()).toEqual({ squares: ['h5'] });
+      expect(tips()).toBeEnabled();
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'neutral');
+    });
+
+    it('lets the child play the suggested move', async () => {
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      await userEvent.click(tips());
+      await waitFor(() => expect(marks().move).toEqual(['h5', 'f7']));
+      playAll(['h5f7']);
+      expect(useGame.getState().view.result.status).toBe('checkmate');
+    });
+
+    it('cheers with the owl when the game ends in mate, and offers no more tips', async () => {
+      setup();
+      playAll(SCHOLAR);
+      playAll(['h5f7']);
+      expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'hurra');
+      expect(tips()).toBeDisabled();
+    });
+
+    it('does not announce the same move twice: the only live region is the hint', () => {
+      setup();
+      playAll(['e2e4']);
+      expect(live()).toHaveLength(1);
+      // The line about the move is plain text; the player bars carry the announcement.
+      expect(
+        bubble().getByText('Vit flyttade bonden från e2 till e4.').closest('[aria-live]'),
+      ).toBeNull();
+    });
+
+    it('speaks English too', async () => {
+      await i18n.changeLanguage('en');
+      setup();
+      playAll(SCHOLAR);
+      await userEvent.click(within(coach()).getByRole('button', { name: 'Hint' }));
+      expect(live()[0]).toHaveTextContent('Can you checkmate in one move?');
     });
   });
 });

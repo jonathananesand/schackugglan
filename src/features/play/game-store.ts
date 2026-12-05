@@ -35,6 +35,11 @@ export interface Opponent {
   plays: Orientation;
 }
 
+export interface NewGameOptions {
+  /** Turns on the owl, its bubble and the Tips button for this game. Off when left out. */
+  owlHelps?: boolean;
+}
+
 /** Works out the opponent's move (UCI notation, e.g. `e7e5`) for a position. May throw. */
 export type MoveChooser = (fen: string, level: Level) => Promise<string>;
 
@@ -71,6 +76,11 @@ interface GameStore {
   started: boolean;
   /** The computer opponent, or null in a game for two on one device. */
   opponent: Opponent | null;
+  /**
+   * "Ugglan hjälper mig": the owl, its speech bubble and the Tips button are on the play screen.
+   * Chosen when the game starts and never changed during it (not even by `playWithFriend`).
+   */
+  owlHelps: boolean;
   /** True from asking the engine for a move until it has answered or failed. */
   thinking: boolean;
   /** The engine could not answer. Cleared by `retryEngine` or `playWithFriend`. */
@@ -86,7 +96,7 @@ interface GameStore {
    * Against the computer the board turns so the child is at the bottom. In a game for two White
    * is at the bottom: nothing on the screen turns the board, so it must not keep an old turn.
    */
-  newGame: (opponent?: Opponent | null) => void;
+  newGame: (opponent?: Opponent | null, options?: NewGameOptions) => void;
   /**
    * If it is the computer's turn, asks `choose` for its move and plays it. Safe to call whenever
    * the screen changes: it does nothing on the child's turn, after the game ends, while an
@@ -139,6 +149,7 @@ export const useGame = create<GameStore>((set, get) => ({
   orientation: 'white',
   view: replay([]).view,
   started: false,
+  owlHelps: false,
   opponent: null,
   thinking: false,
   engineFailed: false,
@@ -151,8 +162,9 @@ export const useGame = create<GameStore>((set, get) => ({
     return result.outcome;
   },
 
-  newGame: (opponent = null) =>
+  newGame: (opponent = null, { owlHelps = false } = {}) =>
     set({
+      owlHelps,
       moves: [],
       view: replay([]).view,
       started: true,
