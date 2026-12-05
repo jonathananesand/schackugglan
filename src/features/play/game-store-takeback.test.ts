@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { replay, useGame, type MoveChooser } from './game-store';
+import { canTakeBack, replay, useGame, type MoveChooser } from './game-store';
 
 const game = () => useGame.getState();
 
@@ -76,19 +76,49 @@ describe('takeBack in a game against the computer', () => {
     expect(game().moves).toBe(before);
   });
 
-  it('never works against a finished game', () => {
-    game().newGame(null);
-    for (const [from, to] of [
-      ['f2', 'f3'],
-      ['e7', 'e5'],
-      ['g2', 'g4'],
-      ['d8', 'h4'],
-    ] as const) {
-      game().tryMove(from, to);
-    }
+  it('works on a game the child lost: undoes the child’s move and the mate that answered it', async () => {
+    game().newGame(WHITE_HUMAN);
+    game().tryMove('f2', 'f3');
+    await game().requestEngineMove(reply('e7e5'));
+    game().tryMove('g2', 'g4');
+    await game().requestEngineMove(reply('d8h4'));
     expect(game().view.result.status).toBe('checkmate');
+    expect(canTakeBack(game())).toBe(true);
+
     game().takeBack();
-    expect(game().moves).toHaveLength(4);
+
+    expect(game().moves.map((m) => m.to)).toEqual(['f3', 'e5']);
+    expect(game().view.result.status).toBe('ongoing');
+    expect(game().view.turn).toBe('white');
+    expect(game().tryMove('d2', 'd4')).toBe('moved');
+  });
+
+  it('works on a game the child won: undoes only the move that ended it', async () => {
+    game().newGame(BLACK_HUMAN);
+    await game().requestEngineMove(reply('f2f3'));
+    game().tryMove('e7', 'e5');
+    await game().requestEngineMove(reply('g2g4'));
+    game().tryMove('d8', 'h4');
+    expect(game().view.result.status).toBe('checkmate');
+
+    game().takeBack();
+
+    expect(game().moves.map((m) => m.to)).toEqual(['f3', 'e5', 'g4']);
+    expect(game().view.result.status).toBe('ongoing');
+    expect(game().view.turn).toBe('black');
+    expect(game().thinking).toBe(false);
+  });
+
+  it('lets the computer answer again after a takeback from a finished game', async () => {
+    game().newGame(WHITE_HUMAN);
+    game().tryMove('f2', 'f3');
+    await game().requestEngineMove(reply('e7e5'));
+    game().tryMove('g2', 'g4');
+    await game().requestEngineMove(reply('d8h4'));
+    game().takeBack();
+    game().tryMove('g2', 'g3');
+    await game().requestEngineMove(reply('d7d6'));
+    expect(game().moves.map((m) => m.to)).toEqual(['f3', 'e5', 'g3', 'd6']);
   });
 
   it('throws away an answer from the computer that arrives after the takeback', async () => {
@@ -134,6 +164,24 @@ describe('takeBack in a game against the computer', () => {
 });
 
 describe('takeBack in a game for two', () => {
+  it('works on a finished game, one move back', () => {
+    game().newGame(null);
+    for (const [from, to] of [
+      ['f2', 'f3'],
+      ['e7', 'e5'],
+      ['g2', 'g4'],
+      ['d8', 'h4'],
+    ] as const) {
+      game().tryMove(from, to);
+    }
+    expect(game().view.result.status).toBe('checkmate');
+    game().takeBack();
+    expect(game().moves.map((m) => m.to)).toEqual(['f3', 'e5', 'g4']);
+    expect(game().view.result.status).toBe('ongoing');
+    expect(game().view.turn).toBe('black');
+    expect(game().tryMove('d8', 'h4')).toBe('moved');
+  });
+
   it('undoes one move at a time', () => {
     game().newGame(null);
     game().tryMove('e2', 'e4');
@@ -149,8 +197,7 @@ describe('takeBack in a game for two', () => {
 });
 
 describe('canTakeBack', () => {
-  it('says whether takeBack would do anything', async () => {
-    const { canTakeBack } = await import('./game-store');
+  it('says whether takeBack would do anything', () => {
     game().newGame(WHITE_HUMAN);
     expect(canTakeBack(game())).toBe(false);
     game().tryMove('e2', 'e4');
