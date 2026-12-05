@@ -98,6 +98,7 @@
   },
   "bar": {
     "you": "You",
+    "friend": "Friend",
     "yourTurn": "Your turn",
     "thinking": "Thinking",
     "captured": "Pieces taken — {{name}}: {{pieces}}",

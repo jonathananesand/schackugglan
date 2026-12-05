@@ -211,11 +211,18 @@ test('the player bar shows the active profile, and says Du when nobody is active
   await expect(bar(page, 'Astrid')).toBeVisible();
 });
 
-test('two people on one screen keep Vit and Svart: no single profile is both of them', async ({
-  page,
-}) => {
+test('two people on one screen: the active profile and Kompis', async ({ page }) => {
   await page.goto('#/profiles/new');
   await makePlayer(page, 'Astrid', 'katt');
+  await page.goto('#/play/new');
+  await startGame(page, 'En kompis');
+  await expect(bar(page, 'Astrid')).toBeVisible();
+  await expect(bar(page, 'Kompis')).toBeVisible();
+  await expect(bar(page, 'Vit')).toHaveCount(0);
+  await expect(page.locator('img[data-animal]')).toHaveCount(1);
+});
+
+test('two people on one screen with nobody active keep Vit and Svart', async ({ page }) => {
   await page.goto('#/play/new');
   await startGame(page, 'En kompis');
   await expect(bar(page, 'Vit')).toBeVisible();

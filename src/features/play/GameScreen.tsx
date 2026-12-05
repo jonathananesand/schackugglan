@@ -65,9 +65,11 @@ export function GameScreen() {
 
   const barFor = (color: Orientation): PlayerBarProps => {
     const isAnimal = animal !== null && opponent!.plays === color;
-    // The active profile is "you" only against the computer. Two people sharing the screen are
-    // two players, and one profile cannot stand for both, so those bars stay Vit and Svart.
-    const you = !isAnimal && opponent !== null ? me : undefined;
+    // The active profile is "you" on the bottom bar, against the computer or a friend. The friend
+    // on the same screen is "Kompis". With nobody active, two people sharing the screen stay Vit
+    // and Svart.
+    const you = !isAnimal && (opponent !== null || color === bottom) ? me : undefined;
+    const friend = opponent === null && me !== undefined && color === top;
     const mine = view.turn === color && !over;
     const moved = view.last && (view.last.color === 'w' ? 'white' : 'black') === color;
     return {
@@ -75,7 +77,9 @@ export function GameScreen() {
         ? t(`bar.animal.${animal.id}`)
         : opponent
           ? (you?.name ?? t('bar.you'))
-          : t(`play.side.${color}`),
+          : friend
+            ? t('bar.friend')
+            : (you?.name ?? t(`play.side.${color}`)),
       avatar: isAnimal ? (
         animal.emoji
       ) : you ? (
@@ -85,7 +89,7 @@ export function GameScreen() {
       ),
       avatarClass: isAnimal || you ? 'bg-surface-alt' : 'bg-accent text-ink',
       color,
-      showColor: opponent !== null,
+      showColor: opponent !== null || me !== undefined,
       level: isAnimal ? animal.id : undefined,
       active: mine,
       yourTurn: mine && !isAnimal && !engineFailed,

@@ -227,7 +227,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Persist the unfinished game (FEN/PGN, colour, level, undo history) after every move, per profile. Resume prompt on start. Keep a short list (last 20) of finished games with result.
   - Acceptance: reload mid-game resumes the same position for the same profile and not for the other. Finished games listed. Storage failure does not break play.
   - Verify: Playwright (play, reload, resume; switch profile).
-  - Decide before building: the profile list is read once per tab and never refreshed (no `storage` event handling), and `PlayPrefs` in `device-prefs.ts` are device-wide while SPEC.md:21 says opponent level is per profile.
+  - Decide before building: the profile list is read once per tab and never refreshed (no `storage` event handling), and `PlayPrefs` in `device-prefs.ts` are device-wide while SPEC.md:21 says opponent level is per profile. Also: in a game for two people the active profile is White and the other bar says "Kompis"; two siblings sharing the tablet should be able to pick a second profile for the other bar, so a finished game can be filed under both.
   - Depends on: T8, T13
   - Files: `src/storage/games-repo.ts`, `src/features/play/game-store.ts`, `ResumeDialog.tsx`, `SavedGames.tsx`, `e2e/resume.spec.ts`
 

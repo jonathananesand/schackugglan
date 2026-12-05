@@ -173,14 +173,27 @@ describe('GameScreen: the active profile in the bars', () => {
     expect(bar('Astrid B')).toBeInTheDocument();
   });
 
-  it('keeps Vit and Svart for two people sharing the screen: neither is the active profile', () => {
+  it('puts the active profile on the bottom bar and Kompis on the other, for two people sharing the screen', () => {
     useProfiles.setState({ ...nobody, activeId: 1 });
+    useGame.getState().newGame();
+    setup();
+    const you = bar('Astrid');
+    expect(you.querySelector('[data-animal="katt"]')).not.toBeNull();
+    expect(within(you).getByText('Vit')).toBeInTheDocument();
+    const friend = bar('Kompis');
+    expect(friend.querySelector('[data-animal]')).toBeNull();
+    expect(within(friend).getByText('Svart')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Vit' })).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-animal]')).toHaveLength(1);
+  });
+
+  it('keeps Vit and Svart for two people sharing the screen when nobody is active', () => {
+    useProfiles.setState(nobody);
     useGame.getState().newGame();
     setup();
     expect(bar('Vit')).toBeInTheDocument();
     expect(bar('Svart')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Astrid' })).not.toBeInTheDocument();
-    expect(document.querySelector('[data-animal]')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Kompis' })).not.toBeInTheDocument();
   });
 });
 
