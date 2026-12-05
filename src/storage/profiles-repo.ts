@@ -1,0 +1,56 @@
+import { promisify, transact } from './db';
+import { STORES, type NewProfile, type Profile } from './schema';
+
+const { profiles } = STORES;
+
+/** All profiles, in the order they were created. */
+export function listProfiles(db: IDBDatabase): Promise<Profile[]> {
+  return transact(db, profiles, 'readonly', (tx) =>
+    promisify<Profile[]>(tx.objectStore(profiles).getAll()),
+  );
+}
+
+export function getProfile(db: IDBDatabase, id: number): Promise<Profile | undefined> {
+  return transact(db, profiles, 'readonly', (tx) =>
+    promisify<Profile | undefined>(tx.objectStore(profiles).get(id)),
+  );
+}
+
+export function createProfile(db: IDBDatabase, input: NewProfile): Promise<Profile> {
+  return transact(db, profiles, 'readwrite', async (tx) => {
+    const record = { name: input.name, animal: input.animal, createdAt: Date.now() };
+    const id = await promisify(tx.objectStore(profiles).add(record));
+    return { ...record, id: Number(id) };
+  });
+}
+
+/** Changes the name or animal. Answers the updated profile, or `undefined` if there is no such one. */
+export function updateProfile(
+  db: IDBDatabase,
+  id: number,
+  changes: Partial<NewProfile>,
+): Promise<Profile | undefined> {
+  return transact(db, profiles, 'readwrite', async (tx) => {
+    const store = tx.objectStore(profiles);
+    const current = await promisify<Profile | undefined>(store.get(id));
+    if (!current) return undefined;
+    const next: Profile = {
+      ...current,
+      ...(changes.name !== undefined && { name: changes.name }),
+      ...(changes.animal !== undefined && { animal: changes.animal }),
+    };
+    await promisify(store.put(next));
+    return next;
+  });
+}
+
+/** Removes the profile and everything that belongs to it, or does nothing if there is none. */
+export function deleteProfile(db: IDBDatabase, id: number): Promise<void> {
+  return transact(db, [profiles, STORES.games, STORES.progress], 'readwrite', async (tx) => {
+    tx.objectStore(profiles).delete(id);
+    tx.objectStore(STORES.progress).delete(id);
+    const games = tx.objectStore(STORES.games);
+    const keys = await promisify(games.index('profileId').getAllKeys(id));
+    for (const key of keys) games.delete(key);
+  });
+}
