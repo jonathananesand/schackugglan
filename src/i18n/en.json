@@ -195,6 +195,27 @@
       "home": "Back to start"
     }
   },
+  "coach": {
+    "hint": {
+      "tier1": {
+        "mate": "Can you checkmate in one move?",
+        "hanging": "Is one of your pieces in danger?",
+        "capture": "Can you take a piece safely?",
+        "check": "Can you give check?",
+        "generic": "What does your opponent want to do? Are your pieces safe?"
+      },
+      "tier2": {
+        "mate": "Look at the marked squares. Can one of those pieces checkmate?",
+        "hanging": "Look at the marked squares. Can your opponent take something there?",
+        "capture": "Look at the marked squares. Can you take something there?",
+        "check": "Look at the marked squares. Can one of those pieces give check?",
+        "generic": "Look at your pieces one by one. What can each one do?"
+      },
+      "tier3": {
+        "move": "Want to try this move?"
+      }
+    }
+  },
   "play": {
     "title": "Play",
     "backLabel": "Back",
