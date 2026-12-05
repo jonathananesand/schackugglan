@@ -1,10 +1,27 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPlayPrefs, savePlayPrefs } from '../../storage/device-prefs';
+import { useProfiles } from '../profiles/profiles-store';
 import { useGame } from './game-store';
 import { SetupScreen } from './SetupScreen';
+
+// Where the choice is kept is tested with the setting itself; here only that the screen uses it.
+const remembered = vi.hoisted(() => new Map<number | null, boolean>());
+const gate = vi.hoisted(() => ({ wait: null as Promise<void> | null }));
+vi.mock('../coach/owl-helps-setting', () => ({
+  owlHelpsSetting: {
+    load: async (id: number | null) => {
+      await gate.wait;
+      return remembered.get(id) ?? false;
+    },
+    save: (id: number | null, on: boolean) => {
+      remembered.set(id, on);
+      return Promise.resolve();
+    },
+  },
+}));
 
 function setup(state?: unknown) {
   render(
@@ -24,8 +41,13 @@ const radio = (name: string | RegExp) => screen.getByRole('radio', { name });
 
 beforeEach(() => {
   localStorage.clear();
+  remembered.clear();
+  gate.wait = null;
+  useProfiles.reset();
   useGame.setState(useGame.getInitialState(), true);
 });
+
+const owlSwitch = () => screen.getByRole('switch', { name: 'Ugglan hjälper mig' });
 
 describe('SetupScreen: the choices', () => {
   it('asks who to play, with one radio per animal and one for a friend', () => {
@@ -231,5 +253,117 @@ describe('SetupScreen: radio groups by keyboard', () => {
     screen.getByRole('button', { name: 'Starta' }).focus();
     await userEvent.keyboard('{Enter}');
     expect(screen.getByText('Brädet')).toBeInTheDocument();
+  });
+});
+
+describe('SetupScreen: Ugglan hjälper mig', () => {
+  it('is a switch with a short explanation, off to begin with', () => {
+    setup();
+    expect(owlSwitch()).not.toBeChecked();
+    expect(owlSwitch()).toHaveAccessibleDescription('Tips och ledtrådar från ugglan under partiet');
+    expect(screen.queryByText(/beröm/i)).not.toBeInTheDocument();
+  });
+
+  it('is big enough to tap and flips on a click and with the keyboard', async () => {
+    setup();
+    await userEvent.click(owlSwitch());
+    expect(owlSwitch()).toBeChecked();
+    owlSwitch().focus();
+    await userEvent.keyboard(' ');
+    expect(owlSwitch()).not.toBeChecked();
+    await userEvent.keyboard('{Enter}');
+    expect(owlSwitch()).toBeChecked();
+  });
+
+  it('turns the owl on for the game when Starta is pressed', async () => {
+    setup();
+    await userEvent.click(owlSwitch());
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(useGame.getState().owlHelps).toBe(true);
+    expect(useGame.getState().opponent).toEqual({ level: 1, plays: 'black' });
+  });
+
+  it('leaves the owl off for the game when the switch is off', async () => {
+    useGame.getState().newGame(null, { owlHelps: true });
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(useGame.getState().owlHelps).toBe(false);
+  });
+
+  it('is not there in a game for two, and the game is then without help', async () => {
+    setup();
+    await userEvent.click(owlSwitch());
+    await userEvent.click(radio(/^En kompis/));
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(useGame.getState().owlHelps).toBe(false);
+    expect(useGame.getState().opponent).toBeNull();
+  });
+
+  it('is still on when the child goes back to an animal', async () => {
+    setup();
+    await userEvent.click(owlSwitch());
+    await userEvent.click(radio(/^En kompis/));
+    await userEvent.click(radio(/^Räv/));
+    expect(owlSwitch()).toBeChecked();
+  });
+
+  it('remembers the choice for this profile when the game starts, even if the game is for two', async () => {
+    useProfiles.setState({
+      status: 'ready',
+      profiles: [{ id: 5, name: 'Astrid', animal: 'katt', createdAt: 1 }],
+      activeId: 5,
+    });
+    setup();
+    await userEvent.click(owlSwitch());
+    await userEvent.click(radio(/^En kompis/));
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(remembered.get(5)).toBe(true);
+  });
+
+  it('comes back as it was for each profile, and the profiles do not share it', async () => {
+    const profiles = [
+      { id: 5, name: 'Astrid', animal: 'katt', createdAt: 1 },
+      { id: 6, name: 'Olle', animal: 'groda', createdAt: 2 },
+    ];
+    remembered.set(5, true);
+    useProfiles.setState({ status: 'ready', profiles, activeId: 5 });
+    setup();
+    await waitFor(() => expect(owlSwitch()).toBeChecked());
+    cleanup();
+
+    useProfiles.setState({ activeId: 6 });
+    setup();
+    // Give a wrong answer the time to arrive.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(owlSwitch()).not.toBeChecked();
+  });
+
+  it('remembers it on the device when nobody is chosen', async () => {
+    useProfiles.setState({ status: 'ready', profiles: [], activeId: null });
+    setup();
+    await userEvent.click(owlSwitch());
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(remembered.get(null)).toBe(true);
+  });
+
+  it('does not overwrite a remembered yes with the default before it has been read', async () => {
+    remembered.set(null, true);
+    useProfiles.setState({ status: 'ready', profiles: [], activeId: null });
+    setup();
+    await waitFor(() => expect(owlSwitch()).toBeChecked());
+    await userEvent.click(screen.getByRole('button', { name: 'Starta' }));
+    expect(useGame.getState().owlHelps).toBe(true);
+  });
+
+  it('keeps what the child pressed when the answer from storage arrives later', async () => {
+    let release!: () => void;
+    gate.wait = new Promise((resolve) => (release = resolve));
+    useProfiles.setState({ status: 'ready', profiles: [], activeId: null });
+    setup();
+    await userEvent.click(owlSwitch());
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(owlSwitch()).toBeChecked(); // the stored "off" did not undo the press
   });
 });

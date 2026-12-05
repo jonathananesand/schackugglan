@@ -21,7 +21,12 @@ export interface CoachCornerProps {
    * Something the owl says on its own (a speak-up, a cheer). It replaces the calm line and is read
    * out, but gives way to a hint the child asks for. Hints are never a `notice`: they only come from `hints`.
    */
-  notice?: { text: string; mood?: OwlMood };
+  notice?: {
+    text: string;
+    mood?: OwlMood;
+    /** A "Försök igen" button next to Tips, for a question that asks the child to look again. */
+    onTryAgain?: () => void;
+  };
   /** The child may ask for help now. */
   available: boolean;
   className?: string;
@@ -65,7 +70,7 @@ export function CoachCorner({
         line={asking ? t('coach.line.hintThinking') : line}
         message={asking ? undefined : message}
       />
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <HintButton
           ref={tips}
           tier={hints.tier}
@@ -73,6 +78,15 @@ export function CoachCorner({
           busy={asking}
           onAsk={hints.ask}
         />
+        {!hint && !failed && !asking && notice?.onTryAgain && (
+          <Button
+            variant="secondary"
+            className="px-3! whitespace-nowrap"
+            onClick={notice.onTryAgain}
+          >
+            {t('common.retry')}
+          </Button>
+        )}
         {(hint || failed) && (
           <Button
             variant="secondary"

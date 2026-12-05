@@ -74,6 +74,10 @@ describe('design tokens', () => {
     expect(contrast(colors[fg]!, colors[bg]!)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('has a switch track with at least 3:1 contrast against the white card it sits on', () => {
+    expect(contrast(colors['switch-on']!, colors['surface']!)).toBeGreaterThanOrEqual(3);
+  });
+
   it('has a focus color with at least 3:1 contrast against page and surface', () => {
     expect(contrast(colors['focus']!, colors['page']!)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors['focus']!, colors['surface']!)).toBeGreaterThanOrEqual(3);

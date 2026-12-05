@@ -1,0 +1,183 @@
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import i18n from '../../i18n';
+import { GameScreen } from './GameScreen';
+import { replay, useGame, type Opponent, type PlayedMove } from './game-store';
+
+// The board needs a real browser; these tests are about what the owl says and about Ångra.
+vi.mock('./board/Board', () => ({ Board: () => <div data-testid="board" /> }));
+const engine = vi.hoisted(() => ({ choose: vi.fn(), hint: vi.fn() }));
+vi.mock('./engine-player', () => ({ chooseEngineMove: engine.choose, hintEngine: engine.hint }));
+
+function setup() {
+  render(
+    <MemoryRouter initialEntries={['/', '/play/new', '/play']} initialIndex={2}>
+      <Routes>
+        <Route path="/" element={<p>Startsidan</p>} />
+        <Route path="/play/new" element={<p>Välj motståndare</p>} />
+        <Route path="/play" element={<GameScreen />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+const FOX: Opponent = { level: 3, plays: 'black' };
+
+/** A game in progress after these moves (UCI), as if loaded. */
+function startAt(uci: string[], opponent: Opponent | null, owlHelps: boolean) {
+  useGame.getState().newGame(opponent, { owlHelps });
+  const moves: PlayedMove[] = uci.map((m) => ({
+    from: m.slice(0, 2) as PlayedMove['from'],
+    to: m.slice(2, 4) as PlayedMove['to'],
+  }));
+  useGame.setState({ moves, view: replay(moves).view });
+}
+
+const play = (from: string, to: string) => act(() => void useGame.getState().tryMove(from, to));
+const takeBack = () => screen.getByRole('button', { name: 'Ångra' });
+const coach = () => screen.getByRole('complementary');
+
+beforeEach(() => {
+  useGame.setState(useGame.getInitialState(), true);
+  engine.choose.mockReset();
+  engine.choose.mockReturnValue(new Promise(() => {}));
+  engine.hint.mockReset();
+});
+
+describe('GameScreen: Ångra', () => {
+  it.each([
+    ['against the computer, with the owl off', FOX, false],
+    ['against the computer, with the owl on', FOX, true],
+    ['in a game for two', null, false],
+  ])('is on the screen %s', (_name, opponent, owlHelps) => {
+    startAt([], opponent, owlHelps);
+    setup();
+    expect(takeBack()).toBeInTheDocument();
+  });
+
+  it('has nothing to take back at the start, and says so without losing the focus', async () => {
+    startAt([], FOX, false);
+    setup();
+    expect(takeBack()).toHaveAttribute('aria-disabled', 'true');
+    takeBack().focus();
+    await userEvent.click(takeBack());
+    expect(useGame.getState().moves).toHaveLength(0);
+    expect(takeBack()).toHaveFocus();
+  });
+
+  it('takes the child’s move back before the computer has answered', async () => {
+    startAt([], FOX, false);
+    setup();
+    play('e2', 'e4');
+    expect(takeBack()).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(takeBack());
+    expect(useGame.getState().moves).toHaveLength(0);
+    expect(useGame.getState().view.turn).toBe('white');
+  });
+
+  it('takes back the whole pair after the computer has answered', async () => {
+    startAt(['e2e4', 'e7e5', 'g1f3', 'b8c6'], FOX, false);
+    setup();
+    await userEvent.click(takeBack());
+    expect(useGame.getState().moves.map((m) => m.to)).toEqual(['e4', 'e5']);
+  });
+
+  it('takes back one move in a game for two', async () => {
+    startAt(['e2e4', 'e7e5'], null, false);
+    setup();
+    await userEvent.click(takeBack());
+    expect(useGame.getState().moves.map((m) => m.to)).toEqual(['e4']);
+  });
+
+  it('is gone when the game is over: a finished game is not taken back', () => {
+    startAt(['f2f3', 'e7e5', 'g2g4', 'd8h4'], null, false);
+    setup();
+    expect(screen.queryByRole('button', { name: 'Ångra' })).not.toBeInTheDocument();
+  });
+
+  it('says Undo in English', async () => {
+    await i18n.changeLanguage('en');
+    startAt(['e2e4', 'e7e5'], FOX, false);
+    setup();
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+    await i18n.changeLanguage('sv');
+  });
+});
+
+describe('GameScreen: the owl speaks up and cheers', () => {
+  it('asks a gentle question when the queen is put where a pawn takes it, and Försök igen restores the position', async () => {
+    startAt(['e2e4', 'g7g6'], FOX, true);
+    setup();
+    const before = useGame.getState().view.fen;
+    play('d1', 'h5');
+    const question = 'Kan motståndaren ta damen på h5? Vill du prova igen?';
+    expect(within(coach()).getByText(question).closest('[aria-live="polite"]')).not.toBeNull();
+    // A question is not bad news: the owl keeps the mood of the game.
+    expect(within(coach()).getByTestId('owl')).not.toHaveAttribute('data-mood', 'oj');
+
+    await userEvent.click(within(coach()).getByRole('button', { name: 'Försök igen' }));
+
+    expect(useGame.getState().view.fen).toBe(before);
+    expect(screen.queryByText(question)).not.toBeInTheDocument();
+    expect(within(coach()).queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('still offers Försök igen after the computer has taken the queen, and takes both moves back', async () => {
+    startAt(['e2e4', 'g7g6'], FOX, true);
+    setup();
+    const before = useGame.getState().view.fen;
+    play('d1', 'h5');
+    act(() => {
+      const { moves } = useGame.getState();
+      const next = [...moves, { from: 'g6' as const, to: 'h5' as const }];
+      useGame.setState({ moves: next, view: replay(next).view });
+    });
+    await userEvent.click(within(coach()).getByRole('button', { name: 'Försök igen' }));
+    expect(useGame.getState().view.fen).toBe(before);
+  });
+
+  it('cheers a capture with a glad owl, and nothing else is said', () => {
+    startAt(['e2e4', 'd7d5'], FOX, true);
+    setup();
+    play('e4', 'd5');
+    expect(within(coach()).getByText('Du tog en bonde!')).toBeInTheDocument();
+    expect(within(coach()).getByTestId('owl')).toHaveAttribute('data-mood', 'glad');
+    expect(within(coach()).queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('reads the notice out through the one live region', () => {
+    startAt(['e2e4', 'd7d5'], FOX, true);
+    setup();
+    play('e4', 'd5');
+    const regions = coach().querySelectorAll('[aria-live]');
+    expect(regions).toHaveLength(1);
+    expect(regions[0]).toHaveTextContent('Du tog en bonde!');
+  });
+
+  it('says nothing about an ordinary move', () => {
+    startAt([], FOX, true);
+    setup();
+    play('e2', 'e4');
+    expect(coach().querySelector('[aria-live]')).toHaveTextContent('');
+    expect(within(coach()).queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('never interrupts with the switch off, and there is no owl at all', () => {
+    startAt(['e2e4', 'g7g6'], FOX, false);
+    setup();
+    play('d1', 'h5');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Kan motståndaren/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Försök igen' })).not.toBeInTheDocument();
+  });
+
+  it('does not cheer when the game ends: the result says it', () => {
+    startAt(['f2f3', 'e7e5', 'g2g4'], { level: 3, plays: 'white' }, true);
+    useGame.setState({ orientation: 'black' });
+    setup();
+    play('d8', 'h4');
+    expect(screen.queryByText('Schack!')).not.toBeInTheDocument();
+  });
+});
