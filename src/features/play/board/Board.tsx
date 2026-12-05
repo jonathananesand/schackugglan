@@ -1,11 +1,25 @@
 import { Chessground } from 'chessground';
 import type { Api } from 'chessground/api';
+import type { DrawBrushes, DrawShape } from 'chessground/draw';
 import type { Key } from 'chessground/types';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { positionInfo } from '../../../chess/moves';
 import 'chessground/assets/chessground.base.css';
 import 'chessground/assets/chessground.cburnett.css';
 import './board.css';
+
+/**
+ * What to point out on the board for a hint, in squares ('e4') and a move, not in chessground's
+ * words. Each square is ringed twice (dark, then yellow) so it shows on both colours of square
+ * without red, and a move also gets an arrow. Nothing else about the board changes: the child can
+ * still pick any piece.
+ */
+export interface BoardMarks {
+  /** Squares to look at. */
+  squares?: readonly string[];
+  /** A move to try: both its squares are ringed and an arrow goes from the first to the second. */
+  move?: readonly [from: string, to: string];
+}
 
 export interface BoardProps {
   fen: string;
@@ -13,6 +27,8 @@ export interface BoardProps {
   /** Who may move pieces on this board. 'none' locks it (game over, or the engine is thinking). */
   movableColor: 'white' | 'black' | 'both' | 'none';
   lastMove?: readonly [string, string];
+  /** Hints to show on the board. Cleared by leaving it out. */
+  marks?: BoardMarks;
   /** Called after the player moves a piece. The parent decides what is legal and updates `fen`. */
   onMove: (from: string, to: string) => void;
   /** Accessible name for the board. */
@@ -31,6 +47,7 @@ export function Board({
   orientation,
   movableColor,
   lastMove,
+  marks,
   onMove,
   label,
   className,
@@ -48,7 +65,14 @@ export function Board({
     const board = Chessground(host.current, {
       coordinates: true,
       disableContextMenu: true,
-      drawable: { enabled: false },
+      // Nothing to draw by hand. The arrow of a hint is `currentColor`, the text colour (see
+      // board.css), so it is a token and not a colour written here.
+      drawable: {
+        enabled: false,
+        brushes: {
+          hint: { key: 'hint', color: 'currentColor', opacity: 1, lineWidth: 12 },
+        } as unknown as DrawBrushes, // chessground adds this one to its own brushes
+      },
       premovable: { enabled: false },
       draggable: { showGhost: true },
       highlight: { lastMove: true, check: true },
@@ -81,6 +105,18 @@ export function Board({
       },
     });
   }, [fen, orientation, movableColor, lastMove]);
+
+  // By their content, so a new object with the same squares does not redraw.
+  const marked = useMemo(() => JSON.stringify(marks ?? {}), [marks]);
+  useEffect(() => {
+    const { squares = [], move } = JSON.parse(marked) as BoardMarks;
+    const rings = new Map<Key, string>();
+    for (const square of [...squares, ...(move ?? [])]) rings.set(square as Key, 'hint-square');
+    const arrow: DrawShape[] = move
+      ? [{ orig: move[0] as Key, dest: move[1] as Key, brush: 'hint', modifiers: { hilite: true } }]
+      : [];
+    api.current?.set({ highlight: { custom: rings }, drawable: { autoShapes: arrow } });
+  }, [marked]);
 
   // The wrapper leaves room on the left and bottom for the coordinates, which chessground draws
   // outside the board. The host inside it is the square board. The wrapper clips, because WebKit

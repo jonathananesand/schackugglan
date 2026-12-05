@@ -145,3 +145,26 @@ describe('a game having been started', () => {
     expect(useGame.getState().started).toBe(true);
   });
 });
+
+describe('game store: Ugglan hjälper mig', () => {
+  it('is off unless a game is started with it on', () => {
+    expect(useGame.getInitialState().owlHelps).toBe(false);
+    game().newGame();
+    expect(game().owlHelps).toBe(false);
+    game().newGame(null, { owlHelps: true });
+    expect(game().owlHelps).toBe(true);
+  });
+
+  it('is decided by every new game, so the next game does not inherit it', () => {
+    game().newGame({ plays: 'black', level: 2 }, { owlHelps: true });
+    expect(game().owlHelps).toBe(true);
+    game().newGame({ plays: 'black', level: 2 });
+    expect(game().owlHelps).toBe(false);
+  });
+
+  it('stays on when the computer is swapped for a friend mid-game', () => {
+    game().newGame({ plays: 'black', level: 2 }, { owlHelps: true });
+    game().playWithFriend();
+    expect(game().owlHelps).toBe(true);
+  });
+});

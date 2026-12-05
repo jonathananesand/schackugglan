@@ -19,6 +19,7 @@ Use **`chessground` 9.2.1** (the board of lichess.org) behind one React componen
 - `positionInfo(fen)` in `src/chess/moves.ts` supplies whose turn it is, whether the king is in check, and every legal destination.
 - Free moves, premoves, drawing arrows by right-click and the context menu are off. Animation is off when the system asks for reduced motion.
 - Colors come from our tokens (`board.css`). Legal moves are dots, captures are rings (not color alone). A king in check gets an amber glow, **not red**, which would read as "wrong" to a young child.
+- Hints (T19): `Board` takes `marks?: { squares?: string[]; move?: [from, to] }`, in squares and not in chessground's words. Squares get the `hint-square` class through `highlight.custom` (a dark ring and a yellow ring, `board.css`); a move gets the same rings on both squares plus one arrow (`drawable.autoShapes`, brush `hint`, drawn in the text colour with chessground's white edge). Free drawing by hand stays off.
 - Coordinates sit outside the board (chessground's own layout) in room the wrapper leaves on the left and bottom.
 - The board code is lazy-loaded with its route, so it is not in the entry bundle.
 

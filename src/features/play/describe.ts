@@ -3,9 +3,12 @@ import type { TFunction } from 'i18next';
 
 const side = (color: 'w' | 'b') => (color === 'w' ? 'play.side.white' : 'play.side.black');
 
-/** A full sentence for the screen and for screen readers, e.g. "Vit flyttade bonden från e2 till e4." */
-export function describeMove(t: TFunction, move: Move): string {
-  const params = { side: t(side(move.color)), from: move.from, to: move.to };
+/**
+ * A full sentence for the screen and for screen readers, e.g. "Vit flyttade bonden från e2 till e4."
+ * `who` replaces the colour ("Räven flyttade bonden från e7 till e5.").
+ */
+export function describeMove(t: TFunction, move: Move, who?: string): string {
+  const params = { side: who ?? t(side(move.color)), from: move.from, to: move.to };
   const piece = t(`play.piece.${move.piece}`);
 
   const parts: string[] = [];

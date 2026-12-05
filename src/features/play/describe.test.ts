@@ -54,6 +54,13 @@ describe('describeMove', () => {
     expect(describeMove(t, mate)).toBe('Svart flyttade damen från d8 till h4. Schackmatt.');
   });
 
+  it('names the player instead of the colour when it is given a name', () => {
+    expect(describeMove(t, last(['e4']), 'Räven')).toBe('Räven flyttade bonden från e2 till e4.');
+    expect(describeMove(t, last(['e4', 'd5', 'exd5']), 'Du')).toBe(
+      'Du tog en bonde med bonden på d5.',
+    );
+  });
+
   it('speaks English when asked to', async () => {
     await i18n.changeLanguage('en');
     expect(describeMove(i18n.t.bind(i18n), last(['Nf3']))).toBe(

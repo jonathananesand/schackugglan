@@ -213,7 +213,19 @@
       },
       "tier3": {
         "move": "Want to try this move?"
-      }
+      },
+      "move": "Move {{piece}} from {{from}} to {{to}}."
+    },
+    "tips": {
+      "button": "Hint",
+      "more": "More hints",
+      "close": "Close"
+    },
+    "line": {
+      "start": "The game begins. {{side}} moves first.",
+      "thinking": "{{name}} is thinking …",
+      "hintThinking": "Let me think …",
+      "hintFailed": "I could not think of a hint just now. Press Hint again in a moment!"
     }
   },
   "play": {
