@@ -36,7 +36,15 @@ jobs:
           path: dist
 
   e2e:
+    name: e2e (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
+    # The suite is ~270 short tests, so it gets faster by splitting it over runners, not by tuning
+    # single tests. Playwright balances the shards by test. To change the number of shards, edit the
+    # list below and nothing else.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
     # Microsoft's image already has the browsers and the system libraries they need. Installing
     # those on the runner took between 1 and 10 minutes, depending on the apt mirror. The tag must
     # match the Playwright version in package-lock.json, which the "Check the image" step enforces.
@@ -57,11 +65,14 @@ jobs:
             exit 1
           }
       # Playwright builds the site with the /schackugglan/ base path and serves it with `vite preview`.
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # Also when the run passed: a test that failed once and passed on its retry (reported as
+      # "flaky") leaves its trace in test-results, and that trace is how a flake gets diagnosed.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: ${{ !cancelled() }}
         with:
-          name: playwright-report
+          name: playwright-results-${{ matrix.shard }}
+          retention-days: 7
           path: |
             playwright-report
             test-results

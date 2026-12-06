@@ -202,5 +202,7 @@ describe('getHint, tier 3 over random positions', () => {
       }
     }
     expect(checked).toBeGreaterThan(300);
-  });
+    // About 480 hints over chess.js move generation: ~2s on a laptop, but it went past the default
+    // 5s on a CI runner that was also running every other test file.
+  }, 30_000);
 });

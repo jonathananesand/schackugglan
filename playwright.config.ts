@@ -43,8 +43,9 @@ export default defineConfig({
   webServer: deployedUrl
     ? undefined
     : {
+        // CI type-checks in its own step, so only a local run does it here.
         // Built into its own folder, so the hook never lands in ./dist.
-        command: `npx tsc --noEmit && npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
+        command: `${process.env.CI ? '' : 'npx tsc --noEmit && '}npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
         // The hook lets tests load a finished game. It is not in the build that is deployed.
         env: { VITE_BASE: BASE_PATH, VITE_E2E_HOOKS: '1' },
         url: localUrl,
