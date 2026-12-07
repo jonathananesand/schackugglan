@@ -180,6 +180,30 @@ describe('the form for a new player', () => {
     expect(loadActiveProfileId()).not.toBeNull();
   });
 
+  it('is a fresh, usable form again if the screen stays mounted after a save', async () => {
+    // Two routes that show the same screen keep one instance of it, as a slow device does when
+    // it goes "/profiles/new" -> "/" -> "/profiles/new" before it has drawn "/".
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/profiles/new']}>
+        <Routes>
+          <Route path="/" element={<CreateProfile />} />
+          <Route path="/profiles/new" element={<CreateProfile />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await user.type(await screen.findByLabelText('Vad heter du?'), 'Astrid');
+    await user.click(screen.getByRole('button', { name: 'Klart' }));
+    await waitFor(() => expect(useProfiles.getState().profiles).toHaveLength(1));
+
+    const name = screen.getByLabelText('Vad heter du?');
+    await waitFor(() => expect(name).toHaveValue(''));
+    await user.type(name, 'Olle');
+    await user.click(screen.getByRole('radio', { name: 'groda' }));
+    await user.click(screen.getByRole('button', { name: 'Klart' }));
+    await waitFor(() => expect(useProfiles.getState().profiles).toHaveLength(2));
+  });
+
   it('lets a child type as many emoji as the store allows, and no more', async () => {
     const user = userEvent.setup();
     renderAt('/profiles/new');

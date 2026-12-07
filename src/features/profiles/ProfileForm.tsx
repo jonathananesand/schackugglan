@@ -20,21 +20,34 @@ export interface ProfileFields {
  * "Klart" does is up to `save`, which answers with a result like the store's. Whatever else the
  * screen has (the delete section of the edit screen) goes in `children`, under the form.
  */
-export function ProfileForm({
-  title,
-  back,
-  initial,
-  save,
-  onSaved,
-  children,
-}: {
+export function ProfileForm(props: ProfileFormProps) {
+  // A saved form starts over: empty fields, not saving. `saving` stays true after a save so that a
+  // second tap on "Klart" cannot make a duplicate while the screen changes, and that is only right
+  // if the screen really does go away. When the route does not remount it (two navigations drawn
+  // as one, or two routes that show the same screen), the old form would stay stuck and disabled.
+  const [round, setRound] = useState(0);
+  return (
+    <FilledForm
+      key={round}
+      {...props}
+      onSaved={() => {
+        setRound((value) => value + 1);
+        props.onSaved();
+      }}
+    />
+  );
+}
+
+interface ProfileFormProps {
   title: string;
   back: string;
   initial: ProfileFields;
   save: (fields: ProfileFields) => Promise<{ ok: true } | { ok: false; reason: string }>;
   onSaved: () => void;
   children?: ReactNode;
-}) {
+}
+
+function FilledForm({ title, back, initial, save, onSaved, children }: ProfileFormProps) {
   const { t } = useTranslation();
   const [name, setName] = useState(initial.name);
   const [animal, setAnimal] = useState<AvatarAnimal>(initial.animal);
