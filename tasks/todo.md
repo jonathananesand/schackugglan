@@ -412,7 +412,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:** one per finished stage (every lesson of the stage done, any stars) plus a few cheerful specials. Nothing is ever lost, no comparison between profiles, no "you are missing a sticker" language. Branch `slice-3`, one PR, stacked on `open-lessons`. Swedish text is reviewed by the user per batch, as in Slice 2. Every accepted-move set is checked by the validator and, as in Slice 2, by a script that lists all legal moves.
 
-- [x] **T31: Goals for Stage 3** (M, TDD)
+- [x] **T31: Goals for Stage 3** (M, TDD) — done 2026-12-10. Stage 3 goals `captureBest`, `fork`, `pinOrSkewer`: detectors in `src/chess/detectors/`, checks in `scripts/goals-stage3.ts`.
   - Done 2026-12-10. Detectors in `src/chess/detectors/` (`best-capture.ts`, `fork.ts`, `pin-skewer.ts`, each with a test), validator side in `scripts/goals-stage3.ts` (tests in `scripts/validate-stage3-goals.test.ts`), fixture lesson `fixtureMaterialLesson`. Decisions: `captureBest` counts the exchange on the capture's own square (the opponent may stop recapturing), accepts all ties, and needs the best capture to win more than 0 (an equal trade has no answer). `fork` needs two or more targets that are worth more than the forker or have no legal recapture (the king counts), the forker must not be takeable for free, and every such move must be accepted. `pinOrSkewer` is a bishop, rook or queen lined up with two enemy pieces of different value (pin: the one behind is worth more; skewer: the one in front is), safe from a free capture, every such move accepted. Piece values are taught in the prompt text only, no answer UI.
   - New goals in `src/content/types.ts` and `scripts/validate-lessons.ts`, each with validator tests (accepts good fixtures, rejects each kind of bad one): `captureBest` (the capture that wins the most material by piece value 1/3/3/5/9, ties all accepted, for "which capture wins more" and "good trade"), `fork` (every accepted move attacks two or more enemy pieces that are each worth more than the forker or undefended, and the forker cannot simply be taken for free), `pinOrSkewer` (the accepted move lines up two enemy pieces on a line with the king or a more valuable piece behind). Also decide how piece values are taught: a prompt only, no new answer UI.
   - Acceptance: `validate:lessons` rejects a fork that loses the forking piece, a capture that is not the best, and a missing accepted move. Fixture lesson covers every new goal.
@@ -420,46 +420,46 @@ Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:**
   - Depends on: T24
   - Files: `src/content/types.ts`, `src/content/fixtures.ts`, `scripts/validate-lessons.ts`, tests
 
-- [ ] **T32: Goals for Stage 4** (M, TDD)
+- [x] **T32: Goals for Stage 4** (M, TDD) — done 2026-12-10. Stage 4 goals `parryThreat`, `defendMate`, `mateIn2` (also accepts a mate in 1): `scripts/goals-stage4.ts`, detectors `threats.ts`, `mate-in-two.ts`.
   - New goals: `parryThreat` (the opponent threatens something real in the start position: a free capture or mate in 1; after every accepted move the threat is gone and no new one is created; every such move is accepted), `mateIn2` (first move only: every accepted first move forces mate in 2 against every reply, found by a small search in the validator; the runner accepts the first move and does not ask for the second), `defendMate` (the opponent threatens mate in 1, accepted = the moves that stop it). Reuse `escapeAttack` where it already fits.
   - Acceptance: as T31, and the search is fast enough that `validate:lessons` stays under a few seconds in CI.
   - Verify: `npm test -- scripts`, `npm run validate:lessons`.
   - Depends on: T24
   - Files: as T31 (the goals file is shared with T31: merge carefully)
 
-- [ ] **T33: Content: Stage 3, winning material** (two batches of 4–5 lessons) (M each)
+- [x] **T33: Content: Stage 3, winning material** (two batches of 4–5 lessons) (M each) — done 2026-12-10. Stage 3: 9 lessons, 46 exercises, `stage3` (texts reviewed: open). Also fixed `Board.tsx` ignoring taps after the board moved (chessground bounds cache). One kid completing each batch is still open.
   - Piece values, good and bad trades, fork (knight first, then queen and pawn), pin, skewer. About 5 exercises per lesson, short sentences, a mix of White and Black to move. Registered in `stages.ts` and `stage-ids.ts`; texts under `lessons.stage3.*` in `sv.json` and `en.json`; one file per topic in `src/content/stage3/`, with a shape and accepted-set test like `stage2.test.ts`.
   - Acceptance per batch: validator passes, answer sets checked against all legal moves, user reviewed the Swedish text, one kid completed the batch.
   - Depends on: T31
   - Files: `src/content/stage3/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T34: Content: Stage 4, defend and look ahead** (two batches of 3–4 lessons) (M each)
+- [x] **T34: Content: Stage 4, defend and look ahead** (two batches of 3–4 lessons) (M each) — done 2026-12-10. Stage 4: 8 lessons, 40 exercises, `stage4`. Text review and one kid per batch still open.
   - "What does my opponent threaten?", defend against mate in 1, parry a threat, mate in 2 (first move). Same files and acceptance as T33 under `stage4`.
   - Depends on: T32 (and T33 for the shared registration; the lessons themselves are independent)
   - Files: `src/content/stage4/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T35: Sticker storage and earning rules** (M, TDD) — **ask-first item: IndexedDB schema change, approved by choosing this slice**
+- [x] **T35: Sticker storage and earning rules** (M, TDD) — **ask-first item: IndexedDB schema change, approved by choosing this slice** — done 2026-12-10. migration v3 `stickers`, rules in `src/features/stickers/earned.ts`.
   - Migration v3: store `stickers`, one record per profile and sticker, keyed `[profileId, stickerId]`, with a `profileId` index, `earnedAt`. Repo functions like `progress-repo.ts`, a Zustand store like `progress-store.ts`. A pure `earned(stages, done, ...)` that returns the sticker ids a profile has the right to: stage sticker `stage-<id>` when every lesson of that stage is done; specials `first-lesson`, `first-three-stars`, `first-game` (a game against the computer was finished, whatever the result), `all-stars-stage` (three stars on every lesson of one stage). Awarding is idempotent and never takes one back. Deleting a profile removes its stickers.
   - Acceptance: migration v2→v3 test keeps profiles, games and progress intact. Rules unit tested, including a stage with no lessons yet and a lesson id that is no longer on the path.
   - Verify: unit tests.
   - Depends on: T26
   - Files: `src/storage/schema.ts`, `migrations.ts`, `stickers-repo.ts`, `src/features/stickers/earned.ts`, `stickers-store.ts`, tests
 
-- [ ] **T36: Sticker artwork** (M)
+- [x] **T36: Sticker artwork** (M) — done 2026-12-10. 11 stickers in `src/assets/stickers/` (the user reviews the art and the names).
   - One flat sticker per stage (all seven, so Slice 4 needs no art) plus the four specials, drawn as SVG in the owl style of `docs/decisions/0003-brand-identity.md` (palette, one radius scale, no gradients), under `src/assets/stickers/`. Each with a Swedish and English name (`stickers.<id>.name`). The user reviews the art.
   - Acceptance: 11 SVGs, legible at 96 px and at 360 px width, contrast of any text at least 4.5:1, decorative `aria-hidden` with the name as text.
   - Verify: a rendered sheet checked in Chrome DevTools emulation.
   - Depends on: none (parallel with everything)
   - Files: `src/assets/stickers/*`, i18n files
 
-- [ ] **T37: Sticker book and earning moment** (M)
+- [x] **T37: Sticker book and earning moment** (M) — done 2026-12-10. sticker book `#/stickers`, hub card, earning moment on the lesson end screen.
   - A sticker book screen `#/stickers` for the playing profile: earned stickers in colour, the rest as plain outlines with no "locked" or "missing" wording (the title of an unearned sticker is shown as a question mark). A card on the hub next to Lektioner. When a lesson is finished and earns a sticker, the lesson end screen shows it with the owl `hurra`; reduced motion respected. A finished game awards `first-game`.
   - Acceptance: no comparison between profiles, all text via i18n, loading, error and empty states, axe clean, tap targets 48px, fits 360px.
   - Verify: component tests, Playwright (finish a lesson, get the sticker, reload, still there, other profile has none), axe.
   - Depends on: T35, T36
   - Files: `src/features/stickers/*`, `src/features/lessons/LessonRunner.tsx`, `src/app/HomePage.tsx`, router, `e2e/stickers.spec.ts`
 
-- [ ] **T43: Opponent stickers** (M, TDD) — added 2026-12-10 at a kid's request
+- [x] **T43: Opponent stickers** (M, TDD) — added 2026-12-10 at a kid's request — done 2026-12-10. five opponent stickers `beat-level-1..5`, awarded by `useAwardGameStickers` (a win against the computer only).
   - Five more stickers, one per opponent level, awarded when the kid **wins** a game against that level (ids `beat-level-1` to `beat-level-5`, animals Mus, Kanin, Räv, Björn, Lejon as in `play.level.*`). Rules decided with the user: only a win counts (not a draw, not a game for two); the colour played, "Ugglan hjälper mig" and takebacks do not matter; beating a higher level does not give the lower ones; the sticker is never taken away. Unearned ones are the same "?" outline as the others, never "locked"/"missing" words, and the owl and text are cheerful ("Du slog Lejonet!"), a not-yet-earned Lejon must read as "not yet", never as a failure.
   - Needs: the ids and rules (`sticker-ids.ts`, `earned.ts`: a new fact `levelsBeaten`), five animal SVGs (same flat style as T36, a contact sheet outside the repo to look at), names `stickers.<id>.name` in sv and en, the award on game end (extend `useAwardFirstGame`, which already awards `first-game` from `GameScreen`; it must know the level and the result) and a celebration when a game ends with a new sticker (a short line under the result, no layout change that hides the result), the sticker book showing 16 stickers, counts "n av 16". No schema change (the sticker store already keys on any id).
   - Acceptance: unit tests for the rule and the award (win vs draw vs loss vs two players vs each level), the book at 360px with 16 stickers, axe clean, a Playwright test that beats the level 1 opponent (see how `e2e/engine-play.spec.ts` or `result.spec.ts` get a won game quickly, for example a fake engine or a set position) and finds the sticker in the book.
