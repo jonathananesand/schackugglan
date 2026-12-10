@@ -471,6 +471,82 @@
         "p6": "Give mate in one move."
       }
     },
+    "stage3": {
+      "title": "Win pieces",
+      "l01": {
+        "title": "What pieces are worth",
+        "p1": "Pieces are worth different amounts: pawn 1, knight 3, bishop 3, rook 5, queen 9. Take the piece that is worth the most.",
+        "p2": "You are playing Black. Take the piece that is worth the most.",
+        "p3": "The knight can take two pieces. Take the one that is worth the most.",
+        "p4": "The queen can take three pieces. Take the one that is worth the most.",
+        "p5": "You are playing Black. The pawn can take two pieces. Take the one that is worth the most."
+      },
+      "l02": {
+        "title": "Protected or not?",
+        "p1": "A protected piece can be taken back. Take what wins the most.",
+        "p2": "One of the rooks is protected. Take what wins the most.",
+        "p3": "The queen is protected, but it is worth 9 and your knight only 3. Take what wins the most.",
+        "p4": "You are playing Black. Both pieces are protected. Take what wins the most.",
+        "p5": "A pawn can take the queen, even if the queen is protected. Take what wins the most."
+      },
+      "l03": {
+        "title": "Good trades",
+        "p1": "A trade is good when you take more than you give. A pawn for a knight is good. Take what wins the most.",
+        "p2": "A knight for a rook is a good trade. Take what wins the most.",
+        "p3": "You are playing Black. A bishop for a rook is a good trade. Take what wins the most.",
+        "p4": "A rook for a queen is a very good trade. Take what wins the most.",
+        "p5": "You are playing Black. Count what you take and what you give. Take what wins the most."
+      },
+      "l04": {
+        "title": "Bad trades",
+        "p1": "A trade is bad when you give more than you take. Take what wins something.",
+        "p2": "You are playing Black. A rook for a bishop is a bad trade. Take what wins something.",
+        "p3": "A rook for a pawn is a bad trade. Take what wins something.",
+        "p4": "You are playing Black. A queen for a bishop is a bad trade. Take what wins something.",
+        "p5": "A bishop for a bishop is an even trade: nobody wins anything. Take what wins something."
+      },
+      "l05": {
+        "title": "Fork with the knight",
+        "p1": "A fork is a move where one piece attacks two pieces at once. Make a fork with the knight.",
+        "p2": "The knight can attack both the king and the queen. Make a fork.",
+        "p3": "Attack both rooks with the knight. That is a fork.",
+        "p4": "You are playing Black. Make a fork with the knight.",
+        "p5": "Attack both the queen and the rook with the knight."
+      },
+      "l06": {
+        "title": "Fork with the queen and the pawn",
+        "p1": "The queen can make a fork too. Attack both the king and the rook.",
+        "p2": "You are playing Black. Make a fork with the queen.",
+        "p3": "Attack two pieces with the queen. There are two ways.",
+        "p4": "Even a pawn can make a fork! Attack both knights.",
+        "p5": "You are playing Black. Attack both knights with the pawn."
+      },
+      "l07": {
+        "title": "Pin",
+        "p1": "To pin a piece means it does not dare to move. A bigger piece stands behind it. Pin the knight with the bishop.",
+        "p2": "Pin the bishop with the rook. The king stands behind the bishop.",
+        "p3": "Pin the knight with the bishop. The queen stands behind the knight.",
+        "p4": "You are playing Black. Pin the knight with the bishop.",
+        "p5": "The rook can pin the bishop to the king. Find the move."
+      },
+      "l08": {
+        "title": "Skewer",
+        "p1": "A skewer: you attack the king, and a piece stands behind it. The king must move, and you take the piece behind. Give check with the rook.",
+        "p2": "Give check with the bishop. The king moves, and you take the queen.",
+        "p3": "You are playing Black. Give check with the rook. Then you take the queen.",
+        "p4": "Give check with the queen. Then you take the rook.",
+        "p5": "You are playing Black. Give check with the bishop. Then you take the rook."
+      },
+      "l09": {
+        "title": "Practice winning pieces",
+        "p1": "Take the trade that wins the most.",
+        "p2": "Make a fork with the pawn.",
+        "p3": "You are playing Black. Find the fork with the knight.",
+        "p4": "Give check so that you can take the queen. Find the skewer.",
+        "p5": "You are playing Black. Pin the knight to the queen.",
+        "p6": "You are playing Black. Take what wins the most."
+      }
+    },
     "stage4": {
       "title": "Defend and look ahead",
       "l01": {
