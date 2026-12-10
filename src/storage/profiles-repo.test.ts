@@ -73,8 +73,8 @@ describe('profiles', () => {
     const tx = db.transaction(['games', 'progress'], 'readwrite');
     tx.objectStore('games').put({ profileId: first.id, fen: 'x' });
     tx.objectStore('games').put({ profileId: second.id, fen: 'y' });
-    tx.objectStore('progress').put({ profileId: first.id });
-    tx.objectStore('progress').put({ profileId: second.id });
+    tx.objectStore('progress').put({ profileId: first.id, lessonId: 'a', stars: 3 });
+    tx.objectStore('progress').put({ profileId: second.id, lessonId: 'a', stars: 1 });
     await new Promise((resolve) => (tx.oncomplete = resolve));
 
     await deleteProfile(db, first.id);
@@ -84,6 +84,6 @@ describe('profiles', () => {
     const progress = read.objectStore('progress').getAll();
     await new Promise((resolve) => (read.oncomplete = resolve));
     expect(games.result).toEqual([expect.objectContaining({ profileId: second.id })]);
-    expect(progress.result).toEqual([{ profileId: second.id }]);
+    expect(progress.result).toEqual([{ profileId: second.id, lessonId: 'a', stars: 1 }]);
   });
 });

@@ -53,7 +53,10 @@ export function deleteProfile(db: IDBDatabase, id: number): Promise<void> {
     'readwrite',
     async (tx) => {
       tx.objectStore(profiles).delete(id);
-      tx.objectStore(STORES.progress).delete(id);
+      const progress = tx.objectStore(STORES.progress);
+      for (const key of await promisify(progress.index('profileId').getAllKeys(id))) {
+        progress.delete(key);
+      }
       // A few records at most, so reading the keys is simpler than a key range.
       const prefix = profileSettingPrefix(id);
       const settings = tx.objectStore(STORES.settings);

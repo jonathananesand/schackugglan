@@ -365,8 +365,9 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T24, T19
   - Files: `src/features/lessons/LessonRunner.tsx`, `lesson-state.ts`, `e2e/lesson.spec.ts`
 
-- [ ] **T26: Progress path, stars and unlock rules** (M)
-  - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, parent unlock override, per-profile progress persisted (storage migration v2).
+- [x] **T26: Progress path, stars and unlock rules** (M)
+  - Done (parent unlock override left out: it needs the parent gate T10): T28 registers content by filling `stages` in `src/content/stages.ts` (each `Stage` has `titleKey` and `lessons`); the path, the hub card and the routes follow by themselves, and the fixture stage then disappears from dev and e2e, so point `e2e/progress.spec.ts` at a real lesson. The placement check writes `saveLessonProgress(db, profileId, lessonId, 0)` for every lesson of the stages it skips (0 stars = done without stars: unlocks the next stage, shows "Klar"), or `useProgress.getState().complete(profileId, lessonId, 0)` from a screen. Stars rule is in `unlock.ts`: 3 for no slip, 2 for one, 1 for completing with more.
+  - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, per-profile progress persisted (storage migration v2).
   - Acceptance: unlock logic unit tested. Migration v1→v2 test passes with existing profiles intact. No comparison between profiles anywhere.
   - Verify: unit tests, Playwright (finish a lesson, see star, reload).
   - Depends on: T25, T8

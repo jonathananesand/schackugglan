@@ -1,4 +1,4 @@
-import type { Lesson } from './types';
+import type { Lesson, Stage } from './types';
 
 /**
  * A tiny valid lesson, one exercise per goal type. Test data only, not real content: the texts
@@ -51,10 +51,18 @@ export const fixtureLesson: Lesson = {
   ],
 };
 
+/** The fixture lesson as the only stage of a path, for the dev server and the browser tests. */
+export const fixtureStage: Stage = {
+  id: 'fixture-stage',
+  titleKey: 'fixture.stage',
+  lessons: [fixtureLesson],
+};
+
 /** Swedish and English texts for every key the fixture uses. */
 export const fixtureTranslations = {
   sv: {
     fixture: {
+      stage: 'Teststeg',
       title: 'Testlektion',
       find: 'Flytta en bonde.',
       capture: 'Ta pjäsen.',
@@ -65,6 +73,7 @@ export const fixtureTranslations = {
   },
   en: {
     fixture: {
+      stage: 'Test stage',
       title: 'Test lesson',
       find: 'Move a pawn.',
       capture: 'Take the piece.',

@@ -296,6 +296,25 @@
     },
     "takeBack": "Undo"
   },
+  "path": {
+    "title": "Lessons",
+    "loading": "Getting your lessons",
+    "empty": {
+      "title": "Lessons are coming soon",
+      "body": "The owl is getting them ready. Play a game in the meantime!",
+      "play": "Play"
+    },
+    "locked": "Opens when you have finished the step before.",
+    "lockedLabel": "Locked",
+    "next": "Your turn",
+    "doneNoStars": "Done",
+    "stars": "{{earned}} of {{max}} stars",
+    "noProfile": {
+      "body": "Choose who is playing, and your stars are kept.",
+      "action": "Choose player"
+    },
+    "unsaved": "Your stars cannot be saved right now. You can still carry on."
+  },
   "lessons": {
     "progress": "Exercise {{current}} of {{total}}",
     "tryAgain": "Try again!",

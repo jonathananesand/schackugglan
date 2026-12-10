@@ -17,6 +17,10 @@ const LessonScreen = lazy(() =>
   import('../features/lessons/LessonScreen').then((m) => ({ default: m.LessonScreen })),
 );
 
+const ProgressPath = lazy(() =>
+  import('../features/lessons/ProgressPath').then((m) => ({ default: m.ProgressPath })),
+);
+
 const ProfilePicker = lazy(() =>
   import('../features/profiles/ProfilePicker').then((m) => ({ default: m.ProfilePicker })),
 );
@@ -55,6 +59,14 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <SetupScreen />
+            </Suspense>
+          }
+        />
+        <Route
+          path="lessons"
+          element={
+            <Suspense fallback={null}>
+              <ProgressPath />
             </Suspense>
           }
         />

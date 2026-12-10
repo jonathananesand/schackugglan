@@ -7,7 +7,7 @@ import { STORES } from './schema';
  */
 export type Migration = (db: IDBDatabase, tx: IDBTransaction) => void;
 
-/** Keyed by the version each one produces. Version 2 and later are added here, never edited. */
+/** Keyed by the version each one produces. A new version is added here, an old one is never edited. */
 export type Migrations = Readonly<Record<number, Migration>>;
 
 /**
@@ -23,7 +23,18 @@ const toV1: Migration = (db) => {
   db.createObjectStore(STORES.progress, { keyPath: 'profileId' });
 };
 
-export const MIGRATIONS: Migrations = { 1: toV1 };
+/**
+ * v1 to v2: `progress` becomes one record per profile and lesson, `[profileId, lessonId]`, with an
+ * index on `profileId` to read one profile's lessons. Nothing wrote to the v1 placeholder (one
+ * record per profile), so it is replaced; profiles, settings and games are not touched.
+ */
+const toV2: Migration = (db) => {
+  db.deleteObjectStore(STORES.progress);
+  const progress = db.createObjectStore(STORES.progress, { keyPath: ['profileId', 'lessonId'] });
+  progress.createIndex('profileId', 'profileId');
+};
+
+export const MIGRATIONS: Migrations = { 1: toV1, 2: toV2 };
 
 /** Runs every migration after `oldVersion` up to and including `newVersion`, in order. */
 export function runMigrations(

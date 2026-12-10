@@ -2,6 +2,7 @@ import { cx } from './cx';
 import angra from '../assets/brand/icons/angra.svg?raw';
 import bock from '../assets/brand/icons/bock.svg?raw';
 import figur from '../assets/brand/icons/figur.svg?raw';
+import las from '../assets/brand/icons/las.svg?raw';
 import lektioner from '../assets/brand/icons/lektioner.svg?raw';
 import penna from '../assets/brand/icons/penna.svg?raw';
 import pilNer from '../assets/brand/icons/pil-ner.svg?raw';
@@ -14,12 +15,13 @@ import tips from '../assets/brand/icons/tips.svg?raw';
 
 // Inlined, not `<img>`, because the icons draw with `currentColor` and an image would not take
 // the text colour. Add an icon to the interface only together with the control that uses it.
-// `angra`, `bock`, `figur`, `penna` and `pil-ner` are not in the supplied set: drawn in the same style (24 px grid,
+// `angra`, `bock`, `figur`, `las`, `penna` and `pil-ner` are not in the supplied set: drawn in the same style (24 px grid,
 // 2 px stroke, round caps and joins; `figur` is a filled silhouette).
 const ICONS = {
   angra,
   bock,
   figur,
+  las,
   lektioner,
   penna,
   'pil-ner': pilNer,

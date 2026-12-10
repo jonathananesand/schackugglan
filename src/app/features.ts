@@ -1,7 +1,14 @@
+import { hasLessonPath } from '../features/lessons/path-stages';
+
 /** Areas of the app that are built but not ready to show. Flip a flag when its screen exists. */
 export interface Features {
   lessons: boolean;
   puzzles: boolean;
 }
 
-export const FEATURES: Features = { lessons: false, puzzles: false };
+/**
+ * The lessons card shows when there is a path to open: once real stages are registered in
+ * `content/stages.ts`, and in the dev server and the browser-test build (fixture stage). The
+ * deployed site has no card until then, rather than a way into an empty screen.
+ */
+export const FEATURES: Features = { lessons: hasLessonPath(), puzzles: false };

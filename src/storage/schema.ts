@@ -3,7 +3,7 @@
  * `migrations.ts` (SPEC: changing the IndexedDB schema is "ask first").
  */
 export const DB_NAME = 'schackugglan';
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 
 export const STORES = {
   profiles: 'profiles',
@@ -23,3 +23,16 @@ export interface Profile {
 
 /** What a caller gives to make a profile. The store adds `id` and `createdAt`. */
 export type NewProfile = Pick<Profile, 'name' | 'animal'>;
+
+/**
+ * One lesson that a profile has completed (a lesson with no record is not done). Stored in
+ * `progress`, one record per profile and lesson, keyed `[profileId, lessonId]`.
+ */
+export interface ProgressRecord {
+  profileId: number;
+  lessonId: string;
+  /** The best result so far: 1 to 3 stars, or 0 for a lesson counted as done without stars (skipped by the placement check). */
+  stars: number;
+  /** When it was first completed. */
+  completedAt: number;
+}

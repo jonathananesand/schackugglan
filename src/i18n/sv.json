@@ -296,6 +296,25 @@
     },
     "takeBack": "Ångra"
   },
+  "path": {
+    "title": "Lektioner",
+    "loading": "Hämtar dina lektioner",
+    "empty": {
+      "title": "Lektionerna kommer snart",
+      "body": "Ugglan förbereder dem. Spela ett parti under tiden!",
+      "play": "Spela"
+    },
+    "locked": "Öppnas när du har klarat steget före.",
+    "lockedLabel": "Låst",
+    "next": "Din tur",
+    "doneNoStars": "Klar",
+    "stars": "{{earned}} av {{max}} stjärnor",
+    "noProfile": {
+      "body": "Välj vem som spelar, så sparas dina stjärnor.",
+      "action": "Välj spelare"
+    },
+    "unsaved": "Dina stjärnor kan inte sparas just nu. Du kan ändå fortsätta."
+  },
   "lessons": {
     "progress": "Uppgift {{current}} av {{total}}",
     "tryAgain": "Försök igen!",

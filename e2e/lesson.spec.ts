@@ -111,7 +111,7 @@ test.describe('the fixture lesson', () => {
     await expect(page.getByText('Du klarade 5 av 5 på första försöket.')).toBeVisible();
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Klart' }).click();
-    await expect(page).toHaveURL(/#\/$/);
+    await expect(page).toHaveURL(/#\/lessons$/);
   });
 
   test('a lesson with a second try or two is not completed, and can be done again', async ({

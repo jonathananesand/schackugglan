@@ -15,12 +15,16 @@ for (const { name, width, height } of sizes) {
       await page.goto('#/');
     });
 
-    test('shows the owl, the name and only the Spela card', async ({ page }) => {
+    test('shows the owl, the name and the cards that are ready (Spela, and Lektioner where there is a path)', async ({
+      page,
+    }) => {
       await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
       await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
       await expect(page.getByTestId('owl')).toBeVisible();
-      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(1);
-      await expect(page.getByText('Lektioner')).toHaveCount(0);
+      // The deployed site has no lessons yet, so no way into an empty path; the local build has the fixture stage.
+      const lessons = !process.env.E2E_BASE_URL;
+      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(lessons ? 2 : 1);
+      await expect(page.getByText('Lektioner')).toHaveCount(lessons ? 1 : 0);
       await expect(page.getByText('Pussel')).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -37,8 +41,18 @@ for (const { name, width, height } of sizes) {
       await expect(page).toHaveURL(/#\/play\/new$/);
     });
 
-    test('Spela is one card, centred', async ({ page }) => {
-      const box = (await page.getByRole('link', { name: /Spela/ }).boundingBox())!;
+    test('the cards are centred as a group', async ({ page }) => {
+      const boxes = await page
+        .getByRole('navigation')
+        .getByRole('link')
+        .evaluateAll((links) =>
+          links.map(
+            (link) => link.getBoundingClientRect().toJSON() as { x: number; width: number },
+          ),
+        );
+      const left = Math.min(...boxes.map((b) => b.x));
+      const right = Math.max(...boxes.map((b) => b.x + b.width));
+      const box = { x: left, width: right - left };
       expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(2);
     });
   });

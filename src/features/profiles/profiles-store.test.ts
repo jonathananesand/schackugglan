@@ -337,8 +337,8 @@ describe('removing a profile', () => {
     const write = db.transaction(['games', 'progress'], 'readwrite');
     write.objectStore('games').put({ profileId: astrid.id, fen: 'x' });
     write.objectStore('games').put({ profileId: olle.id, fen: 'y' });
-    write.objectStore('progress').put({ profileId: astrid.id });
-    write.objectStore('progress').put({ profileId: olle.id });
+    write.objectStore('progress').put({ profileId: astrid.id, lessonId: 'a', stars: 3 });
+    write.objectStore('progress').put({ profileId: olle.id, lessonId: 'a', stars: 1 });
     await new Promise((resolve) => (write.oncomplete = resolve));
     await store.getState().remove(astrid.id);
     const read = db.transaction(['games', 'progress'], 'readonly');
@@ -346,7 +346,7 @@ describe('removing a profile', () => {
     const progress = read.objectStore('progress').getAll();
     await new Promise((resolve) => (read.oncomplete = resolve));
     expect(games.result).toEqual([expect.objectContaining({ profileId: olle.id })]);
-    expect(progress.result).toEqual([{ profileId: olle.id }]);
+    expect(progress.result).toEqual([{ profileId: olle.id, lessonId: 'a', stars: 1 }]);
   });
 
   it('keeps everything when the database refuses, and says why', async () => {
