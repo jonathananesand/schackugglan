@@ -23,14 +23,12 @@ const realStage: Stage = {
 
 describe('the stages of the path', () => {
   it('has none on the deployed site while no content is registered, so there is no way in', async () => {
-    const { hasLessonPath, pathStages } = await load({ production: true });
-    expect(hasLessonPath()).toBe(false);
+    const { pathStages } = await load({ production: true });
     expect(pathStages()).toEqual([]);
   });
 
   it('is the fixture stage in the dev server while no content is registered', async () => {
-    const { hasLessonPath, pathStages } = await load({ production: false });
-    expect(hasLessonPath()).toBe(true);
+    const { pathStages } = await load({ production: false });
     expect(pathStages().map((stage) => stage.id)).toEqual(['fixture-stage']);
   });
 
@@ -44,8 +42,7 @@ describe('the stages of the path', () => {
   });
 
   it('is the registered stages, and only them, once there is content', async () => {
-    const { hasLessonPath, pathStages } = await load({ production: true, real: [realStage] });
-    expect(hasLessonPath()).toBe(true);
+    const { pathStages } = await load({ production: true, real: [realStage] });
     expect(pathStages()).toEqual([realStage]);
     const dev = await load({ production: false, real: [realStage] });
     expect(dev.pathStages()).toEqual([realStage]);

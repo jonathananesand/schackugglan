@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { hasLessonPath } from '../features/lessons/path-stages';
+import { hasLessonPath } from '../features/lessons/has-lesson-path';
 import { FEATURES } from './features';
 import { HomePage } from './HomePage';
 

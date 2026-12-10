@@ -1,4 +1,4 @@
-import { hasLessonPath } from '../features/lessons/path-stages';
+import { hasLessonPath } from '../features/lessons/has-lesson-path';
 
 /** Areas of the app that are built but not ready to show. Flip a flag when its screen exists. */
 export interface Features {
