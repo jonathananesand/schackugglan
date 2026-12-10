@@ -572,6 +572,21 @@
     },
     "all-stars-stage": {
       "name": "All stars in a chapter"
+    },
+    "beat-level-1": {
+      "name": "You beat the Mouse!"
+    },
+    "beat-level-2": {
+      "name": "You beat the Rabbit!"
+    },
+    "beat-level-3": {
+      "name": "You beat the Fox!"
+    },
+    "beat-level-4": {
+      "name": "You beat the Bear!"
+    },
+    "beat-level-5": {
+      "name": "You beat the Lion!"
     }
   },
   "stickerBook": {
@@ -592,7 +607,8 @@
     "earned": {
       "title_one": "You got a sticker!",
       "title_other": "You got {{count}} stickers!",
-      "see": "See the stickers"
+      "see": "See the stickers",
+      "new": "New sticker!"
     }
   }
 }

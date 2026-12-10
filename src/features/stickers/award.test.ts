@@ -49,6 +49,17 @@ describe('awardEarned', () => {
     expect(useStickers.getState().owned).toEqual([]);
   });
 
+  it('gives the sticker of a level that was beaten, and says it is new only once', async () => {
+    await playing('Astrid');
+    expect(await awardEarned({ finishedGame: true, levelsBeaten: [3] }, stages)).toEqual([
+      'first-game',
+      'beat-level-3',
+    ]);
+    expect(await awardEarned({ finishedGame: true, levelsBeaten: [3] }, stages)).toEqual([]);
+    expect(await awardEarned({ finishedGame: true }, stages)).toEqual([]);
+    expect(useStickers.getState().owned).toEqual(['first-game', 'beat-level-3']);
+  });
+
   it('keeps them for this visit when nobody is playing', async () => {
     await useProfiles.getState().load();
     expect(await awardEarned({ finishedGame: true }, stages)).toEqual(['first-game']);

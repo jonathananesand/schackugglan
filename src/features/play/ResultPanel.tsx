@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 import { Button } from '../../components/Button';
 import { cx } from '../../components/cx';
 import { Icon } from '../../components/Icon';
+import { NewStickers } from '../stickers/NewStickers';
+import type { StickerId } from '../stickers/sticker-ids';
 import { Dots } from './Dots';
 import type { Ending } from './ending';
 import { canTakeBack, useGame } from './game-store';
@@ -14,11 +16,14 @@ import { TakeBackButton } from './TakeBackButton';
 /** The way a game ended, what to learn from it and what to do next. Placed by `ResultView`. */
 export function ResultPanel({
   ending,
+  stickers = [],
   active = true,
   confetti = false,
   className,
 }: {
   ending: Ending;
+  /** The stickers this game has just earned, told under the result. */
+  stickers?: readonly StickerId[];
   /** Whether the win is still being celebrated. Kept by the parent so moving the panel does not restart it. */
   confetti?: boolean;
   /** False while the panel is out of sight: it takes the focus each time it comes back. */
@@ -52,6 +57,7 @@ export function ResultPanel({
         {ending.title}
       </h1>
       <p className="text-lg text-ink-muted">{ending.line}</p>
+      <NewStickers ids={stickers} />
 
       {ending.tip && (
         <div

@@ -572,6 +572,21 @@
     },
     "all-stars-stage": {
       "name": "Alla stjärnor i ett kapitel"
+    },
+    "beat-level-1": {
+      "name": "Du slog Musen!"
+    },
+    "beat-level-2": {
+      "name": "Du slog Kaninen!"
+    },
+    "beat-level-3": {
+      "name": "Du slog Räven!"
+    },
+    "beat-level-4": {
+      "name": "Du slog Björnen!"
+    },
+    "beat-level-5": {
+      "name": "Du slog Lejonet!"
     }
   },
   "stickerBook": {
@@ -592,7 +607,8 @@
     "earned": {
       "title_one": "Du fick ett klistermärke!",
       "title_other": "Du fick {{count}} klistermärken!",
-      "see": "Visa klistermärkena"
+      "see": "Visa klistermärkena",
+      "new": "Nytt klistermärke!"
     }
   }
 }

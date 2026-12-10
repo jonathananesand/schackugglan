@@ -61,7 +61,7 @@ describe('StickerBook', () => {
       expect(card).toHaveTextContent('?');
       expect(card.querySelector('svg')).toBeNull();
     }
-    expect(screen.getByText('2 av 11 klistermärken')).toBeInTheDocument();
+    expect(screen.getByText('2 av 16 klistermärken')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/låst|saknas|locked|missing/i);
   });
 
