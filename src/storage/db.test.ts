@@ -14,7 +14,13 @@ describe('openDb on a device with no database yet (v0 to v1)', () => {
   it('creates the database at the current version with every store', async () => {
     const db = await openDb({ factory });
     expect(db.version).toBe(CURRENT_VERSION);
-    expect([...db.objectStoreNames].sort()).toEqual(['games', 'profiles', 'progress', 'settings']);
+    expect([...db.objectStoreNames].sort()).toEqual([
+      'games',
+      'profiles',
+      'progress',
+      'settings',
+      'stickers',
+    ]);
     db.close();
   });
 });
@@ -58,10 +64,10 @@ describe('storage errors', () => {
     const first = await openDb({ factory });
     const second = await openDb({
       factory,
-      version: 3,
-      migrations: { ...MIGRATIONS, 3: () => {} },
+      version: 4,
+      migrations: { ...MIGRATIONS, 4: () => {} },
     });
-    expect(second.version).toBe(3);
+    expect(second.version).toBe(4);
     expect(await codeOf(listProfiles(first))).toBe('unavailable');
     second.close();
   });
@@ -71,12 +77,12 @@ describe('storage errors', () => {
     await createProfile(v1, { name: 'Astrid', animal: 'fox' });
     v1.close();
     const broken: Migration = (db) => {
-      db.createObjectStore('stickers', { keyPath: 'id' });
+      db.createObjectStore('extras', { keyPath: 'id' });
       throw new Error('bug in the migration');
     };
 
     expect(
-      await codeOf(openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: broken } })),
+      await codeOf(openDb({ factory, version: 4, migrations: { ...MIGRATIONS, 4: broken } })),
     ).toBe('unavailable');
 
     const again = await openDb({ factory });
@@ -86,7 +92,7 @@ describe('storage errors', () => {
   });
 
   it('is unavailable when the data is from a newer version of the app', async () => {
-    (await openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: () => {} } })).close();
+    (await openDb({ factory, version: 4, migrations: { ...MIGRATIONS, 4: () => {} } })).close();
     expect(await codeOf(openDb({ factory }))).toBe('unavailable');
   });
 
@@ -114,10 +120,10 @@ describe('storage errors', () => {
 });
 
 describe('a version bump', () => {
-  // A made-up v3, standing in for whatever the real one will be: a new store, and a field added
+  // A made-up v4, standing in for whatever the real one will be: a new store, and a field added
   // to every profile already saved.
-  const toV3: Migration = (db, tx) => {
-    db.createObjectStore('stickers', { keyPath: 'id' });
+  const toV4: Migration = (db, tx) => {
+    db.createObjectStore('extras', { keyPath: 'id' });
     const profiles = tx.objectStore('profiles');
     profiles.getAll().onsuccess = (event) => {
       for (const profile of (event.target as IDBRequest<Profile[]>).result) {
@@ -132,10 +138,10 @@ describe('a version bump', () => {
     const elof = await createProfile(v1, { name: 'Elof', animal: 'bear' });
     v1.close();
 
-    const v2 = await openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: toV3 } });
+    const v2 = await openDb({ factory, version: 4, migrations: { ...MIGRATIONS, 4: toV4 } });
 
-    expect(v2.version).toBe(3);
-    expect(v2.objectStoreNames.contains('stickers')).toBe(true);
+    expect(v2.version).toBe(4);
+    expect(v2.objectStoreNames.contains('extras')).toBe(true);
     expect(await listProfiles(v2)).toEqual([
       { ...astrid, favouriteColour: 'blue' },
       { ...elof, favouriteColour: 'blue' },
@@ -149,8 +155,8 @@ describe('a version bump', () => {
     const spy = vi.fn();
     const v2 = await openDb({
       factory,
-      version: 3,
-      migrations: { ...MIGRATIONS, 1: spy, 2: spy, 3: toV3 },
+      version: 4,
+      migrations: { ...MIGRATIONS, 1: spy, 2: spy, 3: spy, 4: toV4 },
     });
     expect(spy).not.toHaveBeenCalled();
     v2.close();

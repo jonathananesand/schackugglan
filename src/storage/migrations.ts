@@ -34,7 +34,17 @@ const toV2: Migration = (db) => {
   progress.createIndex('profileId', 'profileId');
 };
 
-export const MIGRATIONS: Migrations = { 1: toV1, 2: toV2 };
+/**
+ * v2 to v3: the new `stickers` store, one record per profile and sticker, `[profileId, stickerId]`,
+ * with an index on `profileId` to read one profile's stickers. Only adds a store: profiles,
+ * settings, games and progress are not touched.
+ */
+const toV3: Migration = (db) => {
+  const stickers = db.createObjectStore(STORES.stickers, { keyPath: ['profileId', 'stickerId'] });
+  stickers.createIndex('profileId', 'profileId');
+};
+
+export const MIGRATIONS: Migrations = { 1: toV1, 2: toV2, 3: toV3 };
 
 /** Runs every migration after `oldVersion` up to and including `newVersion`, in order. */
 export function runMigrations(

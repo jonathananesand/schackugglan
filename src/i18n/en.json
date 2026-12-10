@@ -471,5 +471,40 @@
         "p6": "Give mate in one move."
       }
     }
+  },
+  "stickers": {
+    "stage-stage0": {
+      "name": "Warm-up"
+    },
+    "stage-stage1": {
+      "name": "Safe pieces"
+    },
+    "stage-stage2": {
+      "name": "Check and mate"
+    },
+    "stage-stage3": {
+      "name": "The fork"
+    },
+    "stage-stage4": {
+      "name": "Look ahead"
+    },
+    "stage-stage5": {
+      "name": "The pawn becomes a queen"
+    },
+    "stage-stage6": {
+      "name": "The opening"
+    },
+    "first-lesson": {
+      "name": "First lesson"
+    },
+    "first-three-stars": {
+      "name": "Three stars"
+    },
+    "first-game": {
+      "name": "First game"
+    },
+    "all-stars-stage": {
+      "name": "All stars in a chapter"
+    }
   }
 }

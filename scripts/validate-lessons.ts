@@ -13,13 +13,12 @@ import {
   mateInOne,
   type Side,
 } from '../src/chess/detectors';
-import { mateInTwo } from '../src/chess/detectors/mate-in-two';
-import { mateDefences, parryingMoves, threatsAgainst } from '../src/chess/detectors/threats';
-import type { MoveSquares } from '../src/chess/detectors/types';
 import { stages } from '../src/content/stages';
 import { GOALS, type Exercise, type Stage } from '../src/content/types';
 import en from '../src/i18n/en.json';
 import sv from '../src/i18n/sv.json';
+import { captureBestProblems, forkProblems, pinOrSkewerProblems } from './goals-stage3';
+import { defendMateProblems, mateIn2Problems, parryThreatProblems } from './goals-stage4';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -127,6 +126,16 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       }
       break;
     }
+    // Stage 3 goals (T31), checked in goals-stage3.ts.
+    case 'captureBest':
+      problems.push(...captureBestProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'fork':
+      problems.push(...forkProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'pinOrSkewer':
+      problems.push(...pinOrSkewerProblems(exercise.fen, side, [...accepted]));
+      break;
     case 'stalemateOrMate': {
       for (const move of moves) {
         const after = new Chess(exercise.fen);
@@ -137,85 +146,18 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       }
       break;
     }
+    // Stage 4 goals (T32), checked in goals-stage4.ts.
     case 'parryThreat':
-      problems.push(...parryThreatProblems(exercise.fen, side, game, moves));
+      problems.push(...parryThreatProblems(exercise.fen, side, [...accepted]));
       break;
     case 'defendMate':
-      problems.push(...defendMateProblems(exercise.fen, side, game, moves));
+      problems.push(...defendMateProblems(exercise.fen, side, [...accepted]));
       break;
     case 'mateIn2':
-      problems.push(...mateIn2Problems(exercise.fen, side, moves));
+      problems.push(...mateIn2Problems(exercise.fen, side, [...accepted]));
       break;
   }
   return problems;
-}
-
-// ---- Stage 4 goals (T32): parryThreat, defendMate, mateIn2 ----
-
-/**
- * Problems of an accepted set against the complete set of moves that reach the goal: an accepted
- * move that does not reach it, and a move that reaches it but is not accepted. `notGood` and
- * `notAccepted` build the messages from the move in UCI.
- */
-function setProblems(
-  moves: Move[],
-  good: MoveSquares[],
-  notGood: (uci: string) => string,
-  notAccepted: (uci: string) => string,
-): string[] {
-  const goodSet = new Set(good.map(uciOf));
-  const accepted = new Set(moves.map(uciOf));
-  return [
-    ...[...accepted].filter((uci) => !goodSet.has(uci)).map(notGood),
-    ...[...goodSet].filter((uci) => !accepted.has(uci)).map(notAccepted),
-  ];
-}
-
-const IN_CHECK = 'the side to move is in check, so this is a different exercise (escape the check)';
-
-function parryThreatProblems(fen: string, side: Side, game: Chess, moves: Move[]): string[] {
-  if (game.inCheck()) return [IN_CHECK];
-  const threats = threatsAgainst(fen, side);
-  if (threats.hanging.length === 0 && threats.mates.length === 0) {
-    return ['there is no threat against the side to move, so there is nothing to parry'];
-  }
-  return setProblems(
-    moves,
-    parryingMoves(fen, side),
-    (uci) => {
-      const after = new Chess(fen);
-      after.move(moves.find((move) => uciOf(move) === uci)!);
-      const left = threatsAgainst(after.fen(), side);
-      const reasons = [
-        ...(left.hanging.length > 0 ? ['a piece can still be taken for free'] : []),
-        ...(left.mates.length > 0 ? ['the opponent can still give mate in 1'] : []),
-      ];
-      return `${uci} does not parry the threat: ${reasons.join(' and ')}`;
-    },
-    (uci) => `${uci} parries the threat but is not accepted`,
-  );
-}
-
-function defendMateProblems(fen: string, side: Side, game: Chess, moves: Move[]): string[] {
-  if (game.inCheck()) return [IN_CHECK];
-  if (threatsAgainst(fen, side).mates.length === 0) {
-    return ['the opponent has no mate in 1, so there is no mate to stop'];
-  }
-  return setProblems(
-    moves,
-    mateDefences(fen, side),
-    (uci) => `${uci} does not stop the mate`,
-    (uci) => `${uci} stops the mate but is not accepted`,
-  );
-}
-
-function mateIn2Problems(fen: string, side: Side, moves: Move[]): string[] {
-  return setProblems(
-    moves,
-    mateInTwo(fen, side),
-    (uci) => `${uci} does not force mate in 2`,
-    (uci) => `${uci} forces mate in 2 or sooner but is not accepted`,
-  );
 }
 
 function exerciseProblems(exercise: Exercise): string[] {
