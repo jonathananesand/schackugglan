@@ -230,6 +230,61 @@ describe('validateStages: goals', () => {
   });
 });
 
+describe('validateStages: the promotion piece counts', () => {
+  const mating = { fen: 'k7/2P5/1K6/8/8/8/8/8 w - - 0 1', goal: 'mateIn1' } as const;
+  const checking = { fen: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1', goal: 'giveCheck' } as const;
+  const capturing = { fen: '1n5k/P7/8/8/8/8/8/K7 w - - 0 1', goal: 'captureFree' } as const;
+
+  it('mateIn1 accepts both promotions that mate', () => {
+    expect(problemsWith('fixture-mate', { ...mating, acceptedMoves: ['c7c8q', 'c7c8r'] })).toEqual(
+      [],
+    );
+  });
+
+  it('mateIn1 rejects a promotion that does not mate on the square where another one does', () => {
+    const problems = problemsWith('fixture-mate', {
+      ...mating,
+      acceptedMoves: ['c7c8q', 'c7c8r', 'c7c8n'],
+    });
+    expect(messages(problems).join()).toMatch(/c7c8n.*not mate/);
+  });
+
+  it('mateIn1 rejects a mating promotion that is not accepted', () => {
+    const problems = problemsWith('fixture-mate', { ...mating, acceptedMoves: ['c7c8q'] });
+    expect(messages(problems).join()).toMatch(/c7c8r.*mating move.*not accepted/);
+  });
+
+  it('giveCheck rejects a promotion that does not give check', () => {
+    const problems = problemsWith('fixture-find', {
+      ...checking,
+      acceptedMoves: ['a7a8q', 'a7a8r', 'a7a8n'],
+    });
+    expect(messages(problems).join()).toMatch(/a7a8n.*does not give check/);
+  });
+
+  it('giveCheck rejects a checking promotion that is not accepted', () => {
+    const problems = problemsWith('fixture-find', { ...checking, acceptedMoves: ['a7a8q'] });
+    expect(messages(problems).join()).toMatch(/a7a8r.*gives check.*not accepted/);
+  });
+
+  it('captureFree rejects a promoting capture that is not accepted', () => {
+    const problems = problemsWith('fixture-capture', {
+      ...capturing,
+      acceptedMoves: ['a7b8q', 'a7b8r', 'a7b8b'],
+    });
+    expect(messages(problems).join()).toMatch(/a7b8n.*free capture.*not accepted/);
+  });
+
+  it('captureFree accepts every promotion of the free capture', () => {
+    expect(
+      problemsWith('fixture-capture', {
+        ...capturing,
+        acceptedMoves: ['a7b8q', 'a7b8r', 'a7b8b', 'a7b8n'],
+      }),
+    ).toEqual([]);
+  });
+});
+
 describe('validateStages: texts and ids', () => {
   it('rejects a prompt key missing from the Swedish file', () => {
     const problems = validateStages([stageOf(fixtureLesson)], {

@@ -42,7 +42,8 @@ function hasText(tree: Tree, key: string): boolean {
   return typeof node === 'string' && node.trim() !== '';
 }
 
-function uciOf(move: Move): string {
+/** The move in UCI form, the promotion piece included: e7e8q and e7e8n are different moves. */
+function uciOf(move: Pick<Move, 'from' | 'to' | 'promotion'>): string {
   return `${move.from}${move.to}${move.promotion ?? ''}`;
 }
 
@@ -69,22 +70,19 @@ function loadPosition(fen: string): { game: Chess } | { error: string } {
 function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] {
   const side: Side = game.turn() === 'w' ? 'white' : 'black';
   const problems: string[] = [];
-  const playedBy = (move: Move) => `${move.from}${move.to}`;
-  const acceptedSquares = new Set(moves.map(playedBy));
+  const accepted = new Set(moves.map(uciOf));
   switch (exercise.goal) {
     case 'findMove':
       break;
     case 'captureFree': {
       const free = freeCaptures(exercise.fen, side);
-      const freeSquares = new Set(free.map((move) => `${move.from}${move.to}`));
+      const freeMoves = new Set(free.map(uciOf));
       for (const move of moves) {
-        if (!freeSquares.has(playedBy(move))) {
-          problems.push(`${uciOf(move)} is not a free capture`);
-        }
+        if (!freeMoves.has(uciOf(move))) problems.push(`${uciOf(move)} is not a free capture`);
       }
-      for (const square of freeSquares) {
-        if (!acceptedSquares.has(square)) {
-          problems.push(`${square} is a free capture in this position but is not accepted`);
+      for (const uci of freeMoves) {
+        if (!accepted.has(uci)) {
+          problems.push(`${uci} is a free capture in this position but is not accepted`);
         }
       }
       break;
@@ -103,27 +101,25 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       break;
     }
     case 'giveCheck': {
-      const checks = new Set(
-        checksAvailable(exercise.fen, side).map((move) => `${move.from}${move.to}`),
-      );
+      const checks = new Set(checksAvailable(exercise.fen, side).map(uciOf));
       for (const move of moves) {
-        if (!checks.has(playedBy(move))) problems.push(`${uciOf(move)} does not give check`);
+        if (!checks.has(uciOf(move))) problems.push(`${uciOf(move)} does not give check`);
       }
-      for (const square of checks) {
-        if (!acceptedSquares.has(square)) {
-          problems.push(`${square} gives check in this position but is not accepted`);
+      for (const uci of checks) {
+        if (!accepted.has(uci)) {
+          problems.push(`${uci} gives check in this position but is not accepted`);
         }
       }
       break;
     }
     case 'mateIn1': {
-      const mates = new Set(mateInOne(exercise.fen, side).map((move) => `${move.from}${move.to}`));
+      const mates = new Set(mateInOne(exercise.fen, side).map(uciOf));
       for (const move of moves) {
-        if (!mates.has(playedBy(move))) problems.push(`${uciOf(move)} is not mate`);
+        if (!mates.has(uciOf(move))) problems.push(`${uciOf(move)} is not mate`);
       }
-      for (const square of mates) {
-        if (!acceptedSquares.has(square)) {
-          problems.push(`${square} is a mating move in this position but is not accepted`);
+      for (const uci of mates) {
+        if (!accepted.has(uci)) {
+          problems.push(`${uci} is a mating move in this position but is not accepted`);
         }
       }
       break;
