@@ -3,4 +3,4 @@
  * stages, so that the start screen can tell whether there is a lesson path without loading all the
  * lesson content into the first download. A test (`has-lesson-path.test.ts`) keeps the two equal.
  */
-export const STAGE_IDS = ['stage1', 'stage2'] as const;
+export const STAGE_IDS = ['stage1', 'stage2', 'stage4'] as const;
