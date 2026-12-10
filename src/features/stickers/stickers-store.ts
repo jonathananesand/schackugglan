@@ -25,6 +25,12 @@ export interface StickersState {
    */
   load: (profileId: number | null) => Promise<void>;
   /**
+   * Reads again what is in storage for the profile that is loaded, even if it is loaded already
+   * (a backup restore changes storage under the store). Does nothing if nothing was loaded.
+   * Never rejects.
+   */
+  reload: () => Promise<void>;
+  /**
    * Gives a profile these stickers (ids that are not stickers are ignored). They count at once;
    * the returned promise is done when they are saved (or have failed to: `unsaved`) and answers
    * the ones that are new to this profile, for the caller to celebrate. Awarding again is safe,
@@ -108,6 +114,14 @@ export function createStickersStore({ open = () => openDb() }: StickersDeps = {}
       })();
       loading = { profileId, promise };
       return promise;
+    },
+
+    reload() {
+      const { status, profileId } = get();
+      if (status === 'idle') return Promise.resolve();
+      // As if nothing was loaded: the read replaces what is shown, also what was only in memory.
+      set({ status: 'idle' });
+      return get().load(profileId);
     },
 
     async award(profileId, stickerIds) {

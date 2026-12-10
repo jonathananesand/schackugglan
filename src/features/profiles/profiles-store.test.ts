@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openDb, StorageError } from '../../storage/db';
 import { loadActiveProfileId, saveActiveProfileId } from '../../storage/device-prefs';
-import { deleteProfile, listProfiles } from '../../storage/profiles-repo';
+import { createProfile, deleteProfile, listProfiles } from '../../storage/profiles-repo';
 import { activeProfile, createProfilesStore } from './profiles-store';
 
 let factory: IDBFactory;
@@ -363,5 +363,30 @@ describe('removing a profile', () => {
     const store = createProfilesStore({ open: () => openDb({ factory: null }) });
     await store.getState().load();
     expect(await store.getState().remove(1)).toEqual({ ok: false, reason: 'unavailable' });
+  });
+});
+
+describe('reload', () => {
+  it('reads the profiles again, without going back to "loading", and forgets a player who is gone', async () => {
+    const store = newStore();
+    await store.getState().load();
+    await store.getState().create({ name: 'Astrid', animal: 'katt' });
+    const db = await openFake();
+    await deleteProfile(db, store.getState().profiles[0]!.id);
+    await createProfile(db, { name: 'Olle', animal: 'groda' });
+    db.close();
+
+    const reloading = store.getState().reload();
+    expect(store.getState().status).toBe('ready');
+    await reloading;
+    expect(store.getState().profiles.map((p) => p.name)).toEqual(['Olle']);
+    expect(store.getState().activeId).toBeNull();
+    expect(loadActiveProfileId()).toBeNull();
+  });
+
+  it('loads when nothing was loaded yet', async () => {
+    const store = newStore();
+    await store.getState().reload();
+    expect(store.getState().status).toBe('ready');
   });
 });

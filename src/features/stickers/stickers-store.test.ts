@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDb, StorageError } from '../../storage/db';
-import { listStickers } from '../../storage/stickers-repo';
+import { awardStickers, deleteStickersFor, listStickers } from '../../storage/stickers-repo';
 import { createStickersStore } from './stickers-store';
 
 let factory: IDBFactory;
@@ -213,5 +213,27 @@ describe('the stickers store', () => {
       expect(store.getState().owned).toEqual(['first-game']);
       expect(await listStickers(await open(), 1)).toHaveLength(1);
     });
+  });
+});
+
+describe('reload', () => {
+  it('reads again what is in storage, also when another page or a restore changed it', async () => {
+    const store = createStickersStore({ open });
+    await store.getState().award(1, ['first-lesson']);
+    await deleteStickersFor(await open(), 1);
+    await awardStickers(await open(), 1, ['stage-stage1']);
+    expect(store.getState().owned).toEqual(['first-lesson']);
+    await store.getState().reload();
+    expect(store.getState()).toMatchObject({
+      status: 'ready',
+      owned: ['stage-stage1'],
+      unsaved: false,
+    });
+  });
+
+  it('does nothing before anything was loaded', async () => {
+    const store = createStickersStore({ open });
+    await store.getState().reload();
+    expect(store.getState().status).toBe('idle');
   });
 });

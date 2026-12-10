@@ -716,5 +716,56 @@
       },
       "unavailable": "Nothing is saved here, so there are no stars to remove."
     }
+  },
+  "backup": {
+    "title": "Backup",
+    "body": "Save a copy of all players, stars and stickers as a file. Then they are safe if something goes wrong, or if you change tablet. Nothing is sent anywhere: the file only ends up on this device.",
+    "count": {
+      "players_one": "{{count}} player",
+      "players_other": "{{count}} players",
+      "lessons_one": "{{count}} lesson",
+      "lessons_other": "{{count}} lessons",
+      "stickers_one": "{{count}} sticker",
+      "stickers_other": "{{count}} stickers",
+      "summary": "{{players}}, {{lessons}}, {{stickers}}"
+    },
+    "export": {
+      "action": "Save a copy",
+      "busy": "Making a copy",
+      "done": "Done! The copy was saved as {{file}}. Look in your downloaded files.",
+      "empty": "There are no players to save yet.",
+      "error": "The copy could not be made. Try again."
+    },
+    "import": {
+      "title": "Get a copy back",
+      "body": "Choose a copy that you saved. First you see what is in it. Nothing changes until you have confirmed.",
+      "action": "Choose a copy",
+      "file": "File with a copy",
+      "reading": "Reading the file",
+      "found": "The file has {{summary}}.",
+      "players": "Players: {{names}}.",
+      "skipped_one": "{{count}} thing in the file is not known to this version and is left out.",
+      "skipped_other": "{{count}} things in the file are not known to this version and are left out.",
+      "warning": "Everything on this device is removed and replaced by what is in the file.",
+      "replace": "Replace everything with the copy",
+      "cancel": "Choose another file"
+    },
+    "confirm": {
+      "title": "Replace everything with the copy?",
+      "body": "All players, stars and stickers on this device are removed and replaced by those in the file ({{summary}}). This cannot be undone.",
+      "yes": "Replace everything",
+      "no": "Keep",
+      "error": "The copy could not be loaded. Nothing has changed. Try again."
+    },
+    "done": "Done! The copy is back: {{summary}}.",
+    "problem": {
+      "tooBig": "The file is too big to be a copy from Schackugglan. Nothing has changed.",
+      "empty": "The file is empty or has no players in it. Nothing has changed.",
+      "unreadable": "The file could not be read. Try choosing it again. Nothing has changed.",
+      "notJson": "This is not a copy from Schackugglan. Look for a file called schackugglan-backup that ends in .json. Nothing has changed.",
+      "format": "This is not a copy from Schackugglan. Look for a file called schackugglan-backup that ends in .json. Nothing has changed.",
+      "newer": "The copy was made with a newer version of Schackugglan. Update the app and try again. Nothing has changed.",
+      "invalid": "The file is damaged or incomplete, so it cannot be loaded. Nothing has changed."
+    }
   }
 }

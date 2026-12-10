@@ -84,8 +84,8 @@ test('a quick tap does nothing, a hold and a yes starts this player over, and th
   await expect(page.getByRole('heading', { name: 'Inställningar', level: 1 })).toBeVisible();
   await expect(page.getByText('Olle får börja om från början.')).toBeVisible();
   await expect(page.getByRole('button', { name: /Språk/ })).toBeVisible();
-  // Nothing about the backup yet: T42 fills that place.
-  await expect(page.getByText(/Säkerhetskopia/)).toHaveCount(0);
+  // The backup has its own section (backup.spec.ts).
+  await expect(page.getByRole('heading', { name: 'Säkerhetskopia', level: 2 })).toBeVisible();
   await expectNoAxeViolations(page);
 
   // Olle has the star and the stickers to begin with.
