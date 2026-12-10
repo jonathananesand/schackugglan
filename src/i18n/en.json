@@ -680,6 +680,41 @@
         "p4": "The king can help the pawn become a queen. Find the winning move.",
         "p5": "You play Black. The king helps the pawn. Find the winning move."
       }
+    },
+    "stage6": {
+      "title": "The opening",
+      "l01": {
+        "title": "Take the centre",
+        "p1": "The centre is the four squares in the middle: d4, e4, d5 and e5. Move a pawn to the centre.",
+        "p2": "You are playing Black. Move a pawn to the centre.",
+        "p3": "You already have a pawn in the centre. Move one more pawn there.",
+        "p4": "You are playing Black. Move a pawn to the centre.",
+        "p5": "Move a pawn to the centre. It must not be taken for free."
+      },
+      "l02": {
+        "title": "Bring out your pieces",
+        "p1": "Pieces that stay at home do not help. Bring them out! Move a knight or bishop out. A knight is not happy on the edge.",
+        "p2": "You are playing Black. Bring out a knight or bishop.",
+        "p3": "Bring out a knight or bishop.",
+        "p4": "You are playing Black. Bring out a knight or bishop.",
+        "p5": "You are playing Black. Out with a knight or bishop!"
+      },
+      "l03": {
+        "title": "Castling",
+        "p1": "Castling keeps the king safe. You can castle now: move the king two steps towards the rook.",
+        "p2": "You are playing Black. Castle! Move the king two steps towards the rook.",
+        "p3": "Castle now, so the king is safe.",
+        "p4": "You want to castle, but a piece is in the way. Move that piece.",
+        "p5": "You are playing Black. You want to castle, but a piece is in the way. Move that piece."
+      },
+      "l04": {
+        "title": "New pieces, not the queen",
+        "p1": "The queen is strong, but she can wait. Bring out a knight or bishop.",
+        "p2": "You are playing Black. The queen can wait. Bring out a knight or bishop.",
+        "p3": "Do not bring the queen out too early. Bring out a knight or bishop.",
+        "p4": "Your knight has already moved. Do not move the same piece again. Bring out a new piece.",
+        "p5": "You are playing Black. Your knight has already moved. Bring out a new piece."
+      }
     }
   },
   "stickers": {
@@ -752,6 +787,36 @@
       "title_other": "You got {{count}} stickers!",
       "see": "See the stickers",
       "new": "New sticker!"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "loading": "Loading the settings",
+    "hub": {
+      "title": "Settings",
+      "line": "Language and stars"
+    },
+    "language": {
+      "title": "Language",
+      "body": "Choose the language Schackugglan speaks."
+    },
+    "reset": {
+      "title": "Start over with the stars",
+      "body": "{{name}} starts again from the beginning. All the stars and stickers for {{name}} are removed. Other players keep theirs.",
+      "action": "Start over with the stars",
+      "confirm": {
+        "title": "Start over with the stars?",
+        "body": "All the stars and stickers for {{name}} are removed from this device. This cannot be undone. Other players keep theirs.",
+        "yes": "Start over",
+        "no": "Keep them",
+        "error": "Could not start over. Try again."
+      },
+      "done": "Done! {{name}} has no stars or stickers now.",
+      "noProfile": {
+        "body": "Choose who is playing, and then you can start over with the stars.",
+        "action": "Choose player"
+      },
+      "unavailable": "Nothing is saved here, so there are no stars to remove."
     }
   }
 }

@@ -6,6 +6,8 @@ export interface Features {
   puzzles: boolean;
   /** The sticker book. Stickers come from lessons and games, so it shows where the lessons do. */
   stickers: boolean;
+  /** The settings screen: the language, and starting over with the stars. Needs nothing else. */
+  settings: boolean;
 }
 
 /**
@@ -17,4 +19,5 @@ export const FEATURES: Features = {
   lessons: hasLessonPath(),
   puzzles: false,
   stickers: hasLessonPath(),
+  settings: true,
 };

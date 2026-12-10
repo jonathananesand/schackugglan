@@ -487,8 +487,9 @@ Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a 
   - Depends on: T38
   - Files: `src/content/stage5/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
+- [x] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
   - Centre, develop knights and bishops, castle, do not bring the queen out early. Short, `findMove` exercises with hand-picked sets (all sensible developing moves accepted). Same acceptance and files as T33 under `stage6`.
+  - Done: four lessons of five `findMove` exercises (`stage6-01` centre, `-02` develop, `-03` castle, `-04` new pieces and the queen waits), 9 of 20 with Black to move. `src/content/stage6/rules.ts` holds the small rule per lesson (centre pawn move, knight or bishop off the back rank and a knight never to the edge, castling or the move that makes it possible) plus "leaves nothing to be taken for free and no mate in 1"; `stage6.test.ts` checks every accepted set equals exactly the legal moves that follow the rule, from calm positions (no hanging piece, no free capture, no check). Registered in `stages.ts` and `stage-ids.ts`; `e2e/stage6.spec.ts` plays all four lessons at 360px with touch.
   - Depends on: T38
   - Files: `src/content/stage6/*`, `stages.ts`, `stage-ids.ts`, i18n files
 

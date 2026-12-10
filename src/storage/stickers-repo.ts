@@ -10,6 +10,16 @@ export function listStickers(db: IDBDatabase, profileId: number): Promise<Sticke
   );
 }
 
+/** Takes back every sticker this profile has earned, and nobody else's. The profile itself stays. */
+export function deleteStickersFor(db: IDBDatabase, profileId: number): Promise<void> {
+  return transact(db, stickers, 'readwrite', async (tx) => {
+    const store = tx.objectStore(stickers);
+    for (const key of await promisify(store.index('profileId').getAllKeys(profileId))) {
+      store.delete(key);
+    }
+  });
+}
+
 /**
  * Records that a profile earned these stickers. Safe to repeat: a sticker the profile already has
  * is left exactly as it was (it keeps the time it was first earned), and nothing is ever removed.
