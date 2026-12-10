@@ -306,8 +306,6 @@
       "body": "The owl is getting them ready. Play a game in the meantime!",
       "play": "Play"
     },
-    "locked": "Opens when you have finished the step before.",
-    "lockedLabel": "Locked",
     "next": "Your turn",
     "doneNoStars": "Done",
     "stars": "{{earned}} of {{max}} stars",

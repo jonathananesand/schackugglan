@@ -19,7 +19,7 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 **Profiles**
 - "Vem spelar?" screen with two avatar tiles (name plus animal). No passwords.
 - Each profile keeps its own progress, stickers, opponent level and unfinished game.
-- A Parent area behind a "hold for 3 seconds" gate: language switch (sv default, en), reset progress, backup export/import (file), unlock any stage, iPad "Lägg till på hemskärmen" guide, Android install button.
+- A Parent area behind a "hold for 3 seconds" gate: language switch (sv default, en), reset progress, backup export/import (file), iPad "Lägg till på hemskärmen" guide, Android install button.
 
 **Play**
 - Opponent: Stockfish (WASM, single-threaded lite build) in a Web Worker, 5 animal-named levels. The lowest level is weak and human-like (Skill Level, depth cap and a random-mistake chance) so a beginner wins most games.
@@ -50,7 +50,7 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 | 5 | Pawns and endings: passed pawns, promotion, pawn races | 6–8 |
 | 6 | Opening principles, then guided whole games | 5–6 |
 
-- Stages unlock in order. Stage 0 has a placement check that can skip ahead. Parents can unlock any stage. Completed lessons are always replayable.
+- **Nothing is locked** (decided 2026-12-10, replacing "stages unlock in order"): the kids can explore any stage and lesson in any order, and completed lessons are always replayable. The path only suggests a next lesson ("Din tur"). Stage 0 keeps a placement check that marks earlier lessons as done without stars. There is no parent unlock.
 - A lesson counts as finished at about 80% correct, with unlimited retries and no "failed" state (only "försök igen").
 - Early exercises use few pieces and very short sentences so they work for the 6-year-old.
 - Checkmate comes early (Stage 2), following Chess.com, Lichess and CSC, not the Stappenmethode.
@@ -197,7 +197,7 @@ Then:
 
 - **Slice 2:** lesson engine, progress path, Stages 0–2. **Slices 1–2 are the first version the kids use.**
 - **Slice 3:** Stages 3–4, stars and stickers.
-- **Slice 4:** Stages 5–6, full Parent area (backup export/import, unlock stages).
+- **Slice 4:** Stages 5–6, full Parent area (backup export/import).
 
 ## Success Criteria
 

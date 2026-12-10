@@ -113,7 +113,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 ### Slice 2: Lessons (Stages 0–2)
 - T24 Exercise schema and `validate:lessons`
 - T25 Lesson runner
-- T26 Progress path, stars and unlock rules
+- T26 Progress path, stars and unlock rules (stage locking removed 2026-12-10, see `SPEC.md`)
 - T27 Owl feedback in lessons (the owl itself is D6)
 - T28 Content: Stage 0 and placement
 - T29 Content: Stage 1 (two batches)
@@ -122,7 +122,7 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 
 ### Slices 3–4 (not yet broken down)
 - Slice 3: Stages 3–4, stars and stickers.
-- Slice 4: Stages 5–6, backup export/import, unlock any stage.
+- Slice 4: Stages 5–6, backup export/import.
 
 ## Risks and Mitigations
 

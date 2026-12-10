@@ -306,8 +306,6 @@
       "body": "Ugglan förbereder dem. Spela ett parti under tiden!",
       "play": "Spela"
     },
-    "locked": "Öppnas när du har klarat steget före.",
-    "lockedLabel": "Låst",
     "next": "Din tur",
     "doneNoStars": "Klar",
     "stars": "{{earned}} av {{max}} stjärnor",

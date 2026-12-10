@@ -367,6 +367,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 - [x] **T26: Progress path, stars and unlock rules** (M)
   - Done (parent unlock override left out: it needs the parent gate T10): T28 registers content by filling `stages` in `src/content/stages.ts` (each `Stage` has `titleKey` and `lessons`); the path, the hub card and the routes follow by themselves, and the fixture stage then disappears from dev and e2e, so point `e2e/progress.spec.ts` at a real lesson. The placement check writes `saveLessonProgress(db, profileId, lessonId, 0)` for every lesson of the stages it skips (0 stars = done without stars: unlocks the next stage, shows "Klar"), or `useProgress.getState().complete(profileId, lessonId, 0)` from a screen. Stars rule is in `unlock.ts`: 3 for no slip, 2 for one, 1 for completing with more.
+  - **Changed 2026-12-10: nothing is locked any more.** Every stage and lesson is open from the start, "Din tur" points at the first lesson not done, and the parent unlock override is dropped. (The original wording follows.)
   - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, per-profile progress persisted (storage migration v2).
   - Acceptance: unlock logic unit tested. Migration v1→v2 test passes with existing profiles intact. No comparison between profiles anywhere.
   - Verify: unit tests, Playwright (finish a lesson, see star, reload).
@@ -381,7 +382,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/features/lessons/*`, `src/features/play/owl-mood.ts`, `sv.json`
 
 - [ ] **T28: Content: Stage 0 and placement check** (M)
-  - 2–3 warm-up lessons (board, moves, capture) and a placement check that can skip to Stage 1 or 2. User reviews Swedish text.
+  - 2–3 warm-up lessons (board, moves, capture) and a placement check that can skip to Stage 1 or 2. User reviews Swedish text. **Since 2026-12-10 nothing is locked, so the placement check is optional: it would only mark lessons as done and move "Din tur"; decide with the user whether it is still wanted.**
   - Acceptance: `validate:lessons` passes. A 6-year-old can follow the first lesson (playtest).
   - Verify: validator, playtest.
   - Depends on: T26
@@ -410,4 +411,4 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 ## Later (not yet broken down)
 
 - Slice 3: Stages 3–4 (piece values, trades, forks, pins, skewers, threat awareness, mate in 2), stars and stickers.
-- Slice 4: Stages 5–6 (pawn endings, opening principles, guided games), backup export/import, unlock any stage in the Parent area.
+- Slice 4: Stages 5–6 (pawn endings, opening principles, guided games), backup export/import in the Parent area.

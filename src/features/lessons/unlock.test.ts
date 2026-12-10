@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Lesson, Stage } from '../../content/types';
-import { nextLessonId, pathStatus, starsFor, type DoneLessons } from './unlock';
+import { nextLessonId, pathStatus, starsFor } from './unlock';
 
 const lesson = (id: string): Lesson => ({ id, titleKey: `t.${id}`, exercises: [] });
 const stage = (id: string, ...lessons: string[]): Stage => ({
@@ -38,30 +38,26 @@ describe('starsFor', () => {
 describe('pathStatus', () => {
   const stages = [stage('a', 'a1', 'a2'), stage('b', 'b1'), stage('c', 'c1')];
 
-  it('opens only the first stage when nothing is done', () => {
+  it('lists every stage and lesson, in order, whatever is done: nothing is shut', () => {
     const status = pathStatus(stages, {});
-    expect(status.map((s) => s.unlocked)).toEqual([true, false, false]);
+    expect(status.map((s) => s.stage.id)).toEqual(['a', 'b', 'c']);
+    expect(status.flatMap((s) => s.lessons.map((l) => l.lesson.id))).toEqual([
+      'a1',
+      'a2',
+      'b1',
+      'c1',
+    ]);
+    expect(status.every((s) => s.lessons.every((l) => !l.done))).toBe(true);
   });
 
-  it('lets any lesson of an open stage be started, in any order', () => {
-    const [first] = pathStatus(stages, {});
-    expect(first!.lessons.map((l) => l.lesson.id)).toEqual(['a1', 'a2']);
-    expect(first!.lessons.every((l) => !l.done)).toBe(true);
-  });
-
-  it('keeps the next stage shut until every lesson of the one before is done', () => {
-    const done: DoneLessons = { a1: { stars: 3 } };
-    expect(pathStatus(stages, done).map((s) => s.unlocked)).toEqual([true, false, false]);
-  });
-
-  it('opens the next stage when the one before is all done, and only that one', () => {
-    const done: DoneLessons = { a1: { stars: 3 }, a2: { stars: 1 } };
-    expect(pathStatus(stages, done).map((s) => s.unlocked)).toEqual([true, true, false]);
-  });
-
-  it('does not open a stage because a later one was done', () => {
-    const done: DoneLessons = { c1: { stars: 3 } };
-    expect(pathStatus(stages, done).map((s) => s.unlocked)).toEqual([true, false, false]);
+  it('marks a lesson as done without touching the others, even in a later stage', () => {
+    const status = pathStatus(stages, { c1: { stars: 3 } });
+    expect(status.flatMap((s) => s.lessons.map((l) => l.done))).toEqual([
+      false,
+      false,
+      false,
+      true,
+    ]);
   });
 
   it('shows the stars of a done lesson, and null for one that is not done', () => {
@@ -69,23 +65,20 @@ describe('pathStatus', () => {
     expect(status[0]!.lessons.map((l) => l.stars)).toEqual([2, null]);
   });
 
-  it('counts a lesson skipped by the placement check (0 stars) as done', () => {
+  it('counts a lesson with 0 stars (done without stars) as done', () => {
     const status = pathStatus(stages, { a1: { stars: 0 }, a2: { stars: 0 } });
     expect(status[0]!.lessons.every((l) => l.done)).toBe(true);
     expect(status[0]!.lessons.map((l) => l.stars)).toEqual([0, 0]);
-    expect(status[1]!.unlocked).toBe(true);
   });
 
-  it('passes over a stage with no lessons', () => {
-    const status = pathStatus([stage('a', 'a1'), stage('empty'), stage('b', 'b1')], {
-      a1: { stars: 1 },
-    });
-    expect(status.map((s) => s.unlocked)).toEqual([true, true, true]);
+  it('keeps a stage with no lessons', () => {
+    const status = pathStatus([stage('a', 'a1'), stage('empty'), stage('b', 'b1')], {});
+    expect(status.map((s) => s.lessons.length)).toEqual([1, 0, 1]);
   });
 
   it('ignores progress for lessons that are not on the path', () => {
     const status = pathStatus(stages, { gone: { stars: 3 } });
-    expect(status.map((s) => s.unlocked)).toEqual([true, false, false]);
+    expect(status.every((s) => s.lessons.every((l) => !l.done))).toBe(true);
   });
 
   it('is empty for no stages', () => {
@@ -96,7 +89,7 @@ describe('pathStatus', () => {
 describe('nextLessonId', () => {
   const stages = [stage('a', 'a1', 'a2'), stage('b', 'b1')];
 
-  it('is the first lesson that is not done in the open stages', () => {
+  it('is the first lesson that is not done, in path order', () => {
     expect(nextLessonId(pathStatus(stages, {}))).toBe('a1');
     expect(nextLessonId(pathStatus(stages, { a1: { stars: 3 } }))).toBe('a2');
     expect(nextLessonId(pathStatus(stages, { a1: { stars: 3 }, a2: { stars: 1 } }))).toBe('b1');
