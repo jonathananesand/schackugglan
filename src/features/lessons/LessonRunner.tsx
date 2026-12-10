@@ -5,7 +5,6 @@ import { fenAfter, isPromotion, positionInfo } from '../../chess/moves';
 import { BackButton } from '../../components/BackButton';
 import { Button } from '../../components/Button';
 import { cx } from '../../components/cx';
-import type { OwlMood } from '../../components/Owl';
 import { Owl } from '../../components/Owl';
 import type { Exercise, Lesson } from '../../content/types';
 import type { Engine, Line } from '../../engine/engine';
@@ -23,6 +22,7 @@ import {
   type LessonResult,
   type LessonState,
 } from './lesson-state';
+import { moodForLesson } from './lesson-mood';
 
 /** What `onComplete` gets: the result of a lesson that counts as completed. */
 export interface LessonCompletion extends LessonResult {
@@ -40,12 +40,6 @@ export interface LessonRunnerProps {
   /** Where the back arrow and "Klart" lead. */
   leaveTo?: string;
 }
-
-/**
- * The owl's mood in a lesson. Always neutral for now: the moods (glad on a right move, hurra at
- * the end, tänker with a hint) are wired in a later ticket. Never `oj`.
- */
-const LESSON_MOOD: OwlMood = 'neutral';
 
 /**
  * An engine that answers a hint from the lesson itself: the moves the exercise accepts. A hint
@@ -119,6 +113,11 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
     getEngine,
   });
   const { hint } = hints;
+  const mood = moodForLesson({
+    phase: state.phase,
+    passed: finished && lessonResult(state).passed,
+    hintShown: hint !== null,
+  });
 
   // The "Nästa" button is where the child's attention goes next: a keyboard user finds it there.
   useEffect(() => {
@@ -181,7 +180,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
       <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-4 text-center">
         <BackButton to={leaveTo} className="absolute top-2 left-2 z-10" />
         <h1 className="sr-only">{t(lesson.titleKey as 'common.close')}</h1>
-        <Owl mood={LESSON_MOOD} className="size-32" />
+        <Owl mood={mood} className="size-32" />
         {result.passed ? (
           <>
             <h2 className="font-display text-3xl font-extrabold">{t('lessons.done.title')}</h2>
@@ -249,7 +248,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
         <Progress state={state} />
         <CoachCorner
           fen={fen}
-          mood={LESSON_MOOD}
+          mood={mood}
           line={prompt}
           notice={notice ? { text: notice } : undefined}
           hints={hints}

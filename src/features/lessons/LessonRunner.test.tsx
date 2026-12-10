@@ -298,6 +298,62 @@ describe('LessonRunner: tone', () => {
   });
 });
 
+describe('LessonRunner: the owl', () => {
+  const mood = () => screen.getByTestId('owl').getAttribute('data-mood');
+
+  it('is neutral at first, neutral after another move, glad after a right one', () => {
+    setup();
+    expect(mood()).toBe('neutral');
+    drag('a2', 'a3');
+    expect(mood()).toBe('neutral');
+    drag(...FIND_RIGHT);
+    expect(mood()).toBe('glad');
+  });
+
+  it('thinks while a hint is shown and is neutral again once it is closed', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Tips' }));
+    expect(mood()).toBe('tanker');
+    await userEvent.click(screen.getByRole('button', { name: 'Stäng' }));
+    expect(mood()).toBe('neutral');
+  });
+
+  it('is glad, not thinking, once a hinted exercise is solved', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Tips' }));
+    drag(...FIND_RIGHT);
+    expect(mood()).toBe('glad');
+  });
+
+  it('cheers at the end of a completed lesson, and is glad about one to do again', async () => {
+    setup({ ...lesson, exercises: [find!] });
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    expect(mood()).toBe('hurra');
+    expect(screen.getByTestId('owl')).toHaveAttribute('alt', '');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Gör om lektionen' }));
+    drag('a2', 'a3');
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    expect(mood()).toBe('glad');
+  });
+
+  it('is never oj on any screen of a lesson with wrong moves and hints', async () => {
+    setup({ ...lesson, exercises: [find!] });
+    const seen = new Set<string | null>([mood()]);
+    drag('a2', 'a3');
+    seen.add(mood());
+    await userEvent.click(screen.getByRole('button', { name: 'Tips' }));
+    seen.add(mood());
+    drag(...FIND_RIGHT);
+    seen.add(mood());
+    await userEvent.click(next());
+    seen.add(mood());
+    expect(seen).not.toContain('oj');
+  });
+});
+
 describe('LessonRunner: reaching the controls', () => {
   it('has a back arrow that leaves the lesson', async () => {
     setup();
