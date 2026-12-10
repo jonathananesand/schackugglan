@@ -499,11 +499,11 @@
       },
       "l04": {
         "title": "Bad trades",
-        "p1": "A trade is bad when you give more than you take. Take what wins something.",
-        "p2": "You are playing Black. A rook for a bishop is a bad trade. Take what wins something.",
-        "p3": "A rook for a pawn is a bad trade. Take what wins something.",
-        "p4": "You are playing Black. A queen for a bishop is a bad trade. Take what wins something.",
-        "p5": "A bishop for a bishop is an even trade: nobody wins anything. Take what wins something."
+        "p1": "A trade is bad when you give more than you take. Which trade is bad? Don't take it. Take what wins the most.",
+        "p2": "You are playing Black. A rook for a bishop is a bad trade. Don't take it. Take what wins the most.",
+        "p3": "A knight for a pawn is a bad trade. Don't take it. Take what wins the most.",
+        "p4": "You are playing Black. Which trade is bad? Don't take it. Take what wins the most.",
+        "p5": "Count what you take and what you give. Which trade is bad? Don't take it. Take what wins the most."
       },
       "l05": {
         "title": "Fork with the knight",

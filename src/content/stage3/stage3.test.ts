@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
 import { validateStages } from '../../../scripts/validate-lessons';
+import { captureGains } from '../../chess/detectors/best-capture';
 import { pinOrSkewerInfo } from '../../chess/detectors/pin-skewer';
 import { getHint } from '../../features/coach/hints';
 import en from '../../i18n/en.json';
@@ -130,6 +131,20 @@ describe('stage 3: what each lesson teaches', () => {
           .some((move) => move.captured && !best.has(`${move.from}${move.to}`));
       });
       expect(tempting.length, `lesson ${number}`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('teaches avoiding a bad trade in lesson 4: a capture that loses material is there, and the prompt says not to take it', () => {
+    for (const exercise of lesson(4).exercises) {
+      const side = new Chess(exercise.fen).turn() === 'w' ? 'white' : 'black';
+      const bad = captureGains(exercise.fen, side).filter(
+        (capture) =>
+          capture.gain < 0 && !exercise.acceptedMoves.includes(`${capture.from}${capture.to}`),
+      );
+      expect(bad.length, `${exercise.id} has a bad trade to avoid`).toBeGreaterThanOrEqual(1);
+      expect(textOf(sv, exercise.promptKey)).toContain('Ta inte det.');
+      expect(textOf(en, exercise.promptKey)).toContain("Don't take it.");
+      expect(textOf(sv, exercise.promptKey)).not.toMatch(/lika byte|vinner något/);
     }
   });
 

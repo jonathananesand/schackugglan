@@ -63,7 +63,12 @@ export function isStickerId(value: string): value is StickerId {
   return known.has(value);
 }
 
-/** The id of the sticker for finishing a stage. Not necessarily one that exists: check `isStickerId`. */
-export function stageStickerId(stageId: string): string {
-  return `stage-${stageId}`;
+/**
+ * The sticker for finishing a stage, or `undefined` when that stage has none (an id that is not
+ * one of `STICKER_STAGE_IDS`, such as a test fixture). The id comes from the list, not from
+ * building a string, so the type is the truth.
+ */
+export function stageStickerId(stageId: string): StageStickerId | undefined {
+  const sticker = STICKERS.find((s) => s.kind === 'stage' && s.stageId === stageId);
+  return sticker?.kind === 'stage' ? sticker.id : undefined;
 }

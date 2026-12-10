@@ -41,7 +41,8 @@ export function earned(
   for (const stage of stages) {
     if (stage.lessons.length === 0) continue;
     const stars = stage.lessons.map((lesson) => starsOf(lesson.id));
-    if (stars.every((s) => s !== undefined)) has.add(stageStickerId(stage.id));
+    const stageSticker = stageStickerId(stage.id);
+    if (stageSticker && stars.every((s) => s !== undefined)) has.add(stageSticker);
     if (stars.every((s) => s === MAX_STARS)) has.add('all-stars-stage');
     if (stars.some((s) => s !== undefined && s >= 1)) has.add('first-lesson');
     if (stars.some((s) => s === MAX_STARS)) has.add('first-three-stars');

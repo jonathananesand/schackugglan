@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stages as pathStages } from '../../content/stages';
 import type { Lesson, Stage } from '../../content/types';
 import { earned } from './earned';
 import { isStickerId, STICKER_IDS, STICKERS, stageStickerId } from './sticker-ids';
@@ -49,8 +50,16 @@ describe('the list of stickers', () => {
     });
   });
 
+  it('has a sticker for every stage of the path', () => {
+    for (const stage of pathStages) {
+      expect(isStickerId(`stage-${stage.id}`), stage.id).toBe(true);
+      expect(stageStickerId(stage.id), stage.id).toBe(`stage-${stage.id}`);
+    }
+  });
+
   it('names the stage sticker of a stage, and knows its own ids', () => {
     expect(stageStickerId('stage3')).toBe('stage-stage3');
+    expect(stageStickerId('fixture')).toBeUndefined();
     expect(isStickerId('first-game')).toBe(true);
     expect(isStickerId('stage-stage7')).toBe(false);
     expect(isStickerId('toString')).toBe(false);

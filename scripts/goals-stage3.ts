@@ -1,24 +1,11 @@
 // The Stage 3 goals (T31) for the lesson validator: captureBest, fork, pinOrSkewer. Each function
 // returns the problems with the accepted moves (in UCI) of one exercise; the side to move is
 // `side` and every accepted move is known to be legal.
-import type { Square } from 'chess.js';
 import { captureGains, bestCaptures } from '../src/chess/detectors/best-capture';
 import { forkInfo, forkMoves } from '../src/chess/detectors/fork';
 import { pinOrSkewerInfo, pinOrSkewerMoves } from '../src/chess/detectors/pin-skewer';
 import type { MoveSquares, Side } from '../src/chess/detectors/types';
-
-function uciOf(move: MoveSquares): string {
-  return `${move.from}${move.to}${move.promotion ?? ''}`;
-}
-
-function squaresOf(uci: string): MoveSquares {
-  const promotion = uci.slice(4) as MoveSquares['promotion'] | '';
-  return {
-    from: uci.slice(0, 2) as Square,
-    to: uci.slice(2, 4) as Square,
-    ...(promotion && { promotion }),
-  };
-}
+import { notAcceptedProblems, squaresOf, uciOf } from './goal-utils';
 
 function plural(count: number): string {
   return count === 1 ? '1 piece' : `${count} pieces`;
@@ -26,10 +13,7 @@ function plural(count: number): string {
 
 /** Every move in `wanted` that is missing from `accepted`, as one problem each. */
 function missing(wanted: MoveSquares[], accepted: string[], what: string): string[] {
-  return wanted
-    .map(uciOf)
-    .filter((uci) => !accepted.includes(uci))
-    .map((uci) => `${uci} ${what} but is not accepted`);
+  return notAcceptedProblems(wanted, accepted, (uci) => `${uci} ${what} but is not accepted`);
 }
 
 /**

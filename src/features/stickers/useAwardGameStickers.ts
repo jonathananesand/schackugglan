@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { GameResult } from '../../chess/result';
 import type { Opponent } from '../play/game-store';
 import { awardEarned } from './award';
@@ -18,23 +18,18 @@ export function useAwardGameStickers(
   gameNo: number,
 ): StickerId[] {
   const [fresh, setFresh] = useState<{ gameNo: number; ids: StickerId[] }>({ gameNo, ids: [] });
-  const facts = gameFacts(result, opponent);
-  const finished = facts.finishedGame === true;
-  const level = facts.levelsBeaten?.[0];
+  const facts = useMemo(() => gameFacts(result, opponent), [result, opponent]);
 
   useEffect(() => {
-    if (!finished) return;
-    void awardEarned({
-      finishedGame: true,
-      ...(level !== undefined && { levelsBeaten: [level] }),
-    }).then((ids) => {
+    if (!facts.finishedGame) return;
+    void awardEarned(facts).then((ids) => {
       if (ids.length === 0) return;
       setFresh((prev) => ({
         gameNo,
         ids: prev.gameNo === gameNo ? [...prev.ids, ...ids] : ids,
       }));
     });
-  }, [finished, level, gameNo]);
+  }, [facts, gameNo]);
 
   return fresh.gameNo === gameNo ? fresh.ids : [];
 }

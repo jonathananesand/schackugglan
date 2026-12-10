@@ -4,40 +4,15 @@
 import { Chess } from 'chess.js';
 import { mateInTwo } from '../src/chess/detectors/mate-in-two';
 import { mateDefences, parryingMoves, threatsAgainst } from '../src/chess/detectors/threats';
-import type { MoveSquares, Side } from '../src/chess/detectors/types';
+import type { Side } from '../src/chess/detectors/types';
+import { setProblems, squaresOf } from './goal-utils';
 
 const IN_CHECK = 'the side to move is in check, so this is a different exercise (escape the check)';
-
-function uciOf(move: MoveSquares): string {
-  return `${move.from}${move.to}${move.promotion ?? ''}`;
-}
-
-/**
- * Problems of an accepted set against the complete set of moves that reach the goal: an accepted
- * move that does not reach it, and a move that reaches it but is not accepted. `notGood` and
- * `notAccepted` build the messages from the move in UCI.
- */
-function setProblems(
-  accepted: string[],
-  good: MoveSquares[],
-  notGood: (uci: string) => string,
-  notAccepted: (uci: string) => string,
-): string[] {
-  const goodSet = new Set(good.map(uciOf));
-  return [
-    ...accepted.filter((uci) => !goodSet.has(uci)).map(notGood),
-    ...[...goodSet].filter((uci) => !accepted.includes(uci)).map(notAccepted),
-  ];
-}
 
 /** Why `uci`, played from `fen`, leaves a threat against `side`. */
 function leftOver(fen: string, side: Side, uci: string): string {
   const after = new Chess(fen);
-  after.move({
-    from: uci.slice(0, 2),
-    to: uci.slice(2, 4),
-    promotion: uci.slice(4) || undefined,
-  });
+  after.move(squaresOf(uci));
   const left = threatsAgainst(after.fen(), side);
   return [
     ...(left.hanging.length > 0 ? ['a piece can still be taken for free'] : []),

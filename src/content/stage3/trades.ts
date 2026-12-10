@@ -2,8 +2,9 @@ import type { Lesson } from '../types';
 
 /**
  * Lessons 3 and 4: good trades (a small piece for a big one) and bad trades (a big piece for a
- * small one, or a trade that wins nothing). Every accepted set is the capture that wins the most
- * after the recaptures, so a bad trade is never accepted.
+ * small one). Every accepted set is the capture that wins the most after the recaptures, so a bad
+ * trade is never accepted. In lesson 4 another capture on the board loses material, and the
+ * prompt says not to take it.
  */
 export const tradeLessons: Lesson[] = [
   {
@@ -74,12 +75,12 @@ export const tradeLessons: Lesson[] = [
         acceptedMoves: ['d5h5'],
         promptKey: 'lessons.stage3.l04.p2',
       },
-      // Rxh4 wins a free bishop (3). Rxd5 gives a rook for a pawn.
+      // Nxc6 gives a knight for a pawn (loses 2). Nxd7 trades a knight for a protected rook (wins 2).
       {
         id: 'stage3-04-3',
-        fen: '6k1/8/4b3/3p4/3R3b/8/8/6K1 w - - 0 1',
+        fen: '2k5/1p1r4/2p5/4N3/8/8/8/6K1 w - - 0 1',
         goal: 'captureBest',
-        acceptedMoves: ['d4h4'],
+        acceptedMoves: ['e5d7'],
         promptKey: 'lessons.stage3.l04.p3',
       },
       // Black to move: Qxg3 wins a free pawn. Qxb5 gives the queen for a bishop.
@@ -90,12 +91,12 @@ export const tradeLessons: Lesson[] = [
         acceptedMoves: ['e5g3'],
         promptKey: 'lessons.stage3.l04.p4',
       },
-      // Bxa6 wins a free pawn. Bxg6 is an even trade, bishop for bishop: it wins nothing.
+      // Rxd5 gives a rook for a pawn (loses 4). Rxh4 wins a free bishop (3).
       {
         id: 'stage3-04-5',
-        fen: '6k1/5p2/p5b1/8/8/3B4/3K4/8 w - - 0 1',
+        fen: '6k1/8/4b3/3p4/3R3b/8/8/6K1 w - - 0 1',
         goal: 'captureBest',
-        acceptedMoves: ['d3a6'],
+        acceptedMoves: ['d4h4'],
         promptKey: 'lessons.stage3.l04.p5',
       },
     ],

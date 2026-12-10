@@ -499,11 +499,11 @@
       },
       "l04": {
         "title": "Dåliga byten",
-        "p1": "Ett byte är dåligt när du ger mer än du tar. Ta det som vinner något.",
-        "p2": "Du spelar svart. Torn mot löpare är ett dåligt byte. Ta det som vinner något.",
-        "p3": "Torn mot bonde är ett dåligt byte. Ta det som vinner något.",
-        "p4": "Du spelar svart. Dam mot löpare är ett dåligt byte. Ta det som vinner något.",
-        "p5": "Löpare mot löpare är ett lika byte: ingen vinner något. Ta det som vinner något."
+        "p1": "Ett byte är dåligt när du ger mer än du tar. Vilket byte är dåligt? Ta inte det. Ta det som vinner mest.",
+        "p2": "Du spelar svart. Torn mot löpare är ett dåligt byte. Ta inte det. Ta det som vinner mest.",
+        "p3": "Springare mot bonde är ett dåligt byte. Ta inte det. Ta det som vinner mest.",
+        "p4": "Du spelar svart. Vilket byte är dåligt? Ta inte det. Ta det som vinner mest.",
+        "p5": "Räkna vad du tar och vad du ger. Vilket byte är dåligt? Ta inte det. Ta det som vinner mest."
       },
       "l05": {
         "title": "Gaffel med springaren",
