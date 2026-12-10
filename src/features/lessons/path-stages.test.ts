@@ -47,4 +47,14 @@ describe('the stages of the path', () => {
     const dev = await load({ production: false, real: [realStage] });
     expect(dev.pathStages()).toEqual([realStage]);
   });
+  it('is the same stages at every call, and gives i18n the fixture texts once', async () => {
+    const { pathStages } = await load({ production: false });
+    const { default: i18n } = await import('../../i18n');
+    const add = vi.spyOn(i18n, 'addResourceBundle');
+    const first = pathStages();
+    expect(pathStages()).toBe(first);
+    expect(pathStages()).toBe(first);
+    // One bundle per language, not one per call.
+    expect(add).toHaveBeenCalledTimes(2);
+  });
 });
