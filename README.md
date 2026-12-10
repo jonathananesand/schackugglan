@@ -51,11 +51,6 @@ npx playwright install chromium webkit   # once, for the e2e tests
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, `validate:lessons`, unit tests and a build, then the e2e tests, and publishes `main` to GitHub Pages. See [`docs/deploy.md`](docs/deploy.md).
 
-## Where things are
-
-- [`SPEC.md`](SPEC.md): what the app is and why. [`docs/decisions/`](docs/decisions): decision records. [`GLOSSARY.md`](GLOSSARY.md): the project's terms.
-- `src/features/` (play, coach, lessons, stickers, profiles, settings), `src/content/` (the lessons as data), `src/chess/` (move and tactic detectors), `src/engine/` (Stockfish in a Web Worker), `src/storage/` (IndexedDB).
-
 ## License
 
 GPL-3.0-or-later. See [`LICENSE`](LICENSE). Stockfish and chessground, which this project uses, are GPL-3.0 as well.
