@@ -106,6 +106,19 @@ describe('a good file', () => {
   });
 });
 
+describe('ordinary names', () => {
+  it.each([
+    ['accents', 'Åsa Öberg'],
+    ['an emoji', '🦊 Räv'],
+    ['a joined emoji (zero-width joiner inside)', '👩\u200D🚀'],
+    ['an emoji with a variation selector', '❤\uFE0F'],
+    ['a name from a right-to-left script', 'علي'],
+    ['a hyphen and an apostrophe', "Anne-Marie O'Neil"],
+  ])('are accepted: %s', (_what, name) => {
+    expect(parseEdited((f) => (f.profiles[0].name = name)).ok).toBe(true);
+  });
+});
+
 describe('unknown lessons and stickers are dropped, and counted', () => {
   it('drops a lesson this app does not have and a sticker it does not have', () => {
     const result = parseEdited((f) => {
@@ -313,6 +326,32 @@ describe('wrong types and ranges', () => {
     [
       'a name has a control character',
       (f: Record<string, any>) => (f.profiles[0].name = 'A\u0000b'),
+    ],
+    [
+      'a name has a right-to-left override',
+      (f: Record<string, any>) => (f.profiles[0].name = 'A\u202Eb'),
+    ],
+    [
+      'a name has a left-to-right embedding',
+      (f: Record<string, any>) => (f.profiles[0].name = '\u202Ab'),
+    ],
+    ['a name has a bidi isolate', (f: Record<string, any>) => (f.profiles[0].name = 'A\u2066b')],
+    ['a name has a pop isolate', (f: Record<string, any>) => (f.profiles[0].name = 'A\u2069')],
+    [
+      'a name has a lone high surrogate',
+      (f: Record<string, any>) => (f.profiles[0].name = 'A\uD800'),
+    ],
+    [
+      'a name has a lone low surrogate',
+      (f: Record<string, any>) => (f.profiles[0].name = '\uDC00b'),
+    ],
+    [
+      'a name is only zero-width characters',
+      (f: Record<string, any>) => (f.profiles[0].name = '\u200B\u200D\uFEFF'),
+    ],
+    [
+      'a name is spaces and zero-width characters',
+      (f: Record<string, any>) => (f.profiles[0].name = ' \u200B \u2060'),
     ],
     ['a name is 21 letters', (f: Record<string, any>) => (f.profiles[0].name = 'a'.repeat(21))],
     [

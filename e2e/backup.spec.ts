@@ -207,6 +207,52 @@ test('a broken, hostile or newer file gets a friendly answer and changes nothing
   await expectStarsAndStickers(page);
 });
 
+test('a second tab reloads after a restore, and the tab that restored does not', async ({
+  page,
+}) => {
+  test.slow();
+  await makePlayer(page, 'Astrid', 'katt');
+  const other = await page.context().newPage();
+  await other.goto('#/lessons');
+  await expect(other.getByRole('heading', { level: 1 })).toBeVisible();
+
+  // Neither page is reloaded unless the marker disappears.
+  const mark = (p: Page) => p.evaluate(() => ((window as unknown as { tab: string }).tab = 'old'));
+  const marked = (p: Page) =>
+    p.evaluate(() => (window as unknown as { tab?: string }).tab === 'old');
+  await mark(other);
+
+  // A file with another child under the id Astrid has here.
+  const body = JSON.stringify({
+    app: 'schackugglan',
+    format: 1,
+    dbVersion: 3,
+    profiles: [{ id: 1, name: 'Olle', animal: 'groda', createdAt: 1 }],
+    progress: [{ profileId: 1, lessonId: 'stage1-01', stars: 2, completedAt: 2 }],
+    stickers: [],
+    settings: [],
+    games: [],
+  });
+  await page.goto('#/settings');
+  await mark(page);
+  await fileInput(page).setInputFiles({
+    name: 'olle.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(body),
+  });
+  await holdWithMouse(page, replaceHold(page));
+  await page.getByRole('dialog').getByRole('button', { name: 'Ersätt allt' }).click();
+  await expect(page.getByText(/^Klart! Kopian är tillbaka/)).toBeVisible();
+
+  // The other page reloads itself (its marker is gone); the one that restored keeps its page.
+  await expect.poll(() => marked(other)).toBe(false);
+  expect(await marked(page)).toBe(true);
+  // The reloaded page starts from the restored data: nobody is playing, Olle is in the list.
+  await other.goto('#/profiles');
+  await expect(other.getByRole('button', { name: 'Olle, groda' })).toBeVisible();
+  await expect(other.getByText('Astrid')).toHaveCount(0);
+});
+
 for (const [name, viewport] of [
   ['a phone', { width: 360, height: 640 }],
   ['a laptop', { width: 1024, height: 768 }],

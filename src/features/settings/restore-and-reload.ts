@@ -5,11 +5,12 @@ import { activeProfile, useProfiles } from '../profiles/profiles-store';
 import { useStickers } from '../stickers/stickers-store';
 import { restoreBackup } from './backup';
 import type { Backup } from './backup-parse';
+import { tellOtherTabsToReload } from './other-tabs';
 
 /**
  * Replaces everything on the device with a backup (all or nothing: if this rejects, nothing has
  * changed), then reads the three stores again so every screen shows the restored data without a
- * page reload.
+ * page reload. Other tabs of the app are told to reload, since they still hold the old state.
  *
  * Who is playing is remembered on this device (not in the database). It stays if the file holds
  * the same player (same id, name and animal), and is forgotten otherwise: an id can mean another
@@ -27,9 +28,22 @@ export async function restoreAndReload(backup: Backup): Promise<void> {
     (p) => p.id === playing?.id && p.name === playing.name && p.animal === playing.animal,
   );
   if (!samePlayer) saveActiveProfileId(null);
-  await Promise.all([
-    useProfiles.getState().reload(),
-    useProgress.getState().reload(),
-    useStickers.getState().reload(),
-  ]);
+  // The profiles first: who is playing now decides whose rows the other two stores must hold. They
+  // were loaded for the old player, and that id may be another child in this file, or nobody.
+  await useProfiles.getState().reload();
+  const nowPlaying = useProfiles.getState().activeId;
+  const again = (store: {
+    status: string;
+    profileId: number | null;
+    reload: () => Promise<void>;
+    load: (id: number | null) => Promise<void>;
+  }) =>
+    store.status === 'idle'
+      ? Promise.resolve()
+      : store.profileId === nowPlaying
+        ? store.reload()
+        : store.load(nowPlaying);
+  await Promise.all([again(useProgress.getState()), again(useStickers.getState())]);
+  // Last: the other tabs read the remembered player, and the database, when they reload.
+  tellOtherTabsToReload();
 }

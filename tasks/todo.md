@@ -475,7 +475,7 @@ Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:**
 
 Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a plain settings screen). Destructive actions (reset progress, restoring a backup) reuse the 3 second hold and confirm dialog that profile delete already has (`HoldButton`), so a stray tap cannot wipe a kid's stars. "Unlock any stage" is dropped: nothing is locked. **Guided whole games are not in this slice** (see Later). Branch `slice-4`, one PR, stacked on `slice-3` because the backup must include the sticker store.
 
-- [ ] **T38: Goals for Stages 5–6** (S, TDD)
+- [x] **T38: Goals for Stages 5–6** (S, TDD) — done 2026-12-10 (goals `promote` and `stopPawn`)
   - `promote` (every accepted move promotes or is the move that wins the pawn race; a hand-checked set), `stopPawn` (the accepted moves stop a passed pawn from promoting, checked by a short search). Opening-principle exercises (centre, develop, castle) use `findMove` with a hand-picked set; no new goal.
   - Acceptance: validator tests for each, fixtures.
   - Verify: `npm test -- scripts`, `npm run validate:lessons`.
@@ -493,14 +493,15 @@ Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a 
   - Depends on: T38
   - Files: `src/content/stage6/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T41: Settings screen** (S) — replaces T10 (no gate)
+- [x] **T41: Settings screen** (S) — replaces T10 (no gate) — done 2026-12-10 (settings screen at `#/settings`)
   - `#/settings`, linked from the hub. Language (reuse `LanguageMenu`), "Börja om med stjärnorna" for the playing profile (3 second hold, then a confirm dialog; clears that profile's progress and stickers and nothing else), and the home of the backup (T42). The T22 install guides belong here when T22 is done.
   - Acceptance: a quick tap on the reset does nothing, a hold plus confirm clears only the chosen profile. Keyboard operable, axe clean, 360px. Add `deleteProgressFor(profileId)` to the repos.
   - Verify: component tests, Playwright.
   - Depends on: T35
   - Files: `src/features/settings/*`, `src/storage/*-repo.ts`, router, `e2e/settings.spec.ts`
 
-- [ ] **T42: Backup export and import** (M, TDD)
+- [x] **T42: Backup export and import** (M, TDD) — done 2026-12-10 (`backup-parse.ts`, hostile file refused, restore in one transaction)
+  - Unknown lesson and sticker ids in a file are dropped and counted (decided in the build; a file from a newer app with the same DB version loses them).
   - Export one JSON file (`schackugglan-backup-<date>.json`) with the profiles, progress, stickers, per-profile settings and finished games (not an unfinished game), a `format` number and the app's DB version. Download through a Blob link (works on iPad Safari), import through `<input type="file">`. Import validates the file (shape, known version, nothing unknown trusted, size limit), shows what is in it ("2 spelare, 31 lektioner"), asks for the 3 second hold, and replaces everything in one transaction (all or nothing). A file from a newer app version is refused with a friendly message. Nothing leaves the device.
   - Acceptance: round trip gives the same data. A broken, empty, wrong-version or hostile file (huge, wrong types, `__proto__` keys) changes nothing. Profile ids stay consistent with progress and sticker records.
   - Verify: unit tests with `fake-indexeddb`, Playwright (export, reset, import, stars are back).

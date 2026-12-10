@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
-import { openDb } from '../../storage/db';
-import { backupFileName, createBackup, serializeBackup } from './backup';
+import { backupFileName, serializeBackup } from './backup';
 import { downloadText } from './download';
+import { exportBackup } from './export-backup';
 
 type Result =
   { kind: 'busy' } | { kind: 'empty' } | { kind: 'error' } | { kind: 'done'; file: string };
@@ -16,13 +16,7 @@ export function ExportBackup() {
   async function save() {
     setResult({ kind: 'busy' });
     try {
-      const db = await openDb();
-      let backup;
-      try {
-        backup = await createBackup(db);
-      } finally {
-        db.close();
-      }
+      const backup = await exportBackup();
       if (backup.profiles.length === 0) return setResult({ kind: 'empty' });
       const file = backupFileName();
       downloadText(file, serializeBackup(backup));

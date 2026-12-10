@@ -6,8 +6,10 @@ import { MAX_NAME_LENGTH } from '../profiles/profiles-store';
  * or throws `Invalid`. Nothing here trusts the file.
  */
 
-/** What a file may hold at most. A real backup is far below all of these. */
-/** A real backup is a few kilobytes (about 60 bytes per lesson). */
+/**
+ * What a file may hold at most. A real backup is far below all of these (a few kilobytes: about
+ * 60 bytes per lesson).
+ */
 export const MAX_BACKUP_BYTES = 1024 * 1024;
 export const MAX_PROFILES = 50;
 export const MAX_PROGRESS = 5000;
@@ -46,13 +48,23 @@ export function text(r: Record<string, unknown>, key: string, maxLength: number)
   );
 }
 
-/** A name as `profiles-store` allows: 1 to 20 letters (emoji count as one), not blank, no control characters. */
+/**
+ * A name as `profiles-store` allows it (1 to 20 letters, emoji count as one, not blank, no control
+ * characters), and a little stricter, because this name came from a file: no bidi override or
+ * isolate controls (they can make a name read backwards or hide text next to it), no lone
+ * surrogates (not text), and not only whitespace and invisible format characters (zero-width).
+ * Ordinary names, accents and emoji (also joined ones) are fine.
+ */
+const REFUSED_IN_NAME = /[\p{Cc}\u202A-\u202E\u2066-\u2069\p{Cs}]/u;
+const INVISIBLE = /[\s\p{Cf}]/gu;
+
 export function name(r: Record<string, unknown>): string {
   const value = text(r, 'name', MAX_NAME_LENGTH * 2); // an emoji is two units
   const letters = Array.from(value).length;
-  // `Cc` is every control character (the C0 and C1 ranges and DEL).
   return need<string>(
-    letters <= MAX_NAME_LENGTH && value.trim() !== '' && !/\p{Cc}/u.test(value),
+    letters <= MAX_NAME_LENGTH &&
+      !REFUSED_IN_NAME.test(value) &&
+      value.replace(INVISIBLE, '') !== '',
     value,
   );
 }

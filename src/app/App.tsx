@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, Route, Routes } from 'react-router';
+import { reloadWhenAnotherTabRestores } from '../features/settings/other-tabs';
 import { ErrorBoundary } from './ErrorBoundary';
 import { HomePage } from './HomePage';
 import { NotFound } from './NotFound';
@@ -50,6 +51,8 @@ function AppShell() {
 }
 
 export function App() {
+  // A backup restored in another tab changes the data under this one: start again from it.
+  useEffect(() => reloadWhenAnotherTabRestores(), []);
   return (
     <ErrorBoundary>
       <Routes>
