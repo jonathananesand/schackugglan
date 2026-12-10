@@ -19,6 +19,7 @@ import en from '../src/i18n/en.json';
 import sv from '../src/i18n/sv.json';
 import { captureBestProblems, forkProblems, pinOrSkewerProblems } from './goals-stage3';
 import { defendMateProblems, mateIn2Problems, parryThreatProblems } from './goals-stage4';
+import { promoteProblems, stopPawnProblems } from './goals-stage5';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -155,6 +156,13 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       break;
     case 'mateIn2':
       problems.push(...mateIn2Problems(exercise.fen, side, [...accepted]));
+      break;
+    // Stage 5 goals (T38), checked in goals-stage5.ts.
+    case 'promote':
+      problems.push(...promoteProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'stopPawn':
+      problems.push(...stopPawnProblems(exercise.fen, side, [...accepted]));
       break;
   }
   return problems;
