@@ -459,6 +459,13 @@ Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:**
   - Depends on: T35, T36
   - Files: `src/features/stickers/*`, `src/features/lessons/LessonRunner.tsx`, `src/app/HomePage.tsx`, router, `e2e/stickers.spec.ts`
 
+- [ ] **T43: Opponent stickers** (M, TDD) — added 2026-12-10 at a kid's request
+  - Five more stickers, one per opponent level, awarded when the kid **wins** a game against that level (ids `beat-level-1` to `beat-level-5`, animals Mus, Kanin, Räv, Björn, Lejon as in `play.level.*`). Rules decided with the user: only a win counts (not a draw, not a game for two); the colour played, "Ugglan hjälper mig" and takebacks do not matter; beating a higher level does not give the lower ones; the sticker is never taken away. Unearned ones are the same "?" outline as the others, never "locked"/"missing" words, and the owl and text are cheerful ("Du slog Lejonet!"), a not-yet-earned Lejon must read as "not yet", never as a failure.
+  - Needs: the ids and rules (`sticker-ids.ts`, `earned.ts`: a new fact `levelsBeaten`), five animal SVGs (same flat style as T36, a contact sheet outside the repo to look at), names `stickers.<id>.name` in sv and en, the award on game end (extend `useAwardFirstGame`, which already awards `first-game` from `GameScreen`; it must know the level and the result) and a celebration when a game ends with a new sticker (a short line under the result, no layout change that hides the result), the sticker book showing 16 stickers, counts "n av 16". No schema change (the sticker store already keys on any id).
+  - Acceptance: unit tests for the rule and the award (win vs draw vs loss vs two players vs each level), the book at 360px with 16 stickers, axe clean, a Playwright test that beats the level 1 opponent (see how `e2e/engine-play.spec.ts` or `result.spec.ts` get a won game quickly, for example a fake engine or a set position) and finds the sticker in the book.
+  - Depends on: T35, T36, T37
+  - Files: `src/features/stickers/*`, `src/assets/stickers/*`, `src/features/play/GameScreen.tsx` (one hook line), i18n files, `e2e/stickers.spec.ts`
+
 ### Checkpoint I: Slice 3 done
 - [ ] Validator green, all unit and e2e tests green, code review done. **Human review:** the Swedish text of Stages 3 and 4, the sticker art, and one kid completing each content batch.
 
