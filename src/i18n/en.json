@@ -613,6 +613,73 @@
         "p4": "The queen and the king work together. Give mate in two moves.",
         "p5": "Is there mate in one move? Take it! If not, give mate in two moves."
       }
+    },
+    "stage5": {
+      "title": "Pawns and endgames",
+      "l01": {
+        "title": "How the pawn moves",
+        "p1": "A pawn moves one step forward. Move the pawn one step.",
+        "p2": "A pawn that has not moved yet may go one or two steps. Move the pawn.",
+        "p3": "The first time, a pawn may go two steps. Move the pawn two steps.",
+        "p4": "You play Black. Black pawns move down. Move the pawn two steps.",
+        "p5": "The knight is in the way of one pawn. Move the other pawn."
+      },
+      "l02": {
+        "title": "The pawn captures sideways",
+        "p1": "A pawn captures diagonally forward. Take the rook with the pawn.",
+        "p2": "You play Black. A pawn captures diagonally down. Take the bishop with the pawn.",
+        "p3": "The pawn can take two pieces. Take one of them.",
+        "p4": "A pawn cannot capture straight ahead. Take the bishop diagonally.",
+        "p5": "You play Black. Take the knight with the pawn."
+      },
+      "l03": {
+        "title": "The passed pawn",
+        "p1": "A passed pawn has no pawn in front of it that can stop it. Move the passed pawn.",
+        "p2": "You play Black. Which pawn is passed? Move the passed pawn.",
+        "p3": "A pawn on the next file can also take your pawn. Then it is not passed. Move the passed pawn.",
+        "p4": "You play Black. Which pawn is passed? Move it.",
+        "p5": "You have three pawns. Only one is passed. Move the passed pawn."
+      },
+      "l04": {
+        "title": "Push the passed pawn",
+        "p1": "Push the passed pawn. It wants to become a queen!",
+        "p2": "You play Black. Push the passed pawn.",
+        "p3": "The passed pawn is still on its starting square. Push it one or two steps.",
+        "p4": "You have two passed pawns. Push one of them, but not where the bishop can take it.",
+        "p5": "You play Black. Push a passed pawn, but not where the knight can take it."
+      },
+      "l05": {
+        "title": "The pawn becomes a queen",
+        "p1": "The pawn has arrived! It turns into another piece. Pick the queen, it is the strongest.",
+        "p2": "You play Black. The pawn has arrived. Pick the queen.",
+        "p3": "The pawn can become a queen. Look first: the queen must not be taken.",
+        "p4": "The pawn can become a queen in three ways. Pick one.",
+        "p5": "You play Black. The pawn can become a queen. Look first: the queen must not be taken."
+      },
+      "l06": {
+        "title": "Stop the pawn",
+        "p1": "Your opponent's pawn wants to become a queen. Stop it! The bishop can take the pawn.",
+        "p2": "You play Black. Your opponent's pawn wants to become a queen. Stop it! Guard the square where it would become a queen.",
+        "p3": "Your opponent's pawn wants to become a queen. Stop it! The knight can guard the square where it would become a queen.",
+        "p4": "You play Black. The pawn wants to become a queen. Stop it with the knight.",
+        "p5": "Stop the pawn! The knight can take it or guard the square."
+      },
+      "l07": {
+        "title": "The pawn race",
+        "p1": "A race! Both pawns want to become a queen. Who is first? Make sure it is you.",
+        "p2": "You play Black. Both pawns want to become a queen. Be first!",
+        "p3": "A race! Hurry up and get a queen first.",
+        "p4": "You play Black. Get a queen first!",
+        "p5": "Your pawn is too slow. Find the move that wins the race."
+      },
+      "l08": {
+        "title": "The king and the pawn",
+        "p1": "The king can stop the pawn. Stop it!",
+        "p2": "You play Black. Stop the pawn with the king.",
+        "p3": "The king has to be close to the pawn to stop it. Stop the pawn.",
+        "p4": "The king can help the pawn become a queen. Find the winning move.",
+        "p5": "You play Black. The king helps the pawn. Find the winning move."
+      }
     }
   },
   "stickers": {

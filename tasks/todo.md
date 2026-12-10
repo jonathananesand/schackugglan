@@ -482,7 +482,7 @@ Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a 
   - Depends on: T31, T32 (shared goals file)
   - Files: `src/content/types.ts`, `fixtures.ts`, `scripts/validate-lessons.ts`, tests
 
-- [ ] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each)
+- [x] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each) — written 2026-12-10 (text review and one kid per batch still open). `stage5` has eight lessons (40 exercises, `stage5-01` to `stage5-08`) in `src/content/stage5/`: 1 Så går bonden, 2 Bonden tar snett, 3 Fribonden, 4 Skjut fram fribonden, 5 Bonden blir dam (`promote`), 6 Stoppa bonden (`stopPawn`, bishop and knight), 7 Kapplöpning (`promote` race), 8 Kungen och bonden (`stopPawn` with kings, then two `promote` races where the king helps). Every answer set is re-checked by `stage5.test.ts` and the validator; 15 of 40 are Black to move. Key squares and the opposition are left out: a race has to be decided within four moves, so no goal can check them exactly. `e2e/stage5.spec.ts` plays lessons 1, 5 and 7 at 360x640.
   - Passed pawns, promotion, pawn race (the answer is the move that wins it), king and pawn against king (key squares only as a gentle extra). Same acceptance and files as T33 under `stage5`.
   - Depends on: T38
   - Files: `src/content/stage5/*`, `stages.ts`, `stage-ids.ts`, i18n files
