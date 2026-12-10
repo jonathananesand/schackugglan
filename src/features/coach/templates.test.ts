@@ -55,7 +55,7 @@ function bannedWordsIn(text: string, banned: readonly string[]): string[] {
   return words.filter((word) => banned.some((prefix) => word.startsWith(prefix)));
 }
 
-const TOPICS: HintTopic[] = ['mate', 'hanging', 'capture', 'check', 'generic'];
+const TOPICS: HintTopic[] = ['inCheck', 'mate', 'hanging', 'capture', 'check', 'generic'];
 const TIERS: HintTier[] = [1, 2, 3];
 
 describe('coach messages', () => {

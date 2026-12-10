@@ -9,6 +9,8 @@ const MATE_IN_ONE = '6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1';
 const HANGING_KNIGHT = '4k3/8/8/4p3/3N4/8/8/4K3 w - - 0 1';
 const FREE_CAPTURE = '4k3/8/8/3p4/8/8/3R4/4K3 w - - 0 1';
 const CHECK_ONLY = '4k3/8/8/8/8/8/3R4/4K3 w - - 0 1';
+const IN_CHECK = '4r1k1/8/8/8/8/8/8/4K3 w - - 0 1';
+const IN_CHECK_BY_KNIGHT = '6k1/8/8/8/8/3n4/8/4K3 w - - 0 1';
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
 describe('getHint, tier 1: a question', () => {
@@ -17,6 +19,7 @@ describe('getHint, tier 1: a question', () => {
     ['a piece that can be taken', HANGING_KNIGHT, 'coach.hint.tier1.hanging'],
     ['a free capture', FREE_CAPTURE, 'coach.hint.tier1.capture'],
     ['a check', CHECK_ONLY, 'coach.hint.tier1.check'],
+    ['a king in check', IN_CHECK, 'coach.hint.tier1.inCheck'],
     ['nothing in particular', START, 'coach.hint.tier1.generic'],
   ] as const)('asks the question for %s', async (_name, fen, messageKey) => {
     const hint = await getHint(fen, 'white', 1, new FakeEngine());
@@ -37,12 +40,39 @@ describe('getHint, tier 1: a question', () => {
   });
 });
 
+describe('getHint, a king in check', () => {
+  it('asks about the check before anything else, also when a piece hangs', async () => {
+    // The white knight on a4 hangs to the pawn on b5, but the king in check is what to deal with first.
+    const fen = '4r1k1/8/8/1p6/N7/8/8/4K3 w - - 0 1';
+    const hint = await getHint(fen, 'white', 1, new FakeEngine());
+    expect(hint.messageKey).toBe('coach.hint.tier1.inCheck');
+  });
+
+  it('is for the side to move only: the other king in check does not count', async () => {
+    const hint = await getHint(IN_CHECK, 'black', 1, new FakeEngine());
+    expect(hint.messageKey).not.toBe('coach.hint.tier1.inCheck');
+  });
+
+  it('still gives a legal move at tier 3', async () => {
+    const hint = await getHint(IN_CHECK, 'white', 3, new FakeEngine());
+    expect(hint.messageKey).toBe('coach.hint.tier3.move');
+    expect(hint.move).toBeDefined();
+  });
+});
+
 describe('getHint, tier 2: the squares to look at', () => {
   it.each([
     ['the piece that can mate', MATE_IN_ONE, 'coach.hint.tier2.mate', ['a1']],
     ['the piece in danger', HANGING_KNIGHT, 'coach.hint.tier2.hanging', ['d4']],
     ['the piece that can be taken', FREE_CAPTURE, 'coach.hint.tier2.capture', ['d5']],
     ['the piece that can give check', CHECK_ONLY, 'coach.hint.tier2.check', ['d2']],
+    ['the king and the piece giving check', IN_CHECK, 'coach.hint.tier2.inCheck', ['e1', 'e8']],
+    [
+      'the king and a knight giving check',
+      IN_CHECK_BY_KNIGHT,
+      'coach.hint.tier2.inCheck',
+      ['d3', 'e1'],
+    ],
     ['nothing in the generic case', START, 'coach.hint.tier2.generic', []],
   ] as const)('marks %s', async (_name, fen, messageKey, squares) => {
     const hint = await getHint(fen, 'white', 2, new FakeEngine());

@@ -61,8 +61,13 @@ interface Finding {
   squares: Square[];
 }
 
-/** The first detector that fires, in the order a child should care: mate, danger, a free piece, check. */
+/**
+ * The first topic that fires, in the order a child should care: the king in check, mate, danger, a
+ * free piece, check. A king in check comes first because every move has to deal with it.
+ */
 function findTopic(fen: string, side: Side): Finding {
+  const checked = kingInCheck(fen, side);
+  if (checked) return { topic: 'inCheck', squares: checked };
   const mates = mateInOne(fen, side);
   if (mates.length > 0) return { topic: 'mate', squares: unique(mates.map((m) => m.from)) };
   const hanging = hangingPieces(fen, side);
@@ -74,6 +79,15 @@ function findTopic(fen: string, side: Side): Finding {
   const checks = checksAvailable(fen, side);
   if (checks.length > 0) return { topic: 'check', squares: unique(checks.map((m) => m.from)) };
   return { topic: 'generic', squares: [] };
+}
+
+/** The king of `side` and the pieces giving check, when `side` is to move and in check. */
+function kingInCheck(fen: string, side: Side): Square[] | null {
+  const game = new Chess(fen);
+  if (game.turn() !== colorOf(side) || !game.isCheck()) return null;
+  const king = game.findPiece({ type: 'k', color: colorOf(side) })[0];
+  if (!king) return null;
+  return unique([king, ...game.attackers(king, game.turn() === 'w' ? 'b' : 'w')]);
 }
 
 function unique(squares: Square[]): Square[] {
