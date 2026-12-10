@@ -613,6 +613,108 @@
         "p4": "The queen and the king work together. Give mate in two moves.",
         "p5": "Is there mate in one move? Take it! If not, give mate in two moves."
       }
+    },
+    "stage5": {
+      "title": "Pawns and endgames",
+      "l01": {
+        "title": "How the pawn moves",
+        "p1": "A pawn moves one step forward. Move the pawn one step.",
+        "p2": "A pawn that has not moved yet may go one or two steps. Move the pawn.",
+        "p3": "The first time, a pawn may go two steps. Move the pawn two steps.",
+        "p4": "You play Black. Black pawns move down. Move the pawn two steps.",
+        "p5": "The knight is in the way of one pawn. Move the other pawn."
+      },
+      "l02": {
+        "title": "The pawn captures sideways",
+        "p1": "A pawn captures diagonally forward. Take the rook with the pawn.",
+        "p2": "You play Black. A pawn captures diagonally down. Take the bishop with the pawn.",
+        "p3": "The pawn can take two pieces. Take one of them.",
+        "p4": "A pawn cannot capture straight ahead. Take the bishop diagonally.",
+        "p5": "You play Black. Take the knight with the pawn."
+      },
+      "l03": {
+        "title": "The passed pawn",
+        "p1": "A passed pawn has no pawn in front of it that can stop it. Move the passed pawn.",
+        "p2": "You play Black. Which pawn is passed? Move the passed pawn.",
+        "p3": "A pawn on the next file can also take your pawn. Then it is not passed. Move the passed pawn.",
+        "p4": "You play Black. Which pawn is passed? Move it.",
+        "p5": "You have three pawns. Only one is passed. Move the passed pawn."
+      },
+      "l04": {
+        "title": "Push the passed pawn",
+        "p1": "Push the passed pawn. It wants to become a queen!",
+        "p2": "You play Black. Push the passed pawn.",
+        "p3": "The passed pawn is still on its starting square. Push it one or two steps.",
+        "p4": "You have two passed pawns. Push one of them, but not where the bishop can take it.",
+        "p5": "You play Black. Push a passed pawn, but not where the knight can take it."
+      },
+      "l05": {
+        "title": "The pawn becomes a queen",
+        "p1": "The pawn has arrived! It turns into another piece. Pick the queen, it is the strongest.",
+        "p2": "You play Black. The pawn has arrived. Pick the queen.",
+        "p3": "The pawn can become a queen. Look first: the queen must not be taken.",
+        "p4": "The pawn can become a queen in three ways. Pick one.",
+        "p5": "You play Black. The pawn can become a queen. Look first: the queen must not be taken."
+      },
+      "l06": {
+        "title": "Stop the pawn",
+        "p1": "Your opponent's pawn wants to become a queen. Stop it! The bishop can take the pawn.",
+        "p2": "You play Black. Your opponent's pawn wants to become a queen. Stop it! Guard the square where it would become a queen.",
+        "p3": "Your opponent's pawn wants to become a queen. Stop it! The knight can guard the square where it would become a queen.",
+        "p4": "You play Black. The pawn wants to become a queen. Stop it with the knight.",
+        "p5": "Stop the pawn! The knight can take it or guard the square."
+      },
+      "l07": {
+        "title": "The pawn race",
+        "p1": "A race! Both pawns want to become a queen. Who is first? Make sure it is you.",
+        "p2": "You play Black. Both pawns want to become a queen. Be first!",
+        "p3": "A race! Hurry up and get a queen first.",
+        "p4": "You play Black. Get a queen first!",
+        "p5": "Your pawn is too slow. Find the move that wins the race."
+      },
+      "l08": {
+        "title": "The king and the pawn",
+        "p1": "The king can stop the pawn. Stop it!",
+        "p2": "You play Black. Stop the pawn with the king.",
+        "p3": "The king has to be close to the pawn to stop it. Stop the pawn.",
+        "p4": "The king can help the pawn become a queen. Find the winning move.",
+        "p5": "You play Black. The king helps the pawn. Find the winning move."
+      }
+    },
+    "stage6": {
+      "title": "The opening",
+      "l01": {
+        "title": "Take the centre",
+        "p1": "The centre is the four squares in the middle: d4, e4, d5 and e5. Move a pawn to the centre.",
+        "p2": "You are playing Black. Move a pawn to the centre.",
+        "p3": "You already have a pawn in the centre. Move one more pawn there.",
+        "p4": "You are playing Black. Move a pawn to the centre.",
+        "p5": "Move a pawn to the centre. It must not be taken for free."
+      },
+      "l02": {
+        "title": "Bring out your pieces",
+        "p1": "Pieces that stay at home do not help. Bring them out! Move a knight or bishop out. A knight is not happy on the edge.",
+        "p2": "You are playing Black. Bring out a knight or bishop.",
+        "p3": "Bring out a knight or bishop.",
+        "p4": "You are playing Black. Bring out a knight or bishop.",
+        "p5": "You are playing Black. Out with a knight or bishop!"
+      },
+      "l03": {
+        "title": "Castling",
+        "p1": "Castling keeps the king safe. You can castle now: move the king two steps towards the rook.",
+        "p2": "You are playing Black. Castle! Move the king two steps towards the rook.",
+        "p3": "Castle now, so the king is safe.",
+        "p4": "You want to castle, but a piece is in the way. Move that piece.",
+        "p5": "You are playing Black. You want to castle, but a piece is in the way. Move that piece."
+      },
+      "l04": {
+        "title": "New pieces, not the queen",
+        "p1": "The queen is strong, but she can wait. Bring out a knight or bishop.",
+        "p2": "You are playing Black. The queen can wait. Bring out a knight or bishop.",
+        "p3": "Do not bring the queen out too early. Bring out a knight or bishop.",
+        "p4": "Your knight has already moved. Do not move the same piece again. Bring out a new piece.",
+        "p5": "You are playing Black. Your knight has already moved. Bring out a new piece."
+      }
     }
   },
   "stickers": {
@@ -685,6 +787,87 @@
       "title_other": "You got {{count}} stickers!",
       "see": "See the stickers",
       "new": "New sticker!"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "loading": "Loading the settings",
+    "hub": {
+      "title": "Settings",
+      "line": "Language and stars"
+    },
+    "language": {
+      "title": "Language",
+      "body": "Choose the language Schackugglan speaks."
+    },
+    "reset": {
+      "title": "Start over with the stars",
+      "body": "{{name}} starts again from the beginning. All the stars and stickers for {{name}} are removed. Other players keep theirs.",
+      "action": "Start over with the stars",
+      "confirm": {
+        "title": "Start over with the stars?",
+        "body": "All the stars and stickers for {{name}} are removed from this device. This cannot be undone. Other players keep theirs.",
+        "yes": "Start over",
+        "no": "Keep them",
+        "error": "Could not start over. Try again."
+      },
+      "done": "Done! {{name}} has no stars or stickers now.",
+      "noProfile": {
+        "body": "Choose who is playing, and then you can start over with the stars.",
+        "action": "Choose player"
+      },
+      "unavailable": "Nothing is saved here, so there are no stars to remove."
+    }
+  },
+  "backup": {
+    "title": "Backup",
+    "body": "Save a copy of all players, stars and stickers as a file. Then they are safe if something goes wrong, or if you change tablet. Nothing is sent anywhere: the file only ends up on this device.",
+    "count": {
+      "players_one": "{{count}} player",
+      "players_other": "{{count}} players",
+      "lessons_one": "{{count}} lesson",
+      "lessons_other": "{{count}} lessons",
+      "stickers_one": "{{count}} sticker",
+      "stickers_other": "{{count}} stickers",
+      "summary": "{{players}}, {{lessons}}, {{stickers}}"
+    },
+    "export": {
+      "action": "Save a copy",
+      "busy": "Making a copy",
+      "done": "Done! The copy was saved as {{file}}. Look in your downloaded files.",
+      "empty": "There are no players to save yet.",
+      "error": "The copy could not be made. Try again."
+    },
+    "import": {
+      "title": "Get a copy back",
+      "body": "Choose a copy that you saved. First you see what is in it. Nothing changes until you have confirmed.",
+      "action": "Choose a copy",
+      "file": "File with a copy",
+      "reading": "Reading the file",
+      "found": "The file has {{summary}}.",
+      "players": "Players: {{names}}.",
+      "skipped_one": "{{count}} thing in the file is not known to this version and is left out.",
+      "skipped_other": "{{count}} things in the file are not known to this version and are left out.",
+      "warning": "Everything on this device is removed and replaced by what is in the file.",
+      "replace": "Replace everything with the copy",
+      "cancel": "Choose another file"
+    },
+    "confirm": {
+      "title": "Replace everything with the copy?",
+      "body": "All players, stars and stickers on this device are removed and replaced by those in the file ({{summary}}). This cannot be undone.",
+      "yes": "Replace everything",
+      "no": "Keep",
+      "error": "The copy could not be loaded. Nothing has changed. Try again."
+    },
+    "done": "Done! The copy is back: {{summary}}.",
+    "problem": {
+      "tooBig": "The file is too big to be a copy from Schackugglan. Nothing has changed.",
+      "empty": "The file is empty or has no players in it. Nothing has changed.",
+      "unreadable": "The file could not be read. Try choosing it again. Nothing has changed.",
+      "notJson": "This is not a copy from Schackugglan. Look for a file called schackugglan-backup that ends in .json. Nothing has changed.",
+      "format": "This is not a copy from Schackugglan. Look for a file called schackugglan-backup that ends in .json. Nothing has changed.",
+      "newer": "The copy was made with a newer version of Schackugglan. Update the app and try again. Nothing has changed.",
+      "invalid": "The file is damaged or incomplete, so it cannot be loaded. Nothing has changed."
     }
   }
 }

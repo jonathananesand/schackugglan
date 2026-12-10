@@ -475,31 +475,33 @@ Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:**
 
 Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a plain settings screen). Destructive actions (reset progress, restoring a backup) reuse the 3 second hold and confirm dialog that profile delete already has (`HoldButton`), so a stray tap cannot wipe a kid's stars. "Unlock any stage" is dropped: nothing is locked. **Guided whole games are not in this slice** (see Later). Branch `slice-4`, one PR, stacked on `slice-3` because the backup must include the sticker store.
 
-- [ ] **T38: Goals for Stages 5–6** (S, TDD)
+- [x] **T38: Goals for Stages 5–6** (S, TDD) — done 2026-12-10 (goals `promote` and `stopPawn`)
   - `promote` (every accepted move promotes or is the move that wins the pawn race; a hand-checked set), `stopPawn` (the accepted moves stop a passed pawn from promoting, checked by a short search). Opening-principle exercises (centre, develop, castle) use `findMove` with a hand-picked set; no new goal.
   - Acceptance: validator tests for each, fixtures.
   - Verify: `npm test -- scripts`, `npm run validate:lessons`.
   - Depends on: T31, T32 (shared goals file)
   - Files: `src/content/types.ts`, `fixtures.ts`, `scripts/validate-lessons.ts`, tests
 
-- [ ] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each)
+- [x] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each) — written 2026-12-10 (text review and one kid per batch still open). `stage5` has eight lessons (40 exercises, `stage5-01` to `stage5-08`) in `src/content/stage5/`: 1 Så går bonden, 2 Bonden tar snett, 3 Fribonden, 4 Skjut fram fribonden, 5 Bonden blir dam (`promote`), 6 Stoppa bonden (`stopPawn`, bishop and knight), 7 Kapplöpning (`promote` race), 8 Kungen och bonden (`stopPawn` with kings, then two `promote` races where the king helps). Every answer set is re-checked by `stage5.test.ts` and the validator; 15 of 40 are Black to move. Key squares and the opposition are left out: a race has to be decided within four moves, so no goal can check them exactly. `e2e/stage5.spec.ts` plays lessons 1, 5 and 7 at 360x640.
   - Passed pawns, promotion, pawn race (the answer is the move that wins it), king and pawn against king (key squares only as a gentle extra). Same acceptance and files as T33 under `stage5`.
   - Depends on: T38
   - Files: `src/content/stage5/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
+- [x] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
   - Centre, develop knights and bishops, castle, do not bring the queen out early. Short, `findMove` exercises with hand-picked sets (all sensible developing moves accepted). Same acceptance and files as T33 under `stage6`.
+  - Done: four lessons of five `findMove` exercises (`stage6-01` centre, `-02` develop, `-03` castle, `-04` new pieces and the queen waits), 9 of 20 with Black to move. `src/content/stage6/rules.ts` holds the small rule per lesson (centre pawn move, knight or bishop off the back rank and a knight never to the edge, castling or the move that makes it possible) plus "leaves nothing to be taken for free and no mate in 1"; `stage6.test.ts` checks every accepted set equals exactly the legal moves that follow the rule, from calm positions (no hanging piece, no free capture, no check). Registered in `stages.ts` and `stage-ids.ts`; `e2e/stage6.spec.ts` plays all four lessons at 360px with touch.
   - Depends on: T38
   - Files: `src/content/stage6/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T41: Settings screen** (S) — replaces T10 (no gate)
+- [x] **T41: Settings screen** (S) — replaces T10 (no gate) — done 2026-12-10 (settings screen at `#/settings`)
   - `#/settings`, linked from the hub. Language (reuse `LanguageMenu`), "Börja om med stjärnorna" for the playing profile (3 second hold, then a confirm dialog; clears that profile's progress and stickers and nothing else), and the home of the backup (T42). The T22 install guides belong here when T22 is done.
   - Acceptance: a quick tap on the reset does nothing, a hold plus confirm clears only the chosen profile. Keyboard operable, axe clean, 360px. Add `deleteProgressFor(profileId)` to the repos.
   - Verify: component tests, Playwright.
   - Depends on: T35
   - Files: `src/features/settings/*`, `src/storage/*-repo.ts`, router, `e2e/settings.spec.ts`
 
-- [ ] **T42: Backup export and import** (M, TDD)
+- [x] **T42: Backup export and import** (M, TDD) — done 2026-12-10 (`backup-parse.ts`, hostile file refused, restore in one transaction)
+  - Unknown lesson and sticker ids in a file are dropped and counted (decided in the build; a file from a newer app with the same DB version loses them).
   - Export one JSON file (`schackugglan-backup-<date>.json`) with the profiles, progress, stickers, per-profile settings and finished games (not an unfinished game), a `format` number and the app's DB version. Download through a Blob link (works on iPad Safari), import through `<input type="file">`. Import validates the file (shape, known version, nothing unknown trusted, size limit), shows what is in it ("2 spelare, 31 lektioner"), asks for the 3 second hold, and replaces everything in one transaction (all or nothing). A file from a newer app version is refused with a friendly message. Nothing leaves the device.
   - Acceptance: round trip gives the same data. A broken, empty, wrong-version or hostile file (huge, wrong types, `__proto__` keys) changes nothing. Profile ids stay consistent with progress and sticker records.
   - Verify: unit tests with `fake-indexeddb`, Playwright (export, reset, import, stars are back).

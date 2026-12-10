@@ -613,6 +613,108 @@
         "p4": "Damen och kungen hjälps åt. Sätt matt i två drag.",
         "p5": "Finns det matt i ett drag? Ta det! Annars sätter du matt i två drag."
       }
+    },
+    "stage5": {
+      "title": "Bönder och slutspel",
+      "l01": {
+        "title": "Så går bonden",
+        "p1": "Bonden går ett steg framåt. Flytta bonden ett steg.",
+        "p2": "En bonde som inte har flyttat får gå ett eller två steg. Flytta bonden.",
+        "p3": "Första gången får en bonde gå två steg. Flytta bonden två steg.",
+        "p4": "Du spelar svart. Svarta bönder går neråt. Flytta bonden två steg.",
+        "p5": "Springaren står i vägen för den ena bonden. Flytta den andra bonden."
+      },
+      "l02": {
+        "title": "Bonden tar snett",
+        "p1": "Bonden tar snett framåt. Ta tornet med bonden.",
+        "p2": "Du spelar svart. Bonden tar snett neråt. Ta löparen med bonden.",
+        "p3": "Bonden kan ta två pjäser. Ta en av dem.",
+        "p4": "Bonden kan inte ta rakt fram. Ta löparen snett.",
+        "p5": "Du spelar svart. Ta springaren med bonden."
+      },
+      "l03": {
+        "title": "Fribonden",
+        "p1": "En fribonde har ingen bonde framför sig som kan stoppa den. Flytta fribonden.",
+        "p2": "Du spelar svart. Vilken bonde är fri? Flytta fribonden.",
+        "p3": "En bonde på linjen bredvid kan också ta din bonde. Då är den inte fri. Flytta fribonden.",
+        "p4": "Du spelar svart. Vilken bonde är fri? Flytta den.",
+        "p5": "Du har tre bönder. Bara en är fri. Flytta fribonden."
+      },
+      "l04": {
+        "title": "Skjut fram fribonden",
+        "p1": "Skjut fram fribonden. Den vill bli dam!",
+        "p2": "Du spelar svart. Skjut fram fribonden.",
+        "p3": "Fribonden står kvar på sin startruta. Skjut fram den ett eller två steg.",
+        "p4": "Du har två fribönder. Skjut fram en av dem, men inte dit löparen kan ta den.",
+        "p5": "Du spelar svart. Skjut fram en fribonde, men inte dit springaren kan ta den."
+      },
+      "l05": {
+        "title": "Bonden blir dam",
+        "p1": "Bonden är framme! Den förvandlas till en pjäs. Välj dam, den är starkast.",
+        "p2": "Du spelar svart. Bonden är framme. Välj dam.",
+        "p3": "Bonden kan bli dam. Titta först: damen ska inte kunna tas.",
+        "p4": "Bonden kan bli dam på tre sätt. Välj ett.",
+        "p5": "Du spelar svart. Bonden kan bli dam. Titta först: damen ska inte kunna tas."
+      },
+      "l06": {
+        "title": "Stoppa bonden",
+        "p1": "Motståndarens bonde vill bli dam. Stoppa den! Löparen kan ta bonden.",
+        "p2": "Du spelar svart. Motståndarens bonde vill bli dam. Stoppa den! Skydda rutan där den blir dam.",
+        "p3": "Motståndarens bonde vill bli dam. Stoppa den! Springaren kan skydda rutan där den blir dam.",
+        "p4": "Du spelar svart. Bonden vill bli dam. Stoppa den med springaren.",
+        "p5": "Stoppa bonden! Springaren kan ta den eller skydda rutan."
+      },
+      "l07": {
+        "title": "Kapplöpning",
+        "p1": "Kapplöpning! Båda bönderna vill bli dam. Vem blir först? Se till att det blir du.",
+        "p2": "Du spelar svart. Båda bönderna vill bli dam. Bli först!",
+        "p3": "Kapplöpning! Skynda dig och bli dam först.",
+        "p4": "Du spelar svart. Bli dam först!",
+        "p5": "Din bonde är för långsam. Hitta draget som vinner kapplöpningen."
+      },
+      "l08": {
+        "title": "Kungen och bonden",
+        "p1": "Kungen kan stoppa bonden. Stoppa den!",
+        "p2": "Du spelar svart. Stoppa bonden med kungen.",
+        "p3": "Kungen måste vara nära bonden för att stoppa den. Stoppa bonden.",
+        "p4": "Kungen kan hjälpa bonden att bli dam. Hitta draget som vinner.",
+        "p5": "Du spelar svart. Kungen hjälper bonden. Hitta draget som vinner."
+      }
+    },
+    "stage6": {
+      "title": "Öppningen",
+      "l01": {
+        "title": "Ta centrum",
+        "p1": "Centrum är de fyra rutorna i mitten: d4, e4, d5 och e5. Flytta en bonde till centrum.",
+        "p2": "Du spelar svart. Flytta en bonde till centrum.",
+        "p3": "Du har redan en bonde i centrum. Flytta ännu en bonde dit.",
+        "p4": "Du spelar svart. Flytta en bonde till centrum.",
+        "p5": "Flytta en bonde till centrum. Den ska inte kunna tas gratis."
+      },
+      "l02": {
+        "title": "Utveckla dina pjäser",
+        "p1": "Pjäser som står kvar hemma hjälper inte till. Utveckla dem! Flytta ut en springare eller löpare. En springare trivs inte på kanten.",
+        "p2": "Du spelar svart. Utveckla en springare eller löpare.",
+        "p3": "Utveckla en springare eller löpare.",
+        "p4": "Du spelar svart. Utveckla en springare eller löpare.",
+        "p5": "Du spelar svart. Ut med en springare eller löpare!"
+      },
+      "l03": {
+        "title": "Rockad",
+        "p1": "Rockad skyddar kungen. Du kan rockera nu: flytta kungen två steg mot tornet.",
+        "p2": "Du spelar svart. Rockera! Flytta kungen två steg mot tornet.",
+        "p3": "Rockera nu, så står kungen säkert.",
+        "p4": "Du vill rockera, men en pjäs står i vägen. Flytta den pjäsen.",
+        "p5": "Du spelar svart. Du vill rockera, men en pjäs står i vägen. Flytta den pjäsen."
+      },
+      "l04": {
+        "title": "Nya pjäser, inte damen",
+        "p1": "Damen är stark, men hon får vänta. Utveckla en springare eller löpare.",
+        "p2": "Du spelar svart. Damen får vänta. Utveckla en springare eller löpare.",
+        "p3": "Ta inte ut damen för tidigt. Utveckla en springare eller löpare.",
+        "p4": "Din springare har redan flyttat. Flytta inte samma pjäs igen. Utveckla en ny pjäs.",
+        "p5": "Du spelar svart. Din springare har redan flyttat. Utveckla en ny pjäs."
+      }
     }
   },
   "stickers": {
@@ -632,7 +734,7 @@
       "name": "Se framåt"
     },
     "stage-stage5": {
-      "name": "Bonden blir drottning"
+      "name": "Bonden blir dam"
     },
     "stage-stage6": {
       "name": "Öppningen"
@@ -685,6 +787,87 @@
       "title_other": "Du fick {{count}} klistermärken!",
       "see": "Visa klistermärkena",
       "new": "Nytt klistermärke!"
+    }
+  },
+  "settings": {
+    "title": "Inställningar",
+    "loading": "Hämtar inställningarna",
+    "hub": {
+      "title": "Inställningar",
+      "line": "Språk och stjärnor"
+    },
+    "language": {
+      "title": "Språk",
+      "body": "Välj vilket språk Schackugglan pratar."
+    },
+    "reset": {
+      "title": "Börja om med stjärnorna",
+      "body": "{{name}} får börja om från början. Alla stjärnor och klistermärken för {{name}} tas bort. Andra spelare behåller sina.",
+      "action": "Börja om med stjärnorna",
+      "confirm": {
+        "title": "Börja om med stjärnorna?",
+        "body": "Alla stjärnor och klistermärken för {{name}} tas bort från den här enheten. Det går inte att ångra. Andra spelare behåller sina.",
+        "yes": "Börja om",
+        "no": "Behåll",
+        "error": "Det gick inte att börja om. Försök igen."
+      },
+      "done": "Klart! {{name}} har inga stjärnor eller klistermärken nu.",
+      "noProfile": {
+        "body": "Välj vem som spelar, så kan du börja om med stjärnorna.",
+        "action": "Välj spelare"
+      },
+      "unavailable": "Här sparas ingenting, så det finns inga stjärnor att ta bort."
+    }
+  },
+  "backup": {
+    "title": "Säkerhetskopia",
+    "body": "Spara en kopia av alla spelare, stjärnor och klistermärken som en fil. Då finns de kvar om något går fel, eller om ni byter surfplatta. Ingenting skickas någonstans: filen hamnar bara på den här enheten.",
+    "count": {
+      "players_one": "{{count}} spelare",
+      "players_other": "{{count}} spelare",
+      "lessons_one": "{{count}} lektion",
+      "lessons_other": "{{count}} lektioner",
+      "stickers_one": "{{count}} klistermärke",
+      "stickers_other": "{{count}} klistermärken",
+      "summary": "{{players}}, {{lessons}}, {{stickers}}"
+    },
+    "export": {
+      "action": "Spara en kopia",
+      "busy": "Gör en kopia",
+      "done": "Klart! Kopian sparades som {{file}}. Titta bland hämtade filer.",
+      "empty": "Det finns inga spelare att spara än.",
+      "error": "Det gick inte att göra en kopia. Försök igen."
+    },
+    "import": {
+      "title": "Hämta tillbaka en kopia",
+      "body": "Välj en kopia som du har sparat. Först visas vad som finns i den. Ingenting ändras förrän du har bekräftat.",
+      "action": "Välj en kopia",
+      "file": "Fil med en kopia",
+      "reading": "Läser filen",
+      "found": "I filen finns {{summary}}.",
+      "players": "Spelare: {{names}}.",
+      "skipped_one": "{{count}} sak i filen känns inte igen av den här versionen och tas inte med.",
+      "skipped_other": "{{count}} saker i filen känns inte igen av den här versionen och tas inte med.",
+      "warning": "Allt som finns på den här enheten tas bort och byts mot innehållet i filen.",
+      "replace": "Ersätt allt med kopian",
+      "cancel": "Välj en annan fil"
+    },
+    "confirm": {
+      "title": "Ersätta allt med kopian?",
+      "body": "Alla spelare, stjärnor och klistermärken på den här enheten tas bort och byts mot de i filen ({{summary}}). Det går inte att ångra.",
+      "yes": "Ersätt allt",
+      "no": "Behåll",
+      "error": "Det gick inte att läsa in kopian. Ingenting har ändrats. Försök igen."
+    },
+    "done": "Klart! Kopian är tillbaka: {{summary}}.",
+    "problem": {
+      "tooBig": "Filen är för stor för att vara en kopia från Schackugglan. Ingenting har ändrats.",
+      "empty": "Filen är tom eller har inga spelare i sig. Ingenting har ändrats.",
+      "unreadable": "Det gick inte att läsa filen. Försök välja den igen. Ingenting har ändrats.",
+      "notJson": "Det här är inte en kopia från Schackugglan. Leta efter en fil som heter schackugglan-backup och slutar på .json. Ingenting har ändrats.",
+      "format": "Det här är inte en kopia från Schackugglan. Leta efter en fil som heter schackugglan-backup och slutar på .json. Ingenting har ändrats.",
+      "newer": "Kopian är gjord med en nyare version av Schackugglan. Uppdatera appen och försök igen. Ingenting har ändrats.",
+      "invalid": "Filen är skadad eller ofullständig, så den kan inte läsas in. Ingenting har ändrats."
     }
   }
 }

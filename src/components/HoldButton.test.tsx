@@ -107,6 +107,25 @@ describe('HoldButton', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('keeps going when a mouse hold makes the button lose focus, as Safari does on a press', () => {
+    const { button, onComplete } = setup();
+    button.focus(); // where the question left it
+    fireEvent.pointerDown(button);
+    fireEvent.blur(button);
+    wait(3000);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
+
+  it('is still cancelled by letting go after a mouse hold lost focus', () => {
+    const { button, onComplete } = setup();
+    fireEvent.pointerDown(button);
+    fireEvent.blur(button);
+    wait(1000);
+    fireEvent.pointerUp(button);
+    wait(5000);
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it('other keys do nothing', () => {
     const { button, onComplete } = setup();
     fireEvent.keyDown(button, { key: 'a' });

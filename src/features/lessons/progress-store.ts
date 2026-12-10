@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { openDb } from '../../storage/db';
-import { listProgress, saveLessonProgress } from '../../storage/progress-repo';
+import { deleteProgressFor, listProgress, saveLessonProgress } from '../../storage/progress-repo';
 import type { DoneLessons } from './unlock';
 
 /**
@@ -25,11 +25,22 @@ export interface ProgressState {
    */
   load: (profileId: number | null) => Promise<void>;
   /**
+   * Reads again what is in storage for the profile that is loaded, even if it is loaded already
+   * (a backup restore changes storage under the store). Does nothing if nothing was loaded.
+   * Never rejects.
+   */
+  reload: () => Promise<void>;
+  /**
    * Records a completed lesson for a profile. It counts at once; the returned promise is done when
    * it is saved (or has failed to: `unsaved`). Keeps the best stars. Never rejects. For nobody it
    * is only kept in memory.
    */
   complete: (profileId: number | null, lessonId: string, stars: number) => Promise<void>;
+  /**
+   * Takes back everything a profile has completed, in storage and on screen. Answers whether it
+   * worked; if not, nothing changed. Never rejects. Another profile that is loaded is untouched.
+   */
+  clear: (profileId: number) => Promise<boolean>;
 }
 
 export interface ProgressDeps {
@@ -98,6 +109,14 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
       return promise;
     },
 
+    reload() {
+      const { status, profileId } = get();
+      if (status === 'idle') return Promise.resolve();
+      // As if nothing was loaded: the read replaces what is shown, also what was only in memory.
+      set({ status: 'idle' });
+      return get().load(profileId);
+    },
+
     async complete(profileId, lessonId, stars) {
       const now = get();
       if (now.status !== 'ready' || now.profileId !== profileId) await get().load(profileId);
@@ -116,6 +135,20 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
       } catch {
         if (get().profileId === profileId) set({ unsaved: true });
       }
+    },
+
+    async clear(profileId) {
+      try {
+        await deleteProgressFor(await connect(), profileId);
+      } catch {
+        return false;
+      }
+      if (get().profileId === profileId) {
+        // Nothing is left to save, and what is shown is now the truth.
+        readFailed = false;
+        set({ done: {}, unsaved: false });
+      }
+      return true;
     },
   }));
 

@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from './cx';
 import { HOLD_MS, useHold } from './useHold';
@@ -19,32 +19,51 @@ export function HoldButton({
   onComplete,
   durationMs = HOLD_MS,
   className,
+  ref,
 }: {
   /** What the button does, as a short name ("Ta bort Astrid"). */
   children: ReactNode;
   onComplete: () => void;
   durationMs?: number;
   className?: string;
+  /** For giving focus back to the button after a question that it opened. */
+  ref?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useTranslation();
   const { holding, secondsLeft, totalSeconds, start, cancel } = useHold({ onComplete, durationMs });
+  // Safari takes focus away from a button that is pressed with a mouse (it does not focus buttons
+  // on a click), which would end a hold that had only just begun. Losing focus ends a hold that a
+  // key began, and a hold by pointer ends when the pointer does.
+  const byPointer = useRef(false);
+  const release = () => {
+    byPointer.current = false;
+    cancel();
+  };
   const stepped = `${((totalSeconds - secondsLeft + 1) / totalSeconds) * 100}%`;
 
   return (
     <button
+      ref={ref}
       type="button"
       onPointerDown={(event) => {
-        if (event.button === 0) start();
+        if (event.button !== 0) return;
+        byPointer.current = true;
+        start();
       }}
-      onPointerUp={cancel}
-      onPointerLeave={cancel}
-      onPointerCancel={cancel}
-      onBlur={cancel}
+      onPointerUp={release}
+      onPointerLeave={release}
+      onPointerCancel={release}
+      onBlur={() => {
+        if (!byPointer.current) cancel();
+      }}
       onKeyDown={(event) => {
         if (!isHoldKey(event)) return;
         // Not a press: Enter would click at once, and Space on release.
         event.preventDefault();
-        if (!event.repeat) start();
+        if (event.repeat) return;
+        // A pointer that let go over a question that covered the button never said so.
+        byPointer.current = false;
+        start();
       }}
       onKeyUp={(event) => {
         if (!isHoldKey(event)) return;

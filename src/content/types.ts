@@ -42,6 +42,35 @@ export type Stage4Goal = 'parryThreat' | 'defendMate' | 'mateIn2';
 
 export const STAGE4_GOALS: readonly Stage4Goal[] = ['parryThreat', 'defendMate', 'mateIn2'];
 
+// --- Stage 5 goals (T38), added to `Goal` and `GOALS` below ---------------------------------
+
+/**
+ * Goals of Stage 5, pawns and endings. Both are checked by a short search over all legal moves:
+ * a side gets at most 4 moves of its own, and at most one more than its nearest pawn needs to
+ * reach the last rank. A promotion that "stays" is one the other side cannot take at once (a
+ * stalemate does not count). Opening-principle exercises (Stage 6) use `findMove`: no new goal.
+ *
+ * - `promote`: two cases, told apart by the position.
+ *   1. The side to move can promote a pawn now. Accepted = every queen promotion that stays (a
+ *      capture on the last rank included), and only those. Only the queen is taught, so the
+ *      rook, bishop and knight versions are never accepted, and a queen that is taken at once or
+ *      a stalemate is not accepted either.
+ *   2. No pawn can promote now: a pawn race. Accepted = every move after which the side to move,
+ *      whatever the other side does, is the first to promote a pawn that stays, within the short
+ *      search above. The other side promoting first loses the race. Taking the other pawn or
+ *      getting a king in its way is part of winning it. Anything the search cannot decide in that
+ *      many moves does not win the race, so a race has to be decided within four moves.
+ * - `stopPawn`: the enemy has a passed pawn (no side pawn ahead of it on its file or the
+ *   neighbouring ones) that would promote if the side to move did nothing, by the same search
+ *   (the enemy gets the moves, the side to move may answer with anything). Accepted = every move
+ *   after which the enemy can no longer force a promotion that stays, and only those: capturing
+ *   the pawn, putting a piece in its way, getting the king to it in time or guarding the last
+ *   square all qualify. The side to move must not be in check.
+ */
+export type Stage5Goal = 'promote' | 'stopPawn';
+
+export const STAGE5_GOALS: readonly Stage5Goal[] = ['promote', 'stopPawn'];
+
 // --- All goals ------------------------------------------------------------------------------
 
 /**
@@ -59,6 +88,7 @@ export const STAGE4_GOALS: readonly Stage4Goal[] = ['parryThreat', 'defendMate',
  * - `stalemateOrMate`: every accepted move ends the game, by checkmate or by stalemate.
  * - `captureBest`, `fork`, `pinOrSkewer`: see {@link Stage3Goal}.
  * - `parryThreat`, `defendMate`, `mateIn2`: see {@link Stage4Goal}.
+ * - `promote`, `stopPawn`: see {@link Stage5Goal}.
  */
 export type Goal =
   | 'findMove'
@@ -68,7 +98,8 @@ export type Goal =
   | 'mateIn1'
   | 'stalemateOrMate'
   | Stage3Goal
-  | Stage4Goal;
+  | Stage4Goal
+  | Stage5Goal;
 
 export const GOALS: readonly Goal[] = [
   'findMove',
@@ -79,6 +110,7 @@ export const GOALS: readonly Goal[] = [
   'stalemateOrMate',
   ...STAGE3_GOALS,
   ...STAGE4_GOALS,
+  ...STAGE5_GOALS,
 ];
 
 /** One question on the board: the side to move in `fen` is the child's side. */

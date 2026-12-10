@@ -4,9 +4,21 @@
 
 # Schackugglan
 
-A free, open-source chess coach for kids, in Swedish and English. It runs in the browser with no backend, no accounts and no tracking.
+A free, open-source chess coach for kids, in Swedish and English: play against the computer, work through short lessons and collect stars and stickers. It runs in the browser with no backend, no accounts and no tracking.
 
-Live site: https://jonathananesand.github.io/schackugglan/
+**Try it:** https://jonathananesand.github.io/schackugglan/
+
+## About this project
+
+Schackugglan is a private family project: a Swedish chess coach for my two kids. It is open source because it might be useful to others, and it is hosted on GitHub Pages.
+
+**How it was built.** Nearly all the code and the lesson content were written by an AI coding assistant (Claude Code) under my direction. I decided what to build and made the product calls. I have not reviewed the code.
+
+**What backs it.** The project has automated unit and end-to-end tests, axe accessibility checks, and a validator that checks every lesson position and answer set. The AI also ran its own code reviews.
+
+**Privacy.** The app is built to run entirely in the browser. Progress is stored on the device and nothing is sent anywhere.
+
+Issues and pull requests are welcome.
 
 ## Development
 
@@ -14,17 +26,25 @@ Requires Node 24 (see `.nvmrc`).
 
 ```
 nvm use
-npm install
-npm run dev         # dev server
-npm test            # unit tests
-npm run lint        # eslint + prettier check
-npm run typecheck   # tsc
-npm run build       # typecheck + production build
+npm ci                # or npm install
+npm run dev           # dev server on http://localhost:5173/
 npx playwright install chromium webkit   # once, for the e2e tests
-npm run e2e         # builds with the /schackugglan/ base path, tests desktop, tablet and phone sizes
-npm run sim:levels  # plays the five computer levels against each other (10-20 min, --games 10 for a quick look)
 ```
+
+| Command                   | What it does                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm test`                | Unit and component tests (Vitest)                                                                    |
+| `npm run e2e`             | Playwright against a production build served from `/schackugglan/` (Chromium and WebKit, plus tablet and phone sizes for the board) |
+| `npm run lint`            | ESLint, Prettier check and a lockfile check                                                          |
+| `npm run typecheck`       | `tsc --noEmit`                                                                                       |
+| `npm run validate:lessons`| Checks every lesson position: legal FEN, accepted moves legal, the goal really reached               |
+| `npm run build`           | Typecheck and production build                                                                       |
+| `npm run sim:levels`      | Plays the five computer levels against each other (10-20 min, `--games 10` for a quick look)         |
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, `validate:lessons`, unit tests and a build, then the e2e tests, and publishes `main` to GitHub Pages. See [`docs/deploy.md`](docs/deploy.md).
 
 ## License
 
 GPL-3.0-or-later. See [`LICENSE`](LICENSE). Stockfish and chessground, which this project uses, are GPL-3.0 as well.
+
+Built with [chessground](https://github.com/lichess-org/chessground) for the board and [Stockfish](https://stockfishchess.org/) 19 (lite, single-threaded WASM build) for the opponent. Fonts: Baloo 2 and Nunito.

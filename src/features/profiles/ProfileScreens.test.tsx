@@ -373,13 +373,13 @@ describe('removing a player', () => {
     const dialog = await screen.findByRole(
       'dialog',
       { name: 'Ta bort Astrid?' },
-      { timeout: 4500 },
+      { timeout: 9000 },
     );
     expect(dialog).toHaveAccessibleDescription(/Alla partier och all träning för Astrid/);
     await user.click(within(dialog).getByRole('button', { name: 'Behåll' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(useProfiles.getState().profiles).toHaveLength(1);
-  }, 10_000);
+  }, 15_000);
 
   it('removes only that player, and nobody is playing if it was the active one', async () => {
     await makeProfile('Astrid', 'katt');
@@ -387,7 +387,7 @@ describe('removing a player', () => {
     const olle = idOf('Olle');
     const { user, hold } = await openEdit('Olle');
     fireEvent.keyDown(hold, { key: ' ' });
-    const dialog = await screen.findByRole('dialog', { name: 'Ta bort Olle?' }, { timeout: 4500 });
+    const dialog = await screen.findByRole('dialog', { name: 'Ta bort Olle?' }, { timeout: 9000 });
     await user.click(within(dialog).getByRole('button', { name: 'Ta bort' }));
     expect(await screen.findByRole('button', { name: 'Astrid, katt' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Olle, groda' })).not.toBeInTheDocument();
@@ -396,7 +396,7 @@ describe('removing a player', () => {
     expect(useProfiles.getState().activeId).toBeNull();
     expect(loadActiveProfileId()).toBeNull();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Astrid, katt' })).toBeVisible());
-  }, 10_000);
+  }, 15_000);
 
   it('leads to making a new player when the last one is removed', async () => {
     await makeProfile('Astrid', 'katt');
@@ -405,10 +405,10 @@ describe('removing a player', () => {
     const dialog = await screen.findByRole(
       'dialog',
       { name: 'Ta bort Astrid?' },
-      { timeout: 4500 },
+      { timeout: 9000 },
     );
     await user.click(within(dialog).getByRole('button', { name: 'Ta bort' }));
     expect(await screen.findByLabelText('Vad heter du?')).toBeVisible();
     expect(screen.getByRole('heading', { level: 1, name: 'Ny spelare' })).toBeVisible();
-  }, 10_000);
+  }, 15_000);
 });

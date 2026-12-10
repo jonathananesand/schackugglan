@@ -111,6 +111,14 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
             line={t('hub.puzzles.line')}
           />
         )}
+        {features.settings && (
+          <HubCard
+            to="/settings"
+            icon="penna"
+            title={t('settings.hub.title')}
+            line={t('settings.hub.line')}
+          />
+        )}
       </nav>
     </main>
   );

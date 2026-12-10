@@ -10,6 +10,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
     css: false,
+    // The lesson validators search positions and take 2 to 4 s on a laptop: a CI runner is slower.
+    testTimeout: 30_000,
     exclude: [...configDefaults.exclude, 'e2e/**'], // Playwright runs those with `npm run e2e`
   },
 });
