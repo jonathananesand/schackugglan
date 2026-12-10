@@ -47,4 +47,4 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, `validate:lessons`, unit t
 
 GPL-3.0-or-later. See [`LICENSE`](LICENSE). Stockfish and chessground, which this project uses, are GPL-3.0 as well.
 
-Credits: chess pieces by Colin M.L. Burnett via [chessground](https://github.com/lichess-org/chessground), engine [Stockfish](https://stockfishchess.org/) 19 (lite, single-threaded WASM build), fonts Baloo 2 and Nunito. The owl, stickers and icons were made for this project.
+Built with [chessground](https://github.com/lichess-org/chessground) for the board and [Stockfish](https://stockfishchess.org/) 19 (lite, single-threaded WASM build) for the opponent. Fonts: Baloo 2 and Nunito.
