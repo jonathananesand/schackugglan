@@ -18,7 +18,8 @@
     "lint": "eslint . && prettier --check . && node scripts/check-lockfile.mjs",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "sim:levels": "tsx scripts/sim-levels.ts"
+    "sim:levels": "tsx scripts/sim-levels.ts",
+    "validate:lessons": "tsx scripts/validate-lessons.ts"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "5.3.0",

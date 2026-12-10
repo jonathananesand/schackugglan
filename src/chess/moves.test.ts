@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { isPromotion, legalDestinations, positionInfo } from './moves';
+import { fenAfter, isPromotion, legalDestinations, positionInfo } from './moves';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+describe('fenAfter', () => {
+  it('plays a UCI move', () => {
+    expect(fenAfter(START, 'e2e4')).toBe(
+      'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    );
+  });
+
+  it('plays a promotion with its piece', () => {
+    expect(fenAfter('8/P6k/8/8/8/8/8/K7 w - - 0 1', 'a7a8n')).toBe('N7/7k/8/8/8/8/8/K7 b - - 0 1');
+  });
+
+  it('is null for a move that is not legal', () => {
+    expect(fenAfter(START, 'e2e5')).toBeNull();
+    expect(fenAfter(START, 'nonsense')).toBeNull();
+  });
+});
 
 describe('legalDestinations', () => {
   it('lists the squares a piece can move to, sorted', () => {

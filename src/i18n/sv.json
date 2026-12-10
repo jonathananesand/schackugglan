@@ -202,6 +202,7 @@
   "coach": {
     "hint": {
       "tier1": {
+        "inCheck": "Kungen står i schack. Hur kan du rädda den?",
         "mate": "Kan du sätta matt i ett drag?",
         "hanging": "Är någon av dina pjäser i fara?",
         "capture": "Kan du ta en pjäs på ett säkert sätt?",
@@ -209,6 +210,7 @@
         "generic": "Vad vill motståndaren göra? Är dina pjäser trygga?"
       },
       "tier2": {
+        "inCheck": "Titta på de markerade rutorna. Vem ger schack, och hur kan du skydda kungen?",
         "mate": "Titta på de markerade rutorna. Kan en av pjäserna sätta matt?",
         "hanging": "Titta på de markerade rutorna. Kan motståndaren ta något där?",
         "capture": "Titta på de markerade rutorna. Kan du ta något där?",
@@ -295,5 +297,181 @@
       "withFriend": "Spela med en kompis"
     },
     "takeBack": "Ångra"
+  },
+  "path": {
+    "title": "Lektioner",
+    "loading": "Hämtar dina lektioner",
+    "empty": {
+      "title": "Lektionerna kommer snart",
+      "body": "Ugglan förbereder dem. Spela ett parti under tiden!",
+      "play": "Spela"
+    },
+    "locked": "Öppnas när du har klarat steget före.",
+    "lockedLabel": "Låst",
+    "next": "Din tur",
+    "doneNoStars": "Klar",
+    "stars": "{{earned}} av {{max}} stjärnor",
+    "noProfile": {
+      "body": "Välj vem som spelar, så sparas dina stjärnor.",
+      "action": "Välj spelare"
+    },
+    "unsaved": "Dina stjärnor kan inte sparas just nu. Du kan ändå fortsätta."
+  },
+  "lessons": {
+    "progress": "Uppgift {{current}} av {{total}}",
+    "tryAgain": "Försök igen!",
+    "solved": "Bra gjort!",
+    "next": "Nästa",
+    "finish": "Klar",
+    "done": {
+      "title": "Bra jobbat!",
+      "body": "Du klarade {{correct}} av {{total}} på första försöket.",
+      "leave": "Klart",
+      "again": "Gör om lektionen"
+    },
+    "almost": {
+      "title": "Nästan där!",
+      "body": "Vi tar lektionen en gång till. Då sitter det!",
+      "again": "Försök igen"
+    },
+    "missing": {
+      "title": "Den lektionen finns inte",
+      "back": "Tillbaka"
+    },
+    "stage1": {
+      "title": "Hotade och skyddade pjäser",
+      "l1": {
+        "title": "Ta en pjäs",
+        "e1": "Ta bonden med springaren. Tryck på springaren, sedan på bonden.",
+        "e2": "Ta pjäsen med löparen.",
+        "e3": "Ta löparen med tornet.",
+        "e4": "Damen kan ta två pjäser. Ta en av dem.",
+        "e5": "Du kan ta två pjäser. Välj en!"
+      },
+      "l2": {
+        "title": "Ta en gratis pjäs",
+        "e1": "En pjäs som ingen skyddar är gratis. Ta den!",
+        "e2": "Damen kan ta en gratis pjäs. Ta den!",
+        "e3": "Ta tornet. Ingen skyddar det!",
+        "e4": "Ta damen! Ingen skyddar den.",
+        "e5": "Två pjäser är gratis. Ta en av dem."
+      },
+      "l3": {
+        "title": "Skyddade pjäser",
+        "intro": "En skyddad pjäs kan tas tillbaka. Ta den pjäs som ingen skyddar.",
+        "take": "Ta den pjäs som ingen skyddar.",
+        "look": "Titta noga! Ta den pjäs som ingen skyddar."
+      },
+      "l4": {
+        "title": "Rädda pjäsen",
+        "e1": "Löparen hotar din springare. Då kan löparen ta den. Flytta springaren till en trygg ruta.",
+        "e2": "Tornet hotar din löpare. Flytta löparen till en trygg ruta.",
+        "e3": "Bonden hotar ditt torn. Flytta tornet till en trygg ruta.",
+        "e4": "Springaren hotar din dam. Rädda damen!",
+        "e5": "Bonden hotar din springare. Välj en trygg ruta."
+      },
+      "l5": {
+        "title": "Skydda pjäsen",
+        "e1": "Löparen hotar din bonde. Skydda bonden! Då kan du ta tillbaka.",
+        "e2": "Damen hotar din bonde. Skydda bonden.",
+        "e3": "Tornet hotar din löpare. Skydda löparen.",
+        "either": "Skydda din hotade pjäs, eller flytta den."
+      },
+      "l6": {
+        "title": "Ta eller flytta?",
+        "intro": "Titta först! Ta en gratis pjäs, eller rädda din hotade pjäs.",
+        "choose": "Ta en gratis pjäs, eller rädda din hotade pjäs."
+      },
+      "l7": {
+        "title": "Alla pjäser",
+        "knight": "Springaren hoppar i ett L. Ta en pjäs som ingen skyddar.",
+        "bishop": "Löparen går snett. Din löpare är hotad. Flytta den till en trygg ruta.",
+        "rook": "Tornet går rakt. Ta en pjäs som ingen skyddar.",
+        "queen": "Damen går åt alla håll. Din dam är hotad. Rädda den!",
+        "pawn": "Bonden tar snett framåt. Ta en pjäs som ingen skyddar.",
+        "king": "Kungen går ett steg. Ta den pjäs som ingen skyddar."
+      },
+      "l8": {
+        "title": "Allt tillsammans",
+        "intro": "Nu får du allt blandat. Ta en gratis pjäs, eller rädda din hotade pjäs.",
+        "choose": "Titta noga! Ta en gratis pjäs, eller rädda din hotade pjäs."
+      }
+    },
+    "stage2": {
+      "title": "Schack, matt och patt",
+      "l01": {
+        "title": "Ge schack",
+        "p1": "Schack betyder att kungen hotas. Ge schack med tornet.",
+        "p2": "Ge schack med damen.",
+        "p3": "Ge schack med löparen.",
+        "p4": "Du spelar svart. Ge schack med springaren.",
+        "p5": "Även en bonde kan ge schack. Ge schack med bonden."
+      },
+      "l02": {
+        "title": "Flytta kungen ur schack",
+        "p1": "Kungen står i schack. Flytta den till en trygg ruta.",
+        "p2": "Löparen ger schack. Flytta kungen.",
+        "p3": "Springaren ger schack. Flytta kungen.",
+        "p4": "Du spelar svart. Damen ger schack. Flytta kungen.",
+        "p5": "Det finns bara en trygg ruta. Hitta den."
+      },
+      "l03": {
+        "title": "Ta eller sätt emellan",
+        "p1": "Ta pjäsen som ger schack. Kungen får ta den!",
+        "p2": "Ta springaren som ger schack.",
+        "p3": "Sätt en pjäs mellan tornet och kungen.",
+        "p4": "Du spelar svart. Ta tornet eller sätt en pjäs emellan.",
+        "p5": "Rädda kungen. Flytta den, ta pjäsen eller sätt en pjäs emellan."
+      },
+      "l04": {
+        "title": "Matt med damen",
+        "p1": "Matt betyder att kungen inte kan komma undan. Sätt matt i ett drag.",
+        "p2": "Sätt matt i ett drag.",
+        "p3": "Du spelar svart. Sätt matt i ett drag.",
+        "p4": "Hitta draget som sätter matt.",
+        "p5": "Damen kan ta en bonde och sätta matt. Hitta draget."
+      },
+      "l05": {
+        "title": "Matt med tornet",
+        "p1": "Sätt matt med tornet i ett drag.",
+        "p2": "Kungen står vid kanten. Sätt matt i ett drag.",
+        "p3": "Tornet kan sätta matt. Hitta draget.",
+        "p4": "Sätt matt i ett drag.",
+        "p5": "Du spelar svart. Sätt matt med tornet."
+      },
+      "l06": {
+        "title": "Matt bakom bönderna",
+        "p1": "Kungen gömmer sig bakom sina bönder. Sätt matt med tornet.",
+        "p2": "Sätt matt med damen.",
+        "p3": "Du spelar svart. Sätt matt bakom bönderna.",
+        "p4": "Ta tornet och sätt matt.",
+        "p5": "Du har två torn. Sätt matt i ett drag."
+      },
+      "l07": {
+        "title": "Matt med andra pjäser",
+        "p1": "Springaren kan sätta matt. Hitta draget.",
+        "p2": "Löparen kan sätta matt. Hitta draget.",
+        "p3": "Springaren och löparen hjälps åt. Sätt matt.",
+        "p4": "Även en bonde kan sätta matt. Hitta draget.",
+        "p5": "Sätt matt i ett drag. Vilken pjäs ska flytta?"
+      },
+      "l08": {
+        "title": "Patt",
+        "p1": "Patt: motståndaren kan inte flytta och står inte i schack. Det blir remi. Ge patt.",
+        "p2": "Ge patt med tornet.",
+        "p3": "Sätt matt, inte patt. Patt blir remi.",
+        "p4": "Du spelar svart. Sätt matt, inte patt.",
+        "p5": "Hitta ett drag så att motståndaren inte kan flytta. Matt och patt går båda bra."
+      },
+      "l09": {
+        "title": "Träna schack, matt och patt",
+        "p1": "Ge schack. Det finns flera sätt.",
+        "p2": "Kungen står i schack. Rädda den på något sätt.",
+        "p3": "Sätt matt i ett drag.",
+        "p4": "Ett av tornen sätter matt. Hitta det.",
+        "p5": "Du spelar svart. Sätt matt, inte patt.",
+        "p6": "Sätt matt i ett drag."
+      }
+    }
   }
 }

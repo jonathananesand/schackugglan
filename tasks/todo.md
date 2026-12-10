@@ -349,28 +349,31 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ## Slice 2: Lessons (Stages 0–2)
 
-- [ ] **T24: Exercise schema and `validate:lessons`** (M, TDD)
+- [x] **T24: Exercise schema and `validate:lessons`** (M, TDD)
+  - Done: T25 imports `Exercise`, `Lesson`, `Stage`, `Goal`, `GOALS` from `src/content/types.ts`, the path `stages` from `src/content/stages.ts` (empty until T28), and `fixtureLesson` (one exercise per goal) from `src/content/fixtures.ts`. `validateStages(stages, {sv, en})` is in `scripts/validate-lessons.ts`. `acceptedMoves` are UCI strings, and `captureFree` and `mateIn1` also require every free capture or mating move to be accepted.
   - Types for `Exercise` (fen, goal, acceptedMoves, promptKey, optional highlights), `Lesson`, `Stage`. Goal types for Stages 0–2: `findMove`, `captureFree`, `escapeAttack`, `mateIn1`, `stalemateOrMate`. The script checks legal FEN, accepted moves legal, the goal truly achieved, i18n keys exist, unique ids.
   - Acceptance: the validator rejects each kind of bad fixture and accepts good ones. `npm run validate:lessons` runs in CI.
   - Verify: `npm test -- scripts` and `npm run validate:lessons`.
   - Depends on: T17, T2
   - Files: `src/content/types.ts`, `scripts/validate-lessons.ts`, tests, CI workflow
 
-- [ ] **T25: Lesson runner** (M)
+- [x] **T25: Lesson runner** (M)
+  - Done: T26 imports `LessonRunner` (props `lesson`, `onComplete(completion: {lessonId, correct, total, passed})` called once, and only, when about 80% were solved at the first try, and `leaveTo`) and `findLesson(id)` from `src/features/lessons/`, and the route is `#/lessons/:id` (`LessonScreen`). T27 wires moods in `LessonRunner.tsx` (one constant, `LESSON_MOOD`, is neutral for now) on the pure `LessonState` phases in `lesson-state.ts` (`asking`, `retry`, `solved`, `finished`). The fixture lesson is only reachable in the dev server and the e2e build, not in the deployed site.
   - Runs a lesson's exercises on the board: prompt, accepted-move check, unlimited retries with "försök igen" (no red, no "failed" state), optional hint (reuses T18), completion at about 80% correct, simple short sentences.
   - Acceptance: with a three-exercise fixture lesson, correct/incorrect/retry flows work, completion rule is unit tested, and a wrong move is never labelled "wrong".
   - Verify: unit tests plus Playwright.
   - Depends on: T24, T19
   - Files: `src/features/lessons/LessonRunner.tsx`, `lesson-state.ts`, `e2e/lesson.spec.ts`
 
-- [ ] **T26: Progress path, stars and unlock rules** (M)
-  - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, parent unlock override, per-profile progress persisted (storage migration v2).
+- [x] **T26: Progress path, stars and unlock rules** (M)
+  - Done (parent unlock override left out: it needs the parent gate T10): T28 registers content by filling `stages` in `src/content/stages.ts` (each `Stage` has `titleKey` and `lessons`); the path, the hub card and the routes follow by themselves, and the fixture stage then disappears from dev and e2e, so point `e2e/progress.spec.ts` at a real lesson. The placement check writes `saveLessonProgress(db, profileId, lessonId, 0)` for every lesson of the stages it skips (0 stars = done without stars: unlocks the next stage, shows "Klar"), or `useProgress.getState().complete(profileId, lessonId, 0)` from a screen. Stars rule is in `unlock.ts`: 3 for no slip, 2 for one, 1 for completing with more.
+  - Path screen with stages and lessons, stars on completion, stages unlock in order, replay always allowed, per-profile progress persisted (storage migration v2).
   - Acceptance: unlock logic unit tested. Migration v1→v2 test passes with existing profiles intact. No comparison between profiles anywhere.
   - Verify: unit tests, Playwright (finish a lesson, see star, reload).
   - Depends on: T25, T8
   - Files: `src/features/lessons/ProgressPath.tsx`, `unlock.ts`, `src/storage/progress-repo.ts`, `migrations.ts`, tests
 
-- [ ] **T27: Owl feedback in lessons** (XS)
+- [x] **T27: Owl feedback in lessons** (XS) — done 2026-12-10. `moodForLesson` (`lesson-mood.ts`, pure, unit tested) replaces `LESSON_MOOD`: glad when solved, hurra on a passed lesson (glad on "Nästan där"), tänker while a hint is shown, neutral otherwise, never oj. No new strings needed.
   - The owl component, its five moods and reduced-motion handling come from D6 (see ADR 0003). This task only wires moods into the lesson runner: `glad` on a correct step, `hurra` on a finished lesson, `tanker` while a hint is shown. Positive and neutral feedback strings only.
   - Acceptance: all text via i18n, owl is decorative (`aria-hidden`) with text carried by the bubble, a wrong move never gets `oj`.
   - Verify: unit test of the mapping, visual check, axe.
@@ -385,12 +388,14 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/content/stage0/*`, `sv.json`, `en.json`
 
 - [ ] **T29: Content: Stage 1, safe and unsafe pieces** (two batches of 4–5 lessons) (M each)
+  - Content written 2026-12-10 (both batches in one go): `stage1` with eight lessons (42 exercises) in `src/content/stage1/` (`take.ts` lessons 1-3, `safe.ts` 4-6, `pieces.ts` 7-8), registered in `stages.ts`, texts under `lessons.stage1.*` in `sv.json` and `en.json`. `validate:lessons`, unit tests and e2e pass, and all eight lessons were played through at 360x640. **The user reviewed the Swedish text (2026-12-10, "looks good"). Still open: one kid completing the batch.** Lessons: 1 Ta en pjäs, 2 Ta en gratis pjäs, 3 Skyddade pjäser, 4 Rädda pjäsen, 5 Skydda pjäsen, 6 Ta eller flytta?, 7 Alla pjäser, 8 Allt tillsammans. Every answer set was checked with a script that lists all legal moves (free captures, or all moves after which nothing can be taken), 5 of 42 positions are Black to move (the board turns round). `e2e/progress.spec.ts` now plays lesson `stage1-01`, `e2e/hub.spec.ts` expects the Lektioner card everywhere; the fixture stage no longer shows (the fixture lesson is still reachable by id for `e2e/lesson.spec.ts`).
   - Attack, defend, take the undefended piece. About 5 exercises per lesson, short sentences.
   - Acceptance per batch: validator passes, user reviewed Swedish text, one kid completed the batch.
   - Depends on: T28
   - Files: `src/content/stage1/*`, i18n files
 
 - [ ] **T30: Content: Stage 2, check, mate, stalemate** (two batches of 4–5 lessons) (M each)
+  - Status 2026-12-10: content written and validated, not done. `src/content/stage2/*` has 9 lessons (45 exercises, `stage2-01` to `stage2-09`; texts under `lessons.stage2` in `sv.json`/`en.json`), registered in `stages.ts`, with shape and accepted-set tests in `stage2.test.ts`. New goal `giveCheck` (every accepted move gives check, every checking move accepted) is in `types.ts` and `validate-lessons.ts`. The user reviewed the Swedish text (2026-12-10, "looks good"). Still needed: one kid completing each batch. A king in check now gets its own first and second hint (`coach.hint.tier1.inCheck`, `tier2.inCheck`). The code review of Slice 2 found one real issue (closing the answer hint kept first-try credit) and five small ones; all fixed.
   - Check, escape check, mate in 1, back-rank mate, stalemate.
   - Acceptance per batch: as T29.
   - Depends on: T29 (schema work may overlap)

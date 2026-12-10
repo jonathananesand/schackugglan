@@ -63,8 +63,4 @@ describe('"Ugglan hjälper mig" per profile', () => {
     });
     expect(keys).toEqual([`profile:${olle.id}:owlHelps`]);
   });
-
-  it('needs no new database version', async () => {
-    expect(db.version).toBe(1);
-  });
 });

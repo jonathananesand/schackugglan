@@ -21,6 +21,8 @@
     "src",
     "e2e",
     "scripts/sim-levels.ts",
+    "scripts/validate-lessons.ts",
+    "scripts/validate-lessons.test.ts",
     "vite.config.ts",
     "playwright.config.ts",
     "eslint.config.js"

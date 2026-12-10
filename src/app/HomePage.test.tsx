@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { hasLessonPath } from '../features/lessons/has-lesson-path';
+import { FEATURES } from './features';
 import { HomePage } from './HomePage';
 
 function renderHub(features?: { lessons: boolean; puzzles: boolean }) {
@@ -35,9 +37,11 @@ describe('HomePage (the hub)', () => {
     expect(screen.queryByText('Pussel')).not.toBeInTheDocument();
   });
 
-  it('is switched off by default', () => {
+  it('shows Lektioner by default only where there is a path to open', () => {
+    // Stage 1 is registered, so the path exists everywhere (the fixture stage only fills in while no stage is.)
     renderHub();
-    expect(screen.queryByText('Lektioner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Lektioner/ })).toHaveAttribute('href', '/lessons');
+    expect(FEATURES.lessons).toBe(hasLessonPath());
   });
 
   it('shows each of the other cards, as a link, when its flag is on', () => {

@@ -202,6 +202,7 @@
   "coach": {
     "hint": {
       "tier1": {
+        "inCheck": "Your king is in check. How can you save it?",
         "mate": "Can you checkmate in one move?",
         "hanging": "Is one of your pieces in danger?",
         "capture": "Can you take a piece safely?",
@@ -209,6 +210,7 @@
         "generic": "What does your opponent want to do? Are your pieces safe?"
       },
       "tier2": {
+        "inCheck": "Look at the marked squares. Who is giving check, and how can you protect the king?",
         "mate": "Look at the marked squares. Can one of those pieces checkmate?",
         "hanging": "Look at the marked squares. Can your opponent take something there?",
         "capture": "Look at the marked squares. Can you take something there?",
@@ -295,5 +297,181 @@
       "withFriend": "Play with a friend"
     },
     "takeBack": "Undo"
+  },
+  "path": {
+    "title": "Lessons",
+    "loading": "Getting your lessons",
+    "empty": {
+      "title": "Lessons are coming soon",
+      "body": "The owl is getting them ready. Play a game in the meantime!",
+      "play": "Play"
+    },
+    "locked": "Opens when you have finished the step before.",
+    "lockedLabel": "Locked",
+    "next": "Your turn",
+    "doneNoStars": "Done",
+    "stars": "{{earned}} of {{max}} stars",
+    "noProfile": {
+      "body": "Choose who is playing, and your stars are kept.",
+      "action": "Choose player"
+    },
+    "unsaved": "Your stars cannot be saved right now. You can still carry on."
+  },
+  "lessons": {
+    "progress": "Exercise {{current}} of {{total}}",
+    "tryAgain": "Try again!",
+    "solved": "Well done!",
+    "next": "Next",
+    "finish": "Done",
+    "done": {
+      "title": "Great job!",
+      "body": "You got {{correct}} of {{total}} at the first try.",
+      "leave": "Finish",
+      "again": "Do the lesson again"
+    },
+    "almost": {
+      "title": "Almost there!",
+      "body": "Let's do the lesson once more. Then it will stick!",
+      "again": "Try again"
+    },
+    "missing": {
+      "title": "That lesson does not exist",
+      "back": "Back"
+    },
+    "stage1": {
+      "title": "Threatened and protected pieces",
+      "l1": {
+        "title": "Take a piece",
+        "e1": "Take the pawn with the knight. Tap the knight, then the pawn.",
+        "e2": "Take the piece with the bishop.",
+        "e3": "Take the bishop with the rook.",
+        "e4": "The queen can take two pieces. Take one of them.",
+        "e5": "You can take two pieces. Pick one!"
+      },
+      "l2": {
+        "title": "Take a free piece",
+        "e1": "A piece that nobody protects is free. Take it!",
+        "e2": "The queen can take a free piece. Take it!",
+        "e3": "Take the rook. Nobody protects it!",
+        "e4": "Take the queen! Nobody protects it.",
+        "e5": "Two pieces are free. Take one of them."
+      },
+      "l3": {
+        "title": "Protected pieces",
+        "intro": "A protected piece can be taken back. Take the piece that nobody protects.",
+        "take": "Take the piece that nobody protects.",
+        "look": "Look closely! Take the piece that nobody protects."
+      },
+      "l4": {
+        "title": "Save the piece",
+        "e1": "The bishop threatens your knight. It can take it. Move the knight to a safe square.",
+        "e2": "The rook threatens your bishop. Move the bishop to a safe square.",
+        "e3": "The pawn threatens your rook. Move the rook to a safe square.",
+        "e4": "The knight threatens your queen. Save the queen!",
+        "e5": "The pawn threatens your knight. Pick a safe square."
+      },
+      "l5": {
+        "title": "Protect the piece",
+        "e1": "The bishop threatens your pawn. Protect the pawn! Then you can take back.",
+        "e2": "The queen threatens your pawn. Protect the pawn.",
+        "e3": "The rook threatens your bishop. Protect the bishop.",
+        "either": "Protect your threatened piece, or move it."
+      },
+      "l6": {
+        "title": "Take or move?",
+        "intro": "Look first! Take a free piece, or save your threatened piece.",
+        "choose": "Take a free piece, or save your threatened piece."
+      },
+      "l7": {
+        "title": "Every piece",
+        "knight": "The knight jumps in an L. Take a piece that nobody protects.",
+        "bishop": "The bishop moves on the diagonals. Your bishop is threatened. Move it to a safe square.",
+        "rook": "The rook moves straight. Take a piece that nobody protects.",
+        "queen": "The queen goes every way. Your queen is threatened. Save it!",
+        "pawn": "The pawn takes diagonally forward. Take a piece that nobody protects.",
+        "king": "The king moves one step. Take the piece that nobody protects."
+      },
+      "l8": {
+        "title": "Everything together",
+        "intro": "Now it is all mixed. Take a free piece, or save your threatened piece.",
+        "choose": "Look closely! Take a free piece, or save your threatened piece."
+      }
+    },
+    "stage2": {
+      "title": "Check, mate and stalemate",
+      "l01": {
+        "title": "Give check",
+        "p1": "Check means the king is under attack. Give check with the rook.",
+        "p2": "Give check with the queen.",
+        "p3": "Give check with the bishop.",
+        "p4": "You are playing Black. Give check with the knight.",
+        "p5": "Even a pawn can give check. Give check with the pawn."
+      },
+      "l02": {
+        "title": "Move the king out of check",
+        "p1": "The king is in check. Move it to a safe square.",
+        "p2": "The bishop is giving check. Move the king.",
+        "p3": "The knight is giving check. Move the king.",
+        "p4": "You are playing Black. The queen is giving check. Move the king.",
+        "p5": "There is only one safe square. Find it."
+      },
+      "l03": {
+        "title": "Take it or block it",
+        "p1": "Take the piece that gives check. The king is allowed to take it!",
+        "p2": "Take the knight that gives check.",
+        "p3": "Put a piece between the rook and the king.",
+        "p4": "You are playing Black. Take the rook or put a piece in between.",
+        "p5": "Save the king. Move it, take the piece or put a piece in between."
+      },
+      "l04": {
+        "title": "Mate with the queen",
+        "p1": "Mate means the king cannot get away. Give mate in one move.",
+        "p2": "Give mate in one move.",
+        "p3": "You are playing Black. Give mate in one move.",
+        "p4": "Find the move that gives mate.",
+        "p5": "The queen can take a pawn and give mate. Find the move."
+      },
+      "l05": {
+        "title": "Mate with the rook",
+        "p1": "Give mate with the rook in one move.",
+        "p2": "The king is on the edge. Give mate in one move.",
+        "p3": "The rook can give mate. Find the move.",
+        "p4": "Give mate in one move.",
+        "p5": "You are playing Black. Give mate with the rook."
+      },
+      "l06": {
+        "title": "Mate behind the pawns",
+        "p1": "The king hides behind its pawns. Give mate with the rook.",
+        "p2": "Give mate with the queen.",
+        "p3": "You are playing Black. Give mate behind the pawns.",
+        "p4": "Take the rook and give mate.",
+        "p5": "You have two rooks. Give mate in one move."
+      },
+      "l07": {
+        "title": "Mate with other pieces",
+        "p1": "The knight can give mate. Find the move.",
+        "p2": "The bishop can give mate. Find the move.",
+        "p3": "The knight and the bishop work together. Give mate.",
+        "p4": "Even a pawn can give mate. Find the move.",
+        "p5": "Give mate in one move. Which piece should move?"
+      },
+      "l08": {
+        "title": "Stalemate",
+        "p1": "Stalemate: the other side cannot move and is not in check. It is a draw. Give stalemate.",
+        "p2": "Give stalemate with the rook.",
+        "p3": "Give mate, not stalemate. Stalemate is a draw.",
+        "p4": "You are playing Black. Give mate, not stalemate.",
+        "p5": "Find a move so that the other side cannot move. Both mate and stalemate are fine."
+      },
+      "l09": {
+        "title": "Practise check, mate and stalemate",
+        "p1": "Give check. There are several ways.",
+        "p2": "The king is in check. Save it in any way you like.",
+        "p3": "Give mate in one move.",
+        "p4": "One of the rooks gives mate. Find it.",
+        "p5": "You are playing Black. Give mate, not stalemate.",
+        "p6": "Give mate in one move."
+      }
+    }
   }
 }

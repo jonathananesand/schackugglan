@@ -31,6 +31,11 @@ export interface BoardProps {
   marks?: BoardMarks;
   /** Called after the player moves a piece. The parent decides what is legal and updates `fen`. */
   onMove: (from: string, to: string) => void;
+  /**
+   * Changing this puts the pieces back as `fen` has them, even when `fen` itself is the same: for
+   * a move that was made on the board and then not accepted.
+   */
+  resetKey?: unknown;
   /** Accessible name for the board. */
   label?: string;
   className?: string;
@@ -49,6 +54,7 @@ export function Board({
   lastMove,
   marks,
   onMove,
+  resetKey,
   label,
   className,
 }: BoardProps) {
@@ -104,7 +110,8 @@ export function Board({
         dests: movableColor === 'none' ? new Map() : (destinations as Map<Key, Key[]>),
       },
     });
-  }, [fen, orientation, movableColor, lastMove]);
+    // `resetKey` is only here to run this again.
+  }, [fen, orientation, movableColor, lastMove, resetKey]);
 
   // By their content, so a new object with the same squares does not redraw.
   const marked = useMemo(() => JSON.stringify(marks ?? {}), [marks]);

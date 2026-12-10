@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run validate:lessons
       - run: npm test
       - name: Build for GitHub Pages (served from /schackugglan/)
         run: npm run build

@@ -58,10 +58,10 @@ describe('storage errors', () => {
     const first = await openDb({ factory });
     const second = await openDb({
       factory,
-      version: 2,
-      migrations: { ...MIGRATIONS, 2: () => {} },
+      version: 3,
+      migrations: { ...MIGRATIONS, 3: () => {} },
     });
-    expect(second.version).toBe(2);
+    expect(second.version).toBe(3);
     expect(await codeOf(listProfiles(first))).toBe('unavailable');
     second.close();
   });
@@ -76,17 +76,17 @@ describe('storage errors', () => {
     };
 
     expect(
-      await codeOf(openDb({ factory, version: 2, migrations: { ...MIGRATIONS, 2: broken } })),
+      await codeOf(openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: broken } })),
     ).toBe('unavailable');
 
     const again = await openDb({ factory });
-    expect(again.version).toBe(1);
+    expect(again.version).toBe(CURRENT_VERSION);
     expect(await listProfiles(again)).toHaveLength(1);
     again.close();
   });
 
   it('is unavailable when the data is from a newer version of the app', async () => {
-    (await openDb({ factory, version: 2, migrations: { ...MIGRATIONS, 2: () => {} } })).close();
+    (await openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: () => {} } })).close();
     expect(await codeOf(openDb({ factory }))).toBe('unavailable');
   });
 
@@ -114,9 +114,9 @@ describe('storage errors', () => {
 });
 
 describe('a version bump', () => {
-  // A made-up v2, standing in for whatever the real one will be: a new store, and a field added
+  // A made-up v3, standing in for whatever the real one will be: a new store, and a field added
   // to every profile already saved.
-  const toV2: Migration = (db, tx) => {
+  const toV3: Migration = (db, tx) => {
     db.createObjectStore('stickers', { keyPath: 'id' });
     const profiles = tx.objectStore('profiles');
     profiles.getAll().onsuccess = (event) => {
@@ -132,9 +132,9 @@ describe('a version bump', () => {
     const elof = await createProfile(v1, { name: 'Elof', animal: 'bear' });
     v1.close();
 
-    const v2 = await openDb({ factory, version: 2, migrations: { ...MIGRATIONS, 2: toV2 } });
+    const v2 = await openDb({ factory, version: 3, migrations: { ...MIGRATIONS, 3: toV3 } });
 
-    expect(v2.version).toBe(2);
+    expect(v2.version).toBe(3);
     expect(v2.objectStoreNames.contains('stickers')).toBe(true);
     expect(await listProfiles(v2)).toEqual([
       { ...astrid, favouriteColour: 'blue' },
@@ -149,8 +149,8 @@ describe('a version bump', () => {
     const spy = vi.fn();
     const v2 = await openDb({
       factory,
-      version: 2,
-      migrations: { ...MIGRATIONS, 1: spy, 2: toV2 },
+      version: 3,
+      migrations: { ...MIGRATIONS, 1: spy, 2: spy, 3: toV3 },
     });
     expect(spy).not.toHaveBeenCalled();
     v2.close();
