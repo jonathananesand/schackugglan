@@ -11,6 +11,7 @@ const NAMES: IconName[] = [
   'pil-ner',
   'bock',
   'las',
+  'kugghjul',
   'penna',
 ];
 

@@ -90,31 +90,31 @@ describe('HomePage (the hub)', () => {
     expect(FEATURES.stickers).toBe(hasLessonPath());
   });
 
-  it('shows Inställningar last, as a link to the settings screen, when its flag is on', () => {
+  it('reaches the settings screen through a cog, which is not one of the cards', () => {
     renderHub({ lessons: true, stickers: true, settings: true });
-    const link = screen.getByRole('link', { name: /Inställningar/ });
+    const link = screen.getByRole('link', { name: 'Inställningar' });
     expect(link).toHaveAttribute('href', '/settings');
-    expect(link).toHaveTextContent('Språk och stjärnor');
+    expect(link).not.toHaveTextContent(/\S/); // an icon, no text of its own
+    expect(link.querySelector('[data-icon="kugghjul"]')).not.toBeNull();
     expect(cards().map((card) => card.getAttribute('href'))).toEqual([
       '/play/new',
       '/lessons',
       '/stickers',
-      '/settings',
     ]);
   });
 
-  it('has no settings card while its flag is off, and has one by default', () => {
+  it('has no settings cog while its flag is off, and has one by default', () => {
     renderHub({ lessons: true });
-    expect(screen.queryByText('Inställningar')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inställningar' })).not.toBeInTheDocument();
     cleanup();
     renderHub();
-    expect(screen.getByRole('link', { name: /Inställningar/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Inställningar' })).toBeInTheDocument();
     expect(FEATURES.settings).toBe(true);
   });
 
-  it('has the language menu button and no old Svenska/English buttons', () => {
+  it('has no language button: the language is chosen in the settings', () => {
     renderHub();
-    expect(screen.getByRole('button', { name: 'Språk: Svenska' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Språk/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'English' })).not.toBeInTheDocument();
   });
 });

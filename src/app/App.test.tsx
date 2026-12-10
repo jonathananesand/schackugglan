@@ -20,20 +20,19 @@ describe('App', () => {
     expect(screen.getByText('Lär dig schack med ugglan')).toBeInTheDocument();
   });
 
-  it('switches the visible text when the language is chosen in the flag menu', async () => {
-    renderAt('/');
-    await userEvent.click(screen.getByRole('button', { name: 'Språk: Svenska' }));
-    await userEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
-    expect(screen.getByText('Learn chess with the owl')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Language: English' })).toBeInTheDocument();
-  });
-
-  it('has a settings screen at /settings, with its own language choice', async () => {
+  it('has a settings screen at /settings, where the language is chosen', async () => {
     renderAt('/settings');
     expect(await screen.findByRole('heading', { level: 1, name: 'Inställningar' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Språk: Svenska' }));
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Language: English' })).toBeInTheDocument();
+  });
+
+  it('gets from the start screen to the settings through the cog', async () => {
+    renderAt('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Inställningar' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inställningar' })).toBeVisible();
   });
 
   it('shows a friendly page for unknown routes, with a way home', () => {

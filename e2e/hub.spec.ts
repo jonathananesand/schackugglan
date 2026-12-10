@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// The start screen is a hub: the owl and the name, a card for each area, and the flag menu.
+// The start screen is a hub: the owl and the name, a card for each area, and the settings cog.
 
 const sizes = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -15,13 +15,13 @@ for (const { name, width, height } of sizes) {
       await page.goto('#/');
     });
 
-    test('shows the owl, the name and the cards that are ready (Spela, Lektioner, Klistermärken and Inställningar)', async ({
+    test('shows the owl, the name and the cards that are ready (Spela, Lektioner and Klistermärken)', async ({
       page,
     }) => {
       await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
       await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
       await expect(page.getByTestId('owl')).toBeVisible();
-      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
+      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(3);
       await expect(page.getByText('Lektioner')).toHaveCount(1);
       await expect(page.getByText('Pussel')).toHaveCount(0);
       expect(
@@ -83,24 +83,38 @@ for (const [width, height] of [
   });
 }
 
-test.describe('the flag menu', () => {
+test.describe('the settings cog', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('#/');
   });
 
-  const flagButton = (page: import('@playwright/test').Page) =>
-    page.getByRole('button', { name: /^(Språk|Language):/ });
-
-  test('is the only thing in the top bar, with the old language buttons gone', async ({ page }) => {
-    await expect(flagButton(page)).toHaveAccessibleName('Språk: Svenska');
-    await expect(page.getByRole('button', { name: 'English', exact: true })).toHaveCount(0);
-    const box = (await flagButton(page).boundingBox())!;
+  test('is the only thing in the top right, with no language button on the start screen', async ({
+    page,
+  }) => {
+    await expect(page.getByRole('button', { name: /^(Språk|Language):/ })).toHaveCount(0);
+    const cog = page.getByRole('link', { name: 'Inställningar' });
+    const box = (await cog.boundingBox())!;
     const viewport = page.viewportSize()!;
     expect(box.width).toBeGreaterThanOrEqual(48);
     expect(box.height).toBeGreaterThanOrEqual(48);
     expect(viewport.width - (box.x + box.width)).toBeLessThan(40);
     expect(box.y).toBeLessThan(40);
   });
+
+  test('leads to the settings screen', async ({ page }) => {
+    await page.getByRole('link', { name: 'Inställningar' }).click();
+    await expect(page).toHaveURL(/#\/settings$/);
+    await expect(page.getByRole('heading', { name: 'Inställningar', level: 1 })).toBeVisible();
+  });
+});
+
+test.describe('the language menu, on the settings screen', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('#/settings');
+  });
+
+  const flagButton = (page: import('@playwright/test').Page) =>
+    page.getByRole('button', { name: /^(Språk|Language):/ });
 
   test('works with the keyboard: open, choose, Escape, focus comes back', async ({ page }) => {
     const button = flagButton(page);
@@ -120,7 +134,7 @@ test.describe('the flag menu', () => {
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(button).toBeFocused();
     await expect(button).toHaveAccessibleName('Language: English');
-    await expect(page.getByText('Learn chess with the owl')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     // Escape closes without choosing and puts focus back on the button.
@@ -153,11 +167,10 @@ test.describe('the flag menu', () => {
     await page.mouse.click(10, 400);
     await expect(page.getByRole('menu')).toHaveCount(0);
     await expect(flagButton(page)).toBeFocused(); // focus goes back to where it started
-    await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Inställningar', level: 1 })).toBeVisible();
 
     await flagButton(page).click();
     await page.getByRole('menuitemradio', { name: 'English' }).click();
-    await expect(page.getByText('Learn chess with the owl')).toBeVisible();
-    await expect(page.getByRole('link', { name: /Play/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   });
 });

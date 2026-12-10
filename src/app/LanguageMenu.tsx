@@ -5,7 +5,7 @@ import { Icon } from '../components/Icon';
 import { LANGUAGES, type Language } from '../i18n';
 
 /**
- * The language button of the start screen: the current flag and a chevron, opening a small menu
+ * The language button of the settings screen: the current flag and a chevron, opening a small menu
  * with one row per language. Built by hand (a menu of radio rows, as in the ARIA menu pattern)
  * rather than with a library, because it is two rows.
  */
