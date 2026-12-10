@@ -23,6 +23,25 @@ export type Stage3Goal = 'captureBest' | 'fork' | 'pinOrSkewer';
 
 export const STAGE3_GOALS: readonly Stage3Goal[] = ['captureBest', 'fork', 'pinOrSkewer'];
 
+// --- Stage 4 goals (T32), added to `Goal` and `GOALS` below ---------------------------------
+
+/**
+ * Goals of Stage 4, defend and look ahead. Each is about the side to move having something to
+ * deal with.
+ *
+ * - `parryThreat`: the opponent threatens something real (a free capture or a mate in 1). After
+ *   every accepted move no threat is left and no new one has been made, and every legal move
+ *   that does that is accepted.
+ * - `defendMate`: the opponent threatens a mate in 1. Accepted = every move that stops it, and
+ *   only those. Other things left hanging do not matter.
+ * - `mateIn2`: first move only. Every accepted first move forces mate in two moves or fewer
+ *   whatever the opponent answers, and every legal first move that does is accepted. A mate in
+ *   one counts. The runner accepts the first move and does not ask for the second.
+ */
+export type Stage4Goal = 'parryThreat' | 'defendMate' | 'mateIn2';
+
+export const STAGE4_GOALS: readonly Stage4Goal[] = ['parryThreat', 'defendMate', 'mateIn2'];
+
 // --- All goals ------------------------------------------------------------------------------
 
 /**
@@ -39,6 +58,7 @@ export const STAGE3_GOALS: readonly Stage3Goal[] = ['captureBest', 'fork', 'pinO
  * - `mateIn1`: every accepted move checkmates, and every mating move in the position is accepted.
  * - `stalemateOrMate`: every accepted move ends the game, by checkmate or by stalemate.
  * - `captureBest`, `fork`, `pinOrSkewer`: see {@link Stage3Goal}.
+ * - `parryThreat`, `defendMate`, `mateIn2`: see {@link Stage4Goal}.
  */
 export type Goal =
   | 'findMove'
@@ -47,7 +67,8 @@ export type Goal =
   | 'giveCheck'
   | 'mateIn1'
   | 'stalemateOrMate'
-  | Stage3Goal;
+  | Stage3Goal
+  | Stage4Goal;
 
 export const GOALS: readonly Goal[] = [
   'findMove',
@@ -57,6 +78,7 @@ export const GOALS: readonly Goal[] = [
   'mateIn1',
   'stalemateOrMate',
   ...STAGE3_GOALS,
+  ...STAGE4_GOALS,
 ];
 
 /** One question on the board: the side to move in `fen` is the child's side. */
