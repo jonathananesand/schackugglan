@@ -13,9 +13,27 @@ import type { Square } from 'chess.js';
  *   accepted.
  * - `mateIn1`: every accepted move checkmates, and every mating move in the position is accepted.
  * - `stalemateOrMate`: every accepted move ends the game, by checkmate or by stalemate.
+ *
+ * Stage 4 goals (T32), each about the side to move having something to deal with:
+ * - `parryThreat`: the opponent threatens something real (a free capture or a mate in 1). After
+ *   every accepted move no threat is left and no new one has been made, and every legal move
+ *   that does that is accepted.
+ * - `defendMate`: the opponent threatens a mate in 1. Accepted = every move that stops it, and
+ *   only those. Other things left hanging do not matter.
+ * - `mateIn2`: first move only. Every accepted first move forces mate in two moves or fewer
+ *   whatever the opponent answers, and every legal first move that does is accepted. A mate in
+ *   one counts. The runner accepts the first move and does not ask for the second.
  */
 export type Goal =
-  'findMove' | 'captureFree' | 'escapeAttack' | 'giveCheck' | 'mateIn1' | 'stalemateOrMate';
+  | 'findMove'
+  | 'captureFree'
+  | 'escapeAttack'
+  | 'giveCheck'
+  | 'mateIn1'
+  | 'stalemateOrMate'
+  | 'parryThreat'
+  | 'defendMate'
+  | 'mateIn2';
 
 export const GOALS: readonly Goal[] = [
   'findMove',
@@ -24,6 +42,9 @@ export const GOALS: readonly Goal[] = [
   'giveCheck',
   'mateIn1',
   'stalemateOrMate',
+  'parryThreat',
+  'defendMate',
+  'mateIn2',
 ];
 
 /** One question on the board: the side to move in `fen` is the child's side. */
