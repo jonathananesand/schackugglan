@@ -49,7 +49,7 @@ export interface Lesson {
   exercises: Exercise[];
 }
 
-/** One step of the path. Stages are done in order. */
+/** One step of the path. Every stage is open from the start: the child chooses. */
 export interface Stage {
   /** Unique over all stages. */
   id: string;
