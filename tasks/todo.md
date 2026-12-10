@@ -319,7 +319,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T13 (and T4)
   - Files: `vite.config.ts`, `src/app/pwa.ts`, `e2e/offline.spec.ts`
 
-- [ ] **T10: Parent gate and Parent area skeleton** (S) — deferred 2026-12-05 from Slice 1c. Nothing before T22 needs it: there is no progress to reset until Slice 2, and the language switch is not urgent. Its first real content is the T22 install guide.
+- [ ] **T10: Parent gate and Parent area skeleton** (S) — **dropped 2026-12-10: no parent gate, replaced by T41 (settings screen) in Slice 4.** Deferred 2026-12-05 from Slice 1c. Nothing before T22 needs it: there is no progress to reset until Slice 2, and the language switch is not urgent. Its first real content is the T22 install guide.
   - "Hold for 3 seconds" gate (built in T9b, reuse it here). Parent area with language switch and "reset progress" (with confirm dialog). Other items are placeholders for later tasks.
   - Acceptance: a quick tap does not open the gate. A 3 s hold does. Reset clears only the chosen profile after confirmation. Gate is keyboard-operable.
   - Verify: unit test for the hold logic with fake timers, Playwright test.
@@ -408,7 +408,102 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ---
 
+## Slice 3: Stages 3–4, stickers (broken down 2026-12-10)
+
+Decisions (the user, 2026-12-10): nothing is locked (see Slice 2). **Stickers:** one per finished stage (every lesson of the stage done, any stars) plus a few cheerful specials. Nothing is ever lost, no comparison between profiles, no "you are missing a sticker" language. Branch `slice-3`, one PR, stacked on `open-lessons`. Swedish text is reviewed by the user per batch, as in Slice 2. Every accepted-move set is checked by the validator and, as in Slice 2, by a script that lists all legal moves.
+
+- [ ] **T31: Goals for Stage 3** (M, TDD)
+  - New goals in `src/content/types.ts` and `scripts/validate-lessons.ts`, each with validator tests (accepts good fixtures, rejects each kind of bad one): `captureBest` (the capture that wins the most material by piece value 1/3/3/5/9, ties all accepted, for "which capture wins more" and "good trade"), `fork` (every accepted move attacks two or more enemy pieces that are each worth more than the forker or undefended, and the forker cannot simply be taken for free), `pinOrSkewer` (the accepted move lines up two enemy pieces on a line with the king or a more valuable piece behind). Also decide how piece values are taught: a prompt only, no new answer UI.
+  - Acceptance: `validate:lessons` rejects a fork that loses the forking piece, a capture that is not the best, and a missing accepted move. Fixture lesson covers every new goal.
+  - Verify: `npm test -- scripts`, `npm run validate:lessons`.
+  - Depends on: T24
+  - Files: `src/content/types.ts`, `src/content/fixtures.ts`, `scripts/validate-lessons.ts`, tests
+
+- [ ] **T32: Goals for Stage 4** (M, TDD)
+  - New goals: `parryThreat` (the opponent threatens something real in the start position: a free capture or mate in 1; after every accepted move the threat is gone and no new one is created; every such move is accepted), `mateIn2` (first move only: every accepted first move forces mate in 2 against every reply, found by a small search in the validator; the runner accepts the first move and does not ask for the second), `defendMate` (the opponent threatens mate in 1, accepted = the moves that stop it). Reuse `escapeAttack` where it already fits.
+  - Acceptance: as T31, and the search is fast enough that `validate:lessons` stays under a few seconds in CI.
+  - Verify: `npm test -- scripts`, `npm run validate:lessons`.
+  - Depends on: T24
+  - Files: as T31 (the goals file is shared with T31: merge carefully)
+
+- [ ] **T33: Content: Stage 3, winning material** (two batches of 4–5 lessons) (M each)
+  - Piece values, good and bad trades, fork (knight first, then queen and pawn), pin, skewer. About 5 exercises per lesson, short sentences, a mix of White and Black to move. Registered in `stages.ts` and `stage-ids.ts`; texts under `lessons.stage3.*` in `sv.json` and `en.json`; one file per topic in `src/content/stage3/`, with a shape and accepted-set test like `stage2.test.ts`.
+  - Acceptance per batch: validator passes, answer sets checked against all legal moves, user reviewed the Swedish text, one kid completed the batch.
+  - Depends on: T31
+  - Files: `src/content/stage3/*`, `stages.ts`, `stage-ids.ts`, i18n files
+
+- [ ] **T34: Content: Stage 4, defend and look ahead** (two batches of 3–4 lessons) (M each)
+  - "What does my opponent threaten?", defend against mate in 1, parry a threat, mate in 2 (first move). Same files and acceptance as T33 under `stage4`.
+  - Depends on: T32 (and T33 for the shared registration; the lessons themselves are independent)
+  - Files: `src/content/stage4/*`, `stages.ts`, `stage-ids.ts`, i18n files
+
+- [ ] **T35: Sticker storage and earning rules** (M, TDD) — **ask-first item: IndexedDB schema change, approved by choosing this slice**
+  - Migration v3: store `stickers`, one record per profile and sticker, keyed `[profileId, stickerId]`, with a `profileId` index, `earnedAt`. Repo functions like `progress-repo.ts`, a Zustand store like `progress-store.ts`. A pure `earned(stages, done, ...)` that returns the sticker ids a profile has the right to: stage sticker `stage-<id>` when every lesson of that stage is done; specials `first-lesson`, `first-three-stars`, `first-game` (a game against the computer was finished, whatever the result), `all-stars-stage` (three stars on every lesson of one stage). Awarding is idempotent and never takes one back. Deleting a profile removes its stickers.
+  - Acceptance: migration v2→v3 test keeps profiles, games and progress intact. Rules unit tested, including a stage with no lessons yet and a lesson id that is no longer on the path.
+  - Verify: unit tests.
+  - Depends on: T26
+  - Files: `src/storage/schema.ts`, `migrations.ts`, `stickers-repo.ts`, `src/features/stickers/earned.ts`, `stickers-store.ts`, tests
+
+- [ ] **T36: Sticker artwork** (M)
+  - One flat sticker per stage (all seven, so Slice 4 needs no art) plus the four specials, drawn as SVG in the owl style of `docs/decisions/0003-brand-identity.md` (palette, one radius scale, no gradients), under `src/assets/stickers/`. Each with a Swedish and English name (`stickers.<id>.name`). The user reviews the art.
+  - Acceptance: 11 SVGs, legible at 96 px and at 360 px width, contrast of any text at least 4.5:1, decorative `aria-hidden` with the name as text.
+  - Verify: a rendered sheet checked in Chrome DevTools emulation.
+  - Depends on: none (parallel with everything)
+  - Files: `src/assets/stickers/*`, i18n files
+
+- [ ] **T37: Sticker book and earning moment** (M)
+  - A sticker book screen `#/stickers` for the playing profile: earned stickers in colour, the rest as plain outlines with no "locked" or "missing" wording (the title of an unearned sticker is shown as a question mark). A card on the hub next to Lektioner. When a lesson is finished and earns a sticker, the lesson end screen shows it with the owl `hurra`; reduced motion respected. A finished game awards `first-game`.
+  - Acceptance: no comparison between profiles, all text via i18n, loading, error and empty states, axe clean, tap targets 48px, fits 360px.
+  - Verify: component tests, Playwright (finish a lesson, get the sticker, reload, still there, other profile has none), axe.
+  - Depends on: T35, T36
+  - Files: `src/features/stickers/*`, `src/features/lessons/LessonRunner.tsx`, `src/app/HomePage.tsx`, router, `e2e/stickers.spec.ts`
+
+### Checkpoint I: Slice 3 done
+- [ ] Validator green, all unit and e2e tests green, code review done. **Human review:** the Swedish text of Stages 3 and 4, the sticker art, and one kid completing each content batch.
+
+---
+
+## Slice 4: Stages 5–6 and the backup (broken down 2026-12-10)
+
+Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a plain settings screen). Destructive actions (reset progress, restoring a backup) reuse the 3 second hold and confirm dialog that profile delete already has (`HoldButton`), so a stray tap cannot wipe a kid's stars. "Unlock any stage" is dropped: nothing is locked. **Guided whole games are not in this slice** (see Later). Branch `slice-4`, one PR, stacked on `slice-3` because the backup must include the sticker store.
+
+- [ ] **T38: Goals for Stages 5–6** (S, TDD)
+  - `promote` (every accepted move promotes or is the move that wins the pawn race; a hand-checked set), `stopPawn` (the accepted moves stop a passed pawn from promoting, checked by a short search). Opening-principle exercises (centre, develop, castle) use `findMove` with a hand-picked set; no new goal.
+  - Acceptance: validator tests for each, fixtures.
+  - Verify: `npm test -- scripts`, `npm run validate:lessons`.
+  - Depends on: T31, T32 (shared goals file)
+  - Files: `src/content/types.ts`, `fixtures.ts`, `scripts/validate-lessons.ts`, tests
+
+- [ ] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each)
+  - Passed pawns, promotion, pawn race (the answer is the move that wins it), king and pawn against king (key squares only as a gentle extra). Same acceptance and files as T33 under `stage5`.
+  - Depends on: T38
+  - Files: `src/content/stage5/*`, `stages.ts`, `stage-ids.ts`, i18n files
+
+- [ ] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
+  - Centre, develop knights and bishops, castle, do not bring the queen out early. Short, `findMove` exercises with hand-picked sets (all sensible developing moves accepted). Same acceptance and files as T33 under `stage6`.
+  - Depends on: T38
+  - Files: `src/content/stage6/*`, `stages.ts`, `stage-ids.ts`, i18n files
+
+- [ ] **T41: Settings screen** (S) — replaces T10 (no gate)
+  - `#/settings`, linked from the hub. Language (reuse `LanguageMenu`), "Börja om med stjärnorna" for the playing profile (3 second hold, then a confirm dialog; clears that profile's progress and stickers and nothing else), and the home of the backup (T42). The T22 install guides belong here when T22 is done.
+  - Acceptance: a quick tap on the reset does nothing, a hold plus confirm clears only the chosen profile. Keyboard operable, axe clean, 360px. Add `deleteProgressFor(profileId)` to the repos.
+  - Verify: component tests, Playwright.
+  - Depends on: T35
+  - Files: `src/features/settings/*`, `src/storage/*-repo.ts`, router, `e2e/settings.spec.ts`
+
+- [ ] **T42: Backup export and import** (M, TDD)
+  - Export one JSON file (`schackugglan-backup-<date>.json`) with the profiles, progress, stickers, per-profile settings and finished games (not an unfinished game), a `format` number and the app's DB version. Download through a Blob link (works on iPad Safari), import through `<input type="file">`. Import validates the file (shape, known version, nothing unknown trusted, size limit), shows what is in it ("2 spelare, 31 lektioner"), asks for the 3 second hold, and replaces everything in one transaction (all or nothing). A file from a newer app version is refused with a friendly message. Nothing leaves the device.
+  - Acceptance: round trip gives the same data. A broken, empty, wrong-version or hostile file (huge, wrong types, `__proto__` keys) changes nothing. Profile ids stay consistent with progress and sticker records.
+  - Verify: unit tests with `fake-indexeddb`, Playwright (export, reset, import, stars are back).
+  - Depends on: T41, T35
+  - Files: `src/features/settings/backup.ts`, `BackupSection.tsx`, tests, `e2e/backup.spec.ts`
+
+### Checkpoint J: Slice 4 done
+- [ ] Validator green, all tests green, code review done. **Human review:** Swedish text of Stages 5 and 6, the backup file on a real tablet (download and import through Safari and Chrome), one kid completing the new batches.
+
+---
+
 ## Later (not yet broken down)
 
-- Slice 3: Stages 3–4 (piece values, trades, forks, pins, skewers, threat awareness, mate in 2), stars and stickers.
-- Slice 4: Stages 5–6 (pawn endings, opening principles, guided games), backup export/import in the Parent area.
+- **Guided whole games** (end of Stage 6): a new lesson type that starts a game from a position with the owl beside the board. Plan it after the kids have used Stages 3–6.
+- T22 install guides and the rest of Slice 1g (T21, T23) are still open and are not part of Slices 3 and 4.

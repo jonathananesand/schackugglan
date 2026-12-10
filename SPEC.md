@@ -19,7 +19,7 @@ A Swedish-language chess coach web app for two children (ages 6 and 9) who know 
 **Profiles**
 - "Vem spelar?" screen with two avatar tiles (name plus animal). No passwords.
 - Each profile keeps its own progress, stickers, opponent level and unfinished game.
-- A Parent area behind a "hold for 3 seconds" gate: language switch (sv default, en), reset progress, backup export/import (file), iPad "Lägg till på hemskärmen" guide, Android install button.
+- A plain settings screen, no parent gate (decided 2026-12-10): language switch (sv default, en), reset progress and restoring a backup (each needs a 3 second hold and a confirm so a stray tap cannot wipe stars), backup export/import (file), iPad "Lägg till på hemskärmen" guide, Android install button.
 
 **Play**
 - Opponent: Stockfish (WASM, single-threaded lite build) in a Web Worker, 5 animal-named levels. The lowest level is weak and human-like (Skill Level, depth cap and a random-mistake chance) so a beginner wins most games.
@@ -105,7 +105,7 @@ src/
   app/            routing, providers, app shell
   components/     shared UI kit (Button, Card, Dialog, Toast, ProgressPath), colocated tests
   features/
-    profiles/     who's-playing screen, avatars, parent gate
+    profiles/     who's-playing screen, avatars
     play/         game screen, levels, saved games
     coach/        hint tiers, coach toggle, message templates
     lessons/      lesson engine, exercise types, progress path
@@ -159,7 +159,7 @@ export const matIEttDrag01: Exercise = {
 - Visual direction: the owl identity in `docs/design/`, applied per `docs/decisions/0003-brand-identity.md`. Flat, light-only. Is (page), Midnatt (text and primary), Solros (accent), Baloo 2 headings over Nunito body, one radius scale and one spacing scale, fonts that support å, ä, ö. The board is cream and blue (`#FFF3CF` and `#7C8DD6`). No purple gradients or heavy shadows. (Replaces the earlier cream, green and amber direction.)
 - WCAG 2.1 AA. Text contrast of at least 4.5:1. Nothing conveyed by color alone (dots, icons plus text). Labelled buttons, keyboard-reachable controls and `aria-live` move and hint announcements. The board itself is pointer-only (finger or mouse): the keyboard move panel was removed by the user's decision, see `docs/decisions/0003-brand-identity.md`. `prefers-reduced-motion` respected. No flashing and no timers.
 - Every screen has loading, error and empty states. Stockfish loads lazily ("Ugglan vaknar…" with a skeleton board). If the engine fails, show a friendly error with retry, and lessons keep working.
-- Safari/iPad: single-threaded engine only (no cross-origin isolation needed). IndexedDB can be evicted after about a week of non-use unless the app is on the Home Screen, so the Parent area guides installation and offers file backup.
+- Safari/iPad: single-threaded engine only (no cross-origin isolation needed). IndexedDB can be evicted after about a week of non-use unless the app is on the Home Screen, so the settings screen guides installation and offers file backup.
 - Art: open-licensed piece set. The owl, app icons and interface icons are the final artwork in `docs/design/assets/`, used as supplied. Avatars and stickers follow the same flat style.
 - Swedish text: drafted by Claude, reviewed by the user, all in one translation file. Informal "du", warm and short.
 
@@ -191,13 +191,13 @@ Slice 1 is delivered as thin vertical increments, each independently verifiable:
 4. **1d:** Stockfish worker, 5 levels, lazy load, error and retry state.
 5. **1e:** autosave and resume, finished-games list, resign, draw, free takebacks.
 6. **1f:** hints (3 tiers) and the Coach toggle.
-7. **1g:** PWA and offline, parent gate skeleton (deferred from 1c), install guides, sounds.
+7. **1g:** PWA and offline, install guides (the settings screen replaces the parent gate, see Slice 4), sounds.
 
 Then:
 
 - **Slice 2:** lesson engine, progress path, Stages 0–2. **Slices 1–2 are the first version the kids use.**
-- **Slice 3:** Stages 3–4, stars and stickers.
-- **Slice 4:** Stages 5–6, full Parent area (backup export/import).
+- **Slice 3:** Stages 3–4, stickers (one per finished stage plus a few specials; stars already exist).
+- **Slice 4:** Stages 5–6 (Stage 6 as opening-principle lessons; guided whole games come later), settings screen with backup export/import.
 
 ## Success Criteria
 
