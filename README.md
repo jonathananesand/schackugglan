@@ -14,7 +14,7 @@ Schackugglan is a private family project: a Swedish chess coach for my two kids.
 
 **How it was built.** Nearly all the code, the lesson content and the artwork were written by an AI coding assistant (Claude Code) under my direction. I decided what to build and made the product calls. I have not reviewed the code line by line.
 
-**What backs it.** The project has automated unit and end-to-end tests, axe accessibility checks, and a validator that checks every lesson position and answer set. The AI also ran its own code reviews. None of that replaces a human review.
+**What backs it.** The project has automated unit and end-to-end tests, axe accessibility checks, and a validator that checks every lesson position and answer set. The AI also ran its own code reviews.
 
 **Privacy.** The app is built to run entirely in the browser. Progress is stored on the device and nothing is sent anywhere.
 
