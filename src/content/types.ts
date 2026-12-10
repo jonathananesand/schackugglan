@@ -1,5 +1,30 @@
 import type { Square } from 'chess.js';
 
+// --- Stage 3 goals (T31), added to `Goal` and `GOALS` below ---------------------------------
+
+/**
+ * Goals of Stage 3, winning material. Piece values (pawn 1, knight and bishop 3, rook 5, queen 9)
+ * are taught in the prompt text only, for example "Which capture wins more?": there is no answer
+ * UI for them. The child just moves, like in every other exercise.
+ *
+ * - `captureBest`: every accepted move is a capture that wins the most material once the
+ *   recaptures on its square are played out (values 1/3/3/5/9), every capture that ties for the
+ *   most is accepted, and the most is more than nothing. For "which capture wins more" and "a
+ *   good trade" (a knight for a rook wins 2).
+ * - `fork`: every accepted move leaves the moved piece attacking two or more enemy pieces that
+ *   are each worth more than it or have no legal recapture (the king counts), and the enemy
+ *   cannot take the moved piece for free. Every such move is accepted.
+ * - `pinOrSkewer`: every accepted move puts a bishop, rook or queen on a line with two enemy
+ *   pieces worth different amounts with nothing between them (a pin when the one behind is worth
+ *   more, the king most of all; a skewer when the one in front is), and the enemy cannot take
+ *   that piece for free. Every such move is accepted.
+ */
+export type Stage3Goal = 'captureBest' | 'fork' | 'pinOrSkewer';
+
+export const STAGE3_GOALS: readonly Stage3Goal[] = ['captureBest', 'fork', 'pinOrSkewer'];
+
+// --- All goals ------------------------------------------------------------------------------
+
 /**
  * What the child has to do in an exercise. The validator (`npm run validate:lessons`) checks that
  * every accepted move really reaches the goal.
@@ -13,9 +38,16 @@ import type { Square } from 'chess.js';
  *   accepted.
  * - `mateIn1`: every accepted move checkmates, and every mating move in the position is accepted.
  * - `stalemateOrMate`: every accepted move ends the game, by checkmate or by stalemate.
+ * - `captureBest`, `fork`, `pinOrSkewer`: see {@link Stage3Goal}.
  */
 export type Goal =
-  'findMove' | 'captureFree' | 'escapeAttack' | 'giveCheck' | 'mateIn1' | 'stalemateOrMate';
+  | 'findMove'
+  | 'captureFree'
+  | 'escapeAttack'
+  | 'giveCheck'
+  | 'mateIn1'
+  | 'stalemateOrMate'
+  | Stage3Goal;
 
 export const GOALS: readonly Goal[] = [
   'findMove',
@@ -24,6 +56,7 @@ export const GOALS: readonly Goal[] = [
   'giveCheck',
   'mateIn1',
   'stalemateOrMate',
+  ...STAGE3_GOALS,
 ];
 
 /** One question on the board: the side to move in `fen` is the child's side. */

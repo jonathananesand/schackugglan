@@ -17,6 +17,7 @@ import { stages } from '../src/content/stages';
 import { GOALS, type Exercise, type Stage } from '../src/content/types';
 import en from '../src/i18n/en.json';
 import sv from '../src/i18n/sv.json';
+import { captureBestProblems, forkProblems, pinOrSkewerProblems } from './goals-stage3';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -124,6 +125,16 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       }
       break;
     }
+    // Stage 3 goals (T31), checked in goals-stage3.ts.
+    case 'captureBest':
+      problems.push(...captureBestProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'fork':
+      problems.push(...forkProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'pinOrSkewer':
+      problems.push(...pinOrSkewerProblems(exercise.fen, side, [...accepted]));
+      break;
     case 'stalemateOrMate': {
       for (const move of moves) {
         const after = new Chess(exercise.fen);
