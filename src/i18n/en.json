@@ -470,6 +470,221 @@
         "p5": "You are playing Black. Give mate, not stalemate.",
         "p6": "Give mate in one move."
       }
+    },
+    "stage3": {
+      "title": "Win pieces",
+      "l01": {
+        "title": "What pieces are worth",
+        "p1": "Pieces are worth different amounts: pawn 1, knight 3, bishop 3, rook 5, queen 9. Take the piece that is worth the most.",
+        "p2": "You are playing Black. Take the piece that is worth the most.",
+        "p3": "The knight can take two pieces. Take the one that is worth the most.",
+        "p4": "The queen can take three pieces. Take the one that is worth the most.",
+        "p5": "You are playing Black. The pawn can take two pieces. Take the one that is worth the most."
+      },
+      "l02": {
+        "title": "Protected or not?",
+        "p1": "A protected piece can be taken back. Take what wins the most.",
+        "p2": "One of the rooks is protected. Take what wins the most.",
+        "p3": "The queen is protected, but it is worth 9 and your knight only 3. Take what wins the most.",
+        "p4": "You are playing Black. Both pieces are protected. Take what wins the most.",
+        "p5": "A pawn can take the queen, even if the queen is protected. Take what wins the most."
+      },
+      "l03": {
+        "title": "Good trades",
+        "p1": "A trade is good when you take more than you give. A pawn for a knight is good. Take what wins the most.",
+        "p2": "A knight for a rook is a good trade. Take what wins the most.",
+        "p3": "You are playing Black. A bishop for a rook is a good trade. Take what wins the most.",
+        "p4": "A rook for a queen is a very good trade. Take what wins the most.",
+        "p5": "You are playing Black. Count what you take and what you give. Take what wins the most."
+      },
+      "l04": {
+        "title": "Bad trades",
+        "p1": "A trade is bad when you give more than you take. Which trade is bad? Don't take it. Take what wins the most.",
+        "p2": "You are playing Black. A rook for a bishop is a bad trade. Don't take it. Take what wins the most.",
+        "p3": "A knight for a pawn is a bad trade. Don't take it. Take what wins the most.",
+        "p4": "You are playing Black. Which trade is bad? Don't take it. Take what wins the most.",
+        "p5": "Count what you take and what you give. Which trade is bad? Don't take it. Take what wins the most."
+      },
+      "l05": {
+        "title": "Fork with the knight",
+        "p1": "A fork is a move where one piece attacks two pieces at once. Make a fork with the knight.",
+        "p2": "The knight can attack both the king and the queen. Make a fork.",
+        "p3": "Attack both rooks with the knight. That is a fork.",
+        "p4": "You are playing Black. Make a fork with the knight.",
+        "p5": "Attack both the queen and the rook with the knight."
+      },
+      "l06": {
+        "title": "Fork with the queen and the pawn",
+        "p1": "The queen can make a fork too. Attack both the king and the rook.",
+        "p2": "You are playing Black. Make a fork with the queen.",
+        "p3": "Attack two pieces with the queen. There are two ways.",
+        "p4": "Even a pawn can make a fork! Attack both knights.",
+        "p5": "You are playing Black. Attack both knights with the pawn."
+      },
+      "l07": {
+        "title": "Pin",
+        "p1": "To pin a piece means it does not dare to move. A bigger piece stands behind it. Pin the knight with the bishop.",
+        "p2": "Pin the bishop with the rook. The king stands behind the bishop.",
+        "p3": "Pin the knight with the bishop. The queen stands behind the knight.",
+        "p4": "You are playing Black. Pin the knight with the bishop.",
+        "p5": "The rook can pin the bishop to the king. Find the move."
+      },
+      "l08": {
+        "title": "Skewer",
+        "p1": "A skewer: you attack the king, and a piece stands behind it. The king must move, and you take the piece behind. Give check with the rook.",
+        "p2": "Give check with the bishop. The king moves, and you take the queen.",
+        "p3": "You are playing Black. Give check with the rook. Then you take the queen.",
+        "p4": "Give check with the queen. Then you take the rook.",
+        "p5": "You are playing Black. Give check with the bishop. Then you take the rook."
+      },
+      "l09": {
+        "title": "Practice winning pieces",
+        "p1": "Take the trade that wins the most.",
+        "p2": "Make a fork with the pawn.",
+        "p3": "You are playing Black. Find the fork with the knight.",
+        "p4": "Give check so that you can take the queen. Find the skewer.",
+        "p5": "You are playing Black. Pin the knight to the queen.",
+        "p6": "You are playing Black. Take what wins the most."
+      }
+    },
+    "stage4": {
+      "title": "Defend and look ahead",
+      "l01": {
+        "title": "Look first!",
+        "p1": "Look first! The rook threatens your knight. Save the knight.",
+        "p2": "The bishop threatens your knight. Save the knight.",
+        "p3": "The pawn threatens your knight. Save the knight.",
+        "p4": "What is the opponent threatening? Look first. Save your piece.",
+        "p5": "You are playing Black. What is the opponent threatening? Save your piece."
+      },
+      "l02": {
+        "title": "Take, move or protect",
+        "p1": "A pawn threatens your pawn. You can take it, move yours or protect yours.",
+        "p2": "The bishop threatens your pawn. You can take the bishop, move the pawn or protect it.",
+        "p3": "The rook threatens your bishop. Save the bishop.",
+        "p4": "You are playing Black. The rook threatens your pawn. Save the pawn.",
+        "p5": "You are playing Black. The bishop threatens your bishop. Save it."
+      },
+      "l03": {
+        "title": "Look first, then move",
+        "p1": "You can take a piece. But look first! What is the opponent threatening?",
+        "p2": "You are playing Black. Look first! What is the opponent threatening?",
+        "p3": "Look first! Is one of your pieces under threat?",
+        "p4": "You are playing Black. Look first, then move.",
+        "p5": "Look first! Save your threatened piece."
+      },
+      "l04": {
+        "title": "Stop the mate",
+        "p1": "The opponent's rook threatens mate on e1. Stop the mate! Give the king air.",
+        "p2": "You are playing Black. The rook threatens mate on a8. Give the king air.",
+        "p3": "The rook threatens mate. Stop the mate!",
+        "p4": "The queen threatens mate. Stop the mate!",
+        "p5": "You are playing Black. The queen threatens mate. Stop the mate!"
+      },
+      "l05": {
+        "title": "Stop the mate in more ways",
+        "p1": "The queen threatens mate. Give the king air or move a piece.",
+        "p2": "You are playing Black. Stop the mate. Can you take the queen?",
+        "p3": "Stop the mate. The bishop can help.",
+        "p4": "You are playing Black. Stop the mate. The knight can help.",
+        "p5": "The rook threatens mate. Give the king air or move the bishop."
+      },
+      "l06": {
+        "title": "Stop the threat",
+        "p1": "You are playing Black. Two of your pieces are under threat. Find the move that saves both.",
+        "p2": "Look first! What is the opponent threatening? Stop the threat.",
+        "p3": "You are playing Black. Two of your pieces are under threat. Save both.",
+        "p4": "Stop the threat. Look carefully!",
+        "p5": "You are playing Black. Stop the threat."
+      },
+      "l07": {
+        "title": "Mate in two moves",
+        "p1": "Mate in two moves: you move, the opponent moves, then you give mate. Find the first move.",
+        "p2": "Give mate in two moves. Find the first move.",
+        "p3": "You are playing Black. Give mate in two moves. Find the first move.",
+        "p4": "Two rooks work together. Find the first move.",
+        "p5": "You are playing Black. Give mate in two moves."
+      },
+      "l08": {
+        "title": "Mate in two: queen and rook",
+        "p1": "The queen and the rook work together. Find the first move to mate in two.",
+        "p2": "Give mate in two moves. Find the first move.",
+        "p3": "You are playing Black. Give mate in two moves.",
+        "p4": "The queen and the king work together. Give mate in two moves.",
+        "p5": "Is there mate in one move? Take it! If not, give mate in two moves."
+      }
+    }
+  },
+  "stickers": {
+    "stage-stage0": {
+      "name": "Warm-up"
+    },
+    "stage-stage1": {
+      "name": "Safe pieces"
+    },
+    "stage-stage2": {
+      "name": "Check and mate"
+    },
+    "stage-stage3": {
+      "name": "The fork"
+    },
+    "stage-stage4": {
+      "name": "Look ahead"
+    },
+    "stage-stage5": {
+      "name": "The pawn becomes a queen"
+    },
+    "stage-stage6": {
+      "name": "The opening"
+    },
+    "first-lesson": {
+      "name": "First lesson"
+    },
+    "first-three-stars": {
+      "name": "Three stars"
+    },
+    "first-game": {
+      "name": "First game"
+    },
+    "all-stars-stage": {
+      "name": "All stars in a chapter"
+    },
+    "beat-level-1": {
+      "name": "You beat the Mouse!"
+    },
+    "beat-level-2": {
+      "name": "You beat the Rabbit!"
+    },
+    "beat-level-3": {
+      "name": "You beat the Fox!"
+    },
+    "beat-level-4": {
+      "name": "You beat the Bear!"
+    },
+    "beat-level-5": {
+      "name": "You beat the Lion!"
+    }
+  },
+  "stickerBook": {
+    "title": "Stickers",
+    "loading": "Getting your stickers",
+    "empty": "You have no stickers yet. Do a lesson or play a game and you get one!",
+    "count": "{{earned}} of {{total}} stickers",
+    "next": "A sticker to get",
+    "noProfile": {
+      "body": "Choose who is playing and your stickers are kept.",
+      "action": "Choose player"
+    },
+    "unsaved": "Your stickers cannot be saved right now. You can still carry on.",
+    "hub": {
+      "title": "Stickers",
+      "line": "See what you have got"
+    },
+    "earned": {
+      "title_one": "You got a sticker!",
+      "title_other": "You got {{count}} stickers!",
+      "see": "See the stickers",
+      "new": "New sticker!"
     }
   }
 }

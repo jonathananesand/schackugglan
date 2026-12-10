@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" aria-hidden="true" focusable="false">
+  <circle cx="128" cy="134" r="120" fill="#1A2452" opacity="0.15"/>
+  <circle cx="128" cy="128" r="120" fill="#FFFFFF"/>
+  <circle cx="128" cy="128" r="108" fill="#FFC53D"/>
+  <rect x="38" y="92" width="180" height="98" rx="14" fill="#22306B"/>
+  <path d="M128 98 C108 84 76 84 50 96 L50 172 C76 160 108 160 128 176 Z" fill="#FFFFFF"/>
+  <path d="M128 98 C148 84 180 84 206 96 L206 172 C180 160 148 160 128 176 Z" fill="#FFE9A8"/>
+  <path d="M128 98 L128 176" stroke="#22306B" stroke-width="4"/>
+  <g transform="translate(88 98) rotate(0 0 42) scale(0.52)"><g fill="#5068CF"><circle cx="0" cy="-24" r="15"/><rect x="-14" y="-10" width="28" height="9" rx="4.5"/><path d="M-11 -3 C-11 14 -17 22 -22 32 L22 32 C17 22 11 14 11 -3 Z"/><rect x="-30" y="30" width="60" height="12" rx="6"/></g><circle cx="-6" cy="-25" r="3" fill="#FFFFFF"/><circle cx="6" cy="-25" r="3" fill="#FFFFFF"/><path d="M-4 -18 q4 4 8 0" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/></g>
+  <polygon transform="translate(168 130) rotate(0)" points="0,-20 5.9,-8.1 19,-6.2 9.5,3.1 11.8,16.2 0,10 -11.8,16.2 -9.5,3.1 -19,-6.2 -5.9,-8.1" fill="#FFC53D" stroke="#FF8A1F" stroke-width="5.6" stroke-linejoin="round"/>
+  <path transform="translate(66 60) scale(1.2)" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z" fill="#FFFFFF"/>
+  <path transform="translate(192 58) scale(1)" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z" fill="#FFFFFF"/>
+  <circle cx="128" cy="56" r="5" fill="#FF8A1F"/>
+</svg>

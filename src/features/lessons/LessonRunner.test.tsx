@@ -7,6 +7,7 @@ import type { Lesson } from '../../content/types';
 import i18n from '../../i18n';
 import en from '../../i18n/en.json';
 import sv from '../../i18n/sv.json';
+import type { StickerId } from '../stickers/sticker-ids';
 import { addFixtureTexts } from './lesson-content';
 import { LessonRunner } from './LessonRunner';
 
@@ -48,14 +49,21 @@ function drag(from: string, to: string) {
 
 const onComplete = vi.fn();
 
-function setup(lessonToRun: Lesson = lesson) {
+function setup(lessonToRun: Lesson = lesson, earnedStickers: StickerId[] = []) {
   render(
     <MemoryRouter initialEntries={['/', '/lessons/x']} initialIndex={1}>
       <Routes>
         <Route path="/" element={<p>Startsidan</p>} />
         <Route
           path="/lessons/x"
-          element={<LessonRunner lesson={lessonToRun} onComplete={onComplete} leaveTo="/" />}
+          element={
+            <LessonRunner
+              lesson={lessonToRun}
+              onComplete={onComplete}
+              leaveTo="/"
+              earnedStickers={earnedStickers}
+            />
+          }
         />
       </Routes>
     </MemoryRouter>,
@@ -179,6 +187,22 @@ describe('LessonRunner: the end', () => {
     });
     await userEvent.click(screen.getByRole('button', { name: 'Klart' }));
     expect(screen.getByText('Startsidan')).toBeInTheDocument();
+  });
+
+  it('shows the stickers it was given on the end screen of a finished lesson, with the owl cheering', async () => {
+    setup(lesson, ['first-lesson']);
+    expect(screen.queryByText('Du fick ett klistermärke!')).not.toBeInTheDocument();
+    await finish([[[...FIND_RIGHT]], [[...CAPTURE_RIGHT]], [[...ESCAPE_RIGHT]]]);
+    expect(screen.getByText('Du fick ett klistermärke!')).toBeInTheDocument();
+    expect(screen.getByText('Första lektionen')).toBeInTheDocument();
+    expect(screen.getByTestId('owl')).toHaveAttribute('data-mood', 'hurra');
+  });
+
+  it('shows no stickers after a lesson that has to be done again', async () => {
+    setup(lesson, ['first-lesson']);
+    await finish([[['a2', 'a3'], [...FIND_RIGHT]], [[...CAPTURE_RIGHT]], [[...ESCAPE_RIGHT]]]);
+    expect(screen.getByRole('heading', { name: 'Nästan där!' })).toBeInTheDocument();
+    expect(screen.queryByText('Du fick ett klistermärke!')).not.toBeInTheDocument();
   });
 
   it('is not completed with too many second tries, and offers to do it again, nothing more', async () => {

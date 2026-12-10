@@ -133,6 +133,11 @@ export function Board({
     <div
       className={`overflow-clip ${className ?? ''}`}
       {...(label && { role: 'group', 'aria-label': label })}
+      // Chessground remembers where the board is and only forgets it on a resize or a scroll. A text
+      // above or below it that gets longer or shorter (the next prompt, a hint) moves the board
+      // without either, and the taps would then land on the wrong squares. The pointer event comes
+      // before the touch and mouse events that chessground listens to.
+      onPointerDownCapture={() => api.current?.state.dom.bounds.clear()}
     >
       <div ref={host} className="mb-5 ml-5 aspect-square" />
     </div>

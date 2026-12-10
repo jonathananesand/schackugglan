@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
 import { useMediaQuery } from '../../components/useMediaQuery';
+import type { StickerId } from '../stickers/sticker-ids';
 import type { Ending } from './ending';
 import { SIDE_PANEL } from './layout';
 import { ResultPanel } from './ResultPanel';
@@ -12,7 +13,14 @@ import { ResultPanel } from './ResultPanel';
  * screen it is a bottom sheet, which can be folded down to a small bar to look at the board. Nothing
  * closes it by itself; Escape folds the sheet.
  */
-export function ResultView({ ending }: { ending: Ending }) {
+export function ResultView({
+  ending,
+  stickers = [],
+}: {
+  ending: Ending;
+  /** The stickers this game has just earned. */
+  stickers?: readonly StickerId[];
+}) {
   const { t } = useTranslation();
   const beside = useMediaQuery(SIDE_PANEL);
   const [folded, setFolded] = useState(false);
@@ -37,7 +45,7 @@ export function ResultView({ ending }: { ending: Ending }) {
         aria-label={ending.title}
         className="max-h-[calc(100dvh-2*var(--pad))] w-[460px] shrink-0 overflow-y-auto rounded-[32px] bg-surface p-8 shadow-xl"
       >
-        <ResultPanel ending={ending} confetti={confetti} />
+        <ResultPanel ending={ending} stickers={stickers} confetti={confetti} />
       </section>
     );
   }
@@ -54,7 +62,13 @@ export function ResultView({ ending }: { ending: Ending }) {
             <Icon name="pil-ner" className="size-5" />
           </Button>
         </div>
-        <ResultPanel ending={ending} active={!folded} confetti={confetti} className="pt-2" />
+        <ResultPanel
+          ending={ending}
+          stickers={stickers}
+          active={!folded}
+          confetti={confetti}
+          className="pt-2"
+        />
       </div>
       {folded && (
         <div className="flex items-center gap-3 px-5 py-3">

@@ -9,6 +9,8 @@ import { Owl } from '../../components/Owl';
 import type { Exercise, Lesson } from '../../content/types';
 import type { Engine, Line } from '../../engine/engine';
 import { CoachCorner } from '../coach/CoachCorner';
+import { EarnedStickers } from '../stickers/EarnedStickers';
+import type { StickerId } from '../stickers/sticker-ids';
 import { useHints } from '../coach/useHints';
 import { Board, type BoardMarks } from '../play/board/Board';
 import type { PromotionPiece } from '../play/game-store';
@@ -39,6 +41,8 @@ export interface LessonRunnerProps {
   onComplete?: (completion: LessonCompletion) => void;
   /** Where the back arrow and "Klart" lead. */
   leaveTo?: string;
+  /** The stickers this lesson has just earned, for the end screen to show. Empty or none: nothing is shown. */
+  earnedStickers?: readonly StickerId[];
 }
 
 /**
@@ -82,7 +86,12 @@ function Progress({ state }: { state: LessonState }) {
 }
 
 /** One lesson, exercise by exercise, on the board. See `lesson-state.ts` for the rules. */
-export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunnerProps) {
+export function LessonRunner({
+  lesson,
+  onComplete,
+  leaveTo = '/',
+  earnedStickers = [],
+}: LessonRunnerProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [state, setState] = useState(() => startLesson(lesson));
@@ -196,6 +205,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
             <p className="max-w-sm text-lg">
               {t('lessons.done.body', { correct: result.correct, total: result.total })}
             </p>
+            <EarnedStickers ids={earnedStickers} />
             <div className="flex w-full max-w-sm flex-col gap-3">
               <Button size="lg" onClick={() => void navigate(leaveTo)}>
                 {t('lessons.done.leave')}

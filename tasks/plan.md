@@ -120,9 +120,18 @@ After T2, these are independent and can run in parallel sessions: T5 (chess help
 - T30 Content: Stage 2 (two batches)
 - **Checkpoint H (first version for the kids):** Slices 1–2 done, plan Slices 3–4 in detail
 
-### Slices 3–4 (not yet broken down)
-- Slice 3: Stages 3–4, stars and stickers.
-- Slice 4: Stages 5–6, backup export/import.
+### Slice 3: Stages 3–4 and stickers (details in `tasks/todo.md`)
+- T31 Goals for Stage 3, T32 Goals for Stage 4
+- T33 Content: Stage 3, T34 Content: Stage 4
+- T35 Sticker storage and rules (schema v3), T36 Sticker artwork, T37 Sticker book and earning moment
+- **Checkpoint I**
+
+### Slice 4: Stages 5–6 and the backup
+- T38 Goals for Stages 5–6, T39 Content: Stage 5, T40 Content: Stage 6 (opening principles; guided games are later)
+- T41 Settings screen (replaces T10, no parent gate), T42 Backup export and import
+- **Checkpoint J**
+
+**Parallelization of Slices 3–4 (2026-12-10):** within a slice, T31 and T32 run in parallel, then the four content batches, T35 and T36 run in parallel. Between slices the work is sequential: Slice 4 builds on Slice 3's sticker store (the backup must include stickers) and both edit `types.ts`, `validate-lessons.ts`, `stages.ts`, `sv.json` and `en.json`. One branch and PR per slice, stacked: `open-lessons`, `slice-3`, `slice-4`.
 
 ## Risks and Mitigations
 

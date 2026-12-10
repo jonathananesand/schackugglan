@@ -51,6 +51,43 @@ export const fixtureLesson: Lesson = {
   ],
 };
 
+/**
+ * Stage 3 goals (T31), one exercise per goal. A lesson of its own, so the fixture lesson above
+ * keeps its five exercises for the runner and browser tests. Test data only.
+ */
+export const fixtureMaterialLesson: Lesson = {
+  id: 'fixture-material-lesson',
+  titleKey: 'fixtureMaterial.title',
+  exercises: [
+    {
+      // The rook takes the queen (9) or the pawn on g5, which the queen defends (1 - 5): the queen
+      // wins more.
+      id: 'fixture-capture-best',
+      fen: '4k3/8/8/q2R2p1/8/8/8/7K w - - 0 1',
+      goal: 'captureBest',
+      acceptedMoves: ['d5a5'],
+      promptKey: 'fixtureMaterial.captureBest',
+      highlights: ['a5', 'g5'],
+    },
+    {
+      // Nd6 attacks the king and the rook on b7, and nothing can take the knight.
+      id: 'fixture-fork',
+      fen: '4k3/1r6/8/8/4N3/8/8/7K w - - 0 1',
+      goal: 'fork',
+      acceptedMoves: ['e4d6'],
+      promptKey: 'fixtureMaterial.fork',
+    },
+    {
+      // Bb5 pins the knight on c6 to the king on e8.
+      id: 'fixture-pin-skewer',
+      fen: '4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1',
+      goal: 'pinOrSkewer',
+      acceptedMoves: ['f1b5'],
+      promptKey: 'fixtureMaterial.pinOrSkewer',
+    },
+  ],
+};
+
 /** The fixture lesson as the only stage of a path, for the dev server and the browser tests. */
 export const fixtureStage: Stage = {
   id: 'fixture-stage',
@@ -80,6 +117,26 @@ export const fixtureTranslations = {
       escape: 'Save the knight.',
       mate: 'Give mate.',
       stalemate: 'Give stalemate.',
+    },
+  },
+};
+
+/** Swedish and English texts for every key `fixtureMaterialLesson` uses. */
+export const fixtureMaterialTranslations = {
+  sv: {
+    fixtureMaterial: {
+      title: 'Testlektion: vinn material',
+      captureBest: 'Vilken pjäs är värd mest? Ta den.',
+      fork: 'Flytta så att du hotar två pjäser.',
+      pinOrSkewer: 'Lägg löparen så att springaren inte kan röra sig.',
+    },
+  },
+  en: {
+    fixtureMaterial: {
+      title: 'Test lesson: win material',
+      captureBest: 'Which piece is worth the most? Take it.',
+      fork: 'Move so that you attack two pieces.',
+      pinOrSkewer: 'Place the bishop so the knight cannot move.',
     },
   },
 };

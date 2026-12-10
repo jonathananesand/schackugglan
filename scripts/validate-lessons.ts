@@ -17,6 +17,8 @@ import { stages } from '../src/content/stages';
 import { GOALS, type Exercise, type Stage } from '../src/content/types';
 import en from '../src/i18n/en.json';
 import sv from '../src/i18n/sv.json';
+import { captureBestProblems, forkProblems, pinOrSkewerProblems } from './goals-stage3';
+import { defendMateProblems, mateIn2Problems, parryThreatProblems } from './goals-stage4';
 
 type Tree = { [key: string]: string | Tree };
 
@@ -124,6 +126,16 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       }
       break;
     }
+    // Stage 3 goals (T31), checked in goals-stage3.ts.
+    case 'captureBest':
+      problems.push(...captureBestProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'fork':
+      problems.push(...forkProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'pinOrSkewer':
+      problems.push(...pinOrSkewerProblems(exercise.fen, side, [...accepted]));
+      break;
     case 'stalemateOrMate': {
       for (const move of moves) {
         const after = new Chess(exercise.fen);
@@ -134,6 +146,16 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
       }
       break;
     }
+    // Stage 4 goals (T32), checked in goals-stage4.ts.
+    case 'parryThreat':
+      problems.push(...parryThreatProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'defendMate':
+      problems.push(...defendMateProblems(exercise.fen, side, [...accepted]));
+      break;
+    case 'mateIn2':
+      problems.push(...mateIn2Problems(exercise.fen, side, [...accepted]));
+      break;
   }
   return problems;
 }

@@ -138,6 +138,22 @@
     }
   }
 
+  /* A new sticker pops in on the end screen of a lesson. Used as motion-safe:animate-sticker-pop. */
+  --animate-sticker-pop: sticker-pop 500ms ease-out;
+  @keyframes sticker-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.4) rotate(-12deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.15) rotate(4deg);
+    }
+    100% {
+      transform: scale(1) rotate(0);
+    }
+  }
+
   --font-display: 'Baloo 2', 'Nunito Variable', ui-rounded, system-ui, sans-serif;
 }
 
