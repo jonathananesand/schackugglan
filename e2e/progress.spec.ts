@@ -3,12 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { tap } from './helpers';
 
 // The lesson path (#/lessons): finish a lesson, see the star, reload and it is still there, and
-// another profile starts with none. Uses the fixture stage, which only the local build has.
-
-test.skip(
-  !!process.env.E2E_BASE_URL,
-  'needs the fixture stage, which the deployed site does not have',
-);
+// another profile starts with none. Uses the first lesson of Stage 1, "Ta en pjäs".
 
 const chip = (page: Page, name: string | RegExp) => page.getByRole('link', { name });
 const next = (page: Page) => page.getByRole('button', { name: /^(Nästa|Klar)$/ });
@@ -38,23 +33,23 @@ async function makePlayer(page: Page, name: string, animal: string, first: boole
   await expect(page).toHaveURL(/#\/$/);
 }
 
-/** All five exercises of the fixture lesson at the first try. */
-async function finishFixtureLesson(page: Page) {
+/** All five exercises of "Ta en pjäs" at the first try. */
+async function finishFirstLesson(page: Page) {
   await expect(page.locator('cg-board piece')).not.toHaveCount(0);
-  await play(page, 'e2', 'e4');
+  await play(page, 'd4', 'f5'); // the knight takes the pawn
   await next(page).click();
-  await play(page, 'b2', 'd4');
+  await play(page, 'c1', 'g5'); // the bishop takes the knight
   await next(page).click();
-  await play(page, 'd4', 'b5', true);
+  await play(page, 'd1', 'd6'); // the rook takes the bishop
   await next(page).click();
-  await play(page, 'a1', 'a8');
+  await play(page, 'd4', 'a7'); // the queen takes a pawn (the bishop on h4 would do too)
   await next(page).click();
-  await play(page, 'g1', 'g6');
+  await play(page, 'a3', 'f3'); // the rook takes the bishop (the knight could take the pawn)
   await next(page).click();
   await expect(page.getByRole('heading', { name: 'Bra jobbat!' })).toBeVisible();
 }
 
-const lessonLink = (page: Page) => page.getByRole('link', { name: /Testlektion/ });
+const lessonLink = (page: Page) => page.getByRole('link', { name: /^Ta en pjäs/ });
 const stars = (page: Page) => page.getByRole('img', { name: /stjärnor/ });
 
 test('finishing a lesson gives a star on the path, it stays after a reload, and the next player has none', async ({
@@ -66,15 +61,15 @@ test('finishing a lesson gives a star on the path, it stays after a reload, and 
   await page.getByRole('link', { name: /Lektioner/ }).click();
   await expect(page).toHaveURL(/#\/lessons$/);
   await expect(page.getByRole('heading', { name: 'Lektioner', level: 1 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Teststeg' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hotade och skyddade pjäser' })).toBeVisible();
   await expect(lessonLink(page)).toBeVisible();
   await expect(stars(page)).toHaveCount(0);
   await expectNoAxeViolations(page);
 
   // A lesson, finished at the first try: "Klart" leads back to the path, now with three stars.
   await lessonLink(page).click();
-  await expect(page).toHaveURL(/#\/lessons\/fixture-lesson$/);
-  await finishFixtureLesson(page);
+  await expect(page).toHaveURL(/#\/lessons\/stage1-01$/);
+  await finishFirstLesson(page);
   await page.getByRole('button', { name: 'Klart' }).click();
   await expect(page).toHaveURL(/#\/lessons$/);
   await expect(stars(page)).toHaveAccessibleName('3 av 3 stjärnor');
@@ -103,12 +98,14 @@ test('a lesson that is done again can be replayed from the path, and the star st
   page,
 }) => {
   await makePlayer(page, 'Astrid', 'katt', true);
-  await page.goto('#/lessons/fixture-lesson');
-  await finishFixtureLesson(page);
+  await page.goto('#/lessons/stage1-01');
+  await finishFirstLesson(page);
   await page.getByRole('button', { name: 'Klart' }).click();
   await expect(stars(page)).toHaveAccessibleName('3 av 3 stjärnor');
   await lessonLink(page).click();
-  await expect(page.getByTestId('owl-line')).toHaveText('Flytta en bonde.');
+  await expect(page.getByTestId('owl-line')).toHaveText(
+    'Ta bonden med springaren. Tryck på springaren, sedan på bonden.',
+  );
 });
 
 test('the path works for someone who has not chosen a player, and says how stars are kept', async ({

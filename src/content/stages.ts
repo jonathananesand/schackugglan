@@ -1,4 +1,5 @@
+import { stage1 } from './stage1';
 import type { Stage } from './types';
 
 /** The lesson path, in order. Filled in by the content tasks (T28 and on). */
-export const stages: Stage[] = [];
+export const stages: Stage[] = [stage1];

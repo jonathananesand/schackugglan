@@ -15,16 +15,14 @@ for (const { name, width, height } of sizes) {
       await page.goto('#/');
     });
 
-    test('shows the owl, the name and the cards that are ready (Spela, and Lektioner where there is a path)', async ({
+    test('shows the owl, the name and the cards that are ready (Spela and Lektioner)', async ({
       page,
     }) => {
       await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
       await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
       await expect(page.getByTestId('owl')).toBeVisible();
-      // The deployed site has no lessons yet, so no way into an empty path; the local build has the fixture stage.
-      const lessons = !process.env.E2E_BASE_URL;
-      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(lessons ? 2 : 1);
-      await expect(page.getByText('Lektioner')).toHaveCount(lessons ? 1 : 0);
+      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(2);
+      await expect(page.getByText('Lektioner')).toHaveCount(1);
       await expect(page.getByText('Pussel')).toHaveCount(0);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),

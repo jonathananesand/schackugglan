@@ -335,6 +335,65 @@
     "missing": {
       "title": "Den lektionen finns inte",
       "back": "Tillbaka"
+    },
+    "stage1": {
+      "title": "Hotade och skyddade pjäser",
+      "l1": {
+        "title": "Ta en pjäs",
+        "e1": "Ta bonden med springaren. Tryck på springaren, sedan på bonden.",
+        "e2": "Ta pjäsen med löparen.",
+        "e3": "Ta löparen med tornet.",
+        "e4": "Damen kan ta två pjäser. Ta en av dem.",
+        "e5": "Du kan ta två pjäser. Välj en!"
+      },
+      "l2": {
+        "title": "Ta en gratis pjäs",
+        "e1": "En pjäs som ingen skyddar är gratis. Ta den!",
+        "e2": "Damen kan ta en gratis pjäs. Ta den!",
+        "e3": "Ta tornet. Ingen skyddar det!",
+        "e4": "Ta damen! Ingen skyddar den.",
+        "e5": "Två pjäser är gratis. Ta en av dem."
+      },
+      "l3": {
+        "title": "Skyddade pjäser",
+        "intro": "En skyddad pjäs kan tas tillbaka. Ta den pjäs som ingen skyddar.",
+        "take": "Ta den pjäs som ingen skyddar.",
+        "look": "Titta noga! Ta den pjäs som ingen skyddar."
+      },
+      "l4": {
+        "title": "Rädda pjäsen",
+        "e1": "Löparen hotar din springare. Då kan löparen ta den. Flytta springaren till en trygg ruta.",
+        "e2": "Tornet hotar din löpare. Flytta löparen till en trygg ruta.",
+        "e3": "Bonden hotar ditt torn. Flytta tornet till en trygg ruta.",
+        "e4": "Springaren hotar din dam. Rädda damen!",
+        "e5": "Bonden hotar din springare. Välj en trygg ruta."
+      },
+      "l5": {
+        "title": "Skydda pjäsen",
+        "e1": "Löparen hotar din bonde. Skydda bonden! Då kan du ta tillbaka.",
+        "e2": "Damen hotar din bonde. Skydda bonden.",
+        "e3": "Tornet hotar din löpare. Skydda löparen.",
+        "either": "Skydda din hotade pjäs, eller flytta den."
+      },
+      "l6": {
+        "title": "Ta eller flytta?",
+        "intro": "Titta först! Ta en gratis pjäs, eller rädda din hotade pjäs.",
+        "choose": "Ta en gratis pjäs, eller rädda din hotade pjäs."
+      },
+      "l7": {
+        "title": "Alla pjäser",
+        "knight": "Springaren hoppar i ett L. Ta en pjäs som ingen skyddar.",
+        "bishop": "Löparen går snett. Din löpare är hotad. Flytta den till en trygg ruta.",
+        "rook": "Tornet går rakt. Ta en pjäs som ingen skyddar.",
+        "queen": "Damen går åt alla håll. Din dam är hotad. Rädda den!",
+        "pawn": "Bonden tar snett framåt. Ta en pjäs som ingen skyddar.",
+        "king": "Kungen går ett steg. Ta den pjäs som ingen skyddar."
+      },
+      "l8": {
+        "title": "Allt tillsammans",
+        "intro": "Nu får du allt blandat. Ta en gratis pjäs, eller rädda din hotade pjäs.",
+        "choose": "Titta noga! Ta en gratis pjäs, eller rädda din hotade pjäs."
+      }
     }
   }
 }

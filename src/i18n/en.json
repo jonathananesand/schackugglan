@@ -335,6 +335,65 @@
     "missing": {
       "title": "That lesson does not exist",
       "back": "Back"
+    },
+    "stage1": {
+      "title": "Threatened and protected pieces",
+      "l1": {
+        "title": "Take a piece",
+        "e1": "Take the pawn with the knight. Tap the knight, then the pawn.",
+        "e2": "Take the piece with the bishop.",
+        "e3": "Take the bishop with the rook.",
+        "e4": "The queen can take two pieces. Take one of them.",
+        "e5": "You can take two pieces. Pick one!"
+      },
+      "l2": {
+        "title": "Take a free piece",
+        "e1": "A piece that nobody protects is free. Take it!",
+        "e2": "The queen can take a free piece. Take it!",
+        "e3": "Take the rook. Nobody protects it!",
+        "e4": "Take the queen! Nobody protects it.",
+        "e5": "Two pieces are free. Take one of them."
+      },
+      "l3": {
+        "title": "Protected pieces",
+        "intro": "A protected piece can be taken back. Take the piece that nobody protects.",
+        "take": "Take the piece that nobody protects.",
+        "look": "Look closely! Take the piece that nobody protects."
+      },
+      "l4": {
+        "title": "Save the piece",
+        "e1": "The bishop threatens your knight. It can take it. Move the knight to a safe square.",
+        "e2": "The rook threatens your bishop. Move the bishop to a safe square.",
+        "e3": "The pawn threatens your rook. Move the rook to a safe square.",
+        "e4": "The knight threatens your queen. Save the queen!",
+        "e5": "The pawn threatens your knight. Pick a safe square."
+      },
+      "l5": {
+        "title": "Protect the piece",
+        "e1": "The bishop threatens your pawn. Protect the pawn! Then you can take back.",
+        "e2": "The queen threatens your pawn. Protect the pawn.",
+        "e3": "The rook threatens your bishop. Protect the bishop.",
+        "either": "Protect your threatened piece, or move it."
+      },
+      "l6": {
+        "title": "Take or move?",
+        "intro": "Look first! Take a free piece, or save your threatened piece.",
+        "choose": "Take a free piece, or save your threatened piece."
+      },
+      "l7": {
+        "title": "Every piece",
+        "knight": "The knight jumps in an L. Take a piece that nobody protects.",
+        "bishop": "The bishop moves on the diagonals. Your bishop is threatened. Move it to a safe square.",
+        "rook": "The rook moves straight. Take a piece that nobody protects.",
+        "queen": "The queen goes every way. Your queen is threatened. Save it!",
+        "pawn": "The pawn takes diagonally forward. Take a piece that nobody protects.",
+        "king": "The king moves one step. Take the piece that nobody protects."
+      },
+      "l8": {
+        "title": "Everything together",
+        "intro": "Now it is all mixed. Take a free piece, or save your threatened piece.",
+        "choose": "Look closely! Take a free piece, or save your threatened piece."
+      }
     }
   }
 }
