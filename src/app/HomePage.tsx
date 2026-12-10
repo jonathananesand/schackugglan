@@ -79,7 +79,7 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
         </div>
       </div>
 
-      <nav className="flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center sm:gap-6">
+      <nav className="flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6">
         <HubCard
           primary
           to="/play/new"
@@ -93,6 +93,14 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
             icon="lektioner"
             title={t('hub.lessons.title')}
             line={t('hub.lessons.line')}
+          />
+        )}
+        {features.stickers && (
+          <HubCard
+            to="/stickers"
+            icon="pokal"
+            title={t('stickerBook.hub.title')}
+            line={t('stickerBook.hub.line')}
           />
         )}
         {features.puzzles && (

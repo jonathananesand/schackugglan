@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../../i18n/en.json';
 import sv from '../../i18n/sv.json';
 import {
+  LEVEL_STICKER_ART_IDS,
   SPECIAL_STICKER_ART_IDS,
   STAGE_STICKER_ART_IDS,
   STICKER_ART,
@@ -31,7 +32,7 @@ const PALETTE = new Set(
 );
 
 describe('sticker art', () => {
-  it('has one art per stage 0 to 6 and the four specials, named by the agreed ids', () => {
+  it('has one art per stage 0 to 6, the four specials and one animal per level, named by the agreed ids', () => {
     expect(STAGE_STICKER_ART_IDS).toEqual([
       'stage-stage0',
       'stage-stage1',
@@ -47,7 +48,14 @@ describe('sticker art', () => {
       'first-game',
       'all-stars-stage',
     ]);
-    expect(STICKER_ART_IDS).toHaveLength(11);
+    expect(LEVEL_STICKER_ART_IDS).toEqual([
+      'beat-level-1',
+      'beat-level-2',
+      'beat-level-3',
+      'beat-level-4',
+      'beat-level-5',
+    ]);
+    expect(STICKER_ART_IDS).toHaveLength(16);
   });
 
   it('has art for every id and no art without an id', () => {

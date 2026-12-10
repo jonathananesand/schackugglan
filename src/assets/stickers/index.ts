@@ -1,4 +1,9 @@
 import allStarsStage from './all-stars-stage.svg?raw';
+import beatLevel1 from './beat-level-1.svg?raw';
+import beatLevel2 from './beat-level-2.svg?raw';
+import beatLevel3 from './beat-level-3.svg?raw';
+import beatLevel4 from './beat-level-4.svg?raw';
+import beatLevel5 from './beat-level-5.svg?raw';
 import firstGame from './first-game.svg?raw';
 import firstLesson from './first-lesson.svg?raw';
 import firstThreeStars from './first-three-stars.svg?raw';
@@ -11,7 +16,8 @@ import stageStage5 from './stage-stage5.svg?raw';
 import stageStage6 from './stage-stage6.svg?raw';
 
 /**
- * The sticker artwork: one flat SVG per stage (all seven, so Slice 4 needs no art) and four specials.
+ * The sticker artwork: one flat SVG per stage (all seven, so Slice 4 needs no art), four specials
+ * and five animals (T43).
  * The ids are the file names without `.svg` and the keys of `stickers.<id>.name` in the translations.
  * They are this file's own list, on purpose: the earning rules live in `src/features/stickers/`, and
  * whoever wires a sticker to a rule picks the art by one of these ids.
@@ -37,7 +43,20 @@ export const SPECIAL_STICKER_ART_IDS = [
   'all-stars-stage',
 ] as const;
 
-export const STICKER_ART_IDS = [...STAGE_STICKER_ART_IDS, ...SPECIAL_STICKER_ART_IDS] as const;
+/** One animal per level of the computer, for winning against it. Round, with a pip for each level. */
+export const LEVEL_STICKER_ART_IDS = [
+  'beat-level-1',
+  'beat-level-2',
+  'beat-level-3',
+  'beat-level-4',
+  'beat-level-5',
+] as const;
+
+export const STICKER_ART_IDS = [
+  ...STAGE_STICKER_ART_IDS,
+  ...SPECIAL_STICKER_ART_IDS,
+  ...LEVEL_STICKER_ART_IDS,
+] as const;
 
 export type StickerArtId = (typeof STICKER_ART_IDS)[number];
 
@@ -53,4 +72,9 @@ export const STICKER_ART: Record<StickerArtId, string> = {
   'first-three-stars': firstThreeStars,
   'first-game': firstGame,
   'all-stars-stage': allStarsStage,
+  'beat-level-1': beatLevel1,
+  'beat-level-2': beatLevel2,
+  'beat-level-3': beatLevel3,
+  'beat-level-4': beatLevel4,
+  'beat-level-5': beatLevel5,
 };

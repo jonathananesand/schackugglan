@@ -546,6 +546,73 @@
         "p5": "You are playing Black. Pin the knight to the queen.",
         "p6": "You are playing Black. Take what wins the most."
       }
+    },
+    "stage4": {
+      "title": "Defend and look ahead",
+      "l01": {
+        "title": "Look first!",
+        "p1": "Look first! The rook threatens your knight. Save the knight.",
+        "p2": "The bishop threatens your knight. Save the knight.",
+        "p3": "The pawn threatens your knight. Save the knight.",
+        "p4": "What is the opponent threatening? Look first. Save your piece.",
+        "p5": "You are playing Black. What is the opponent threatening? Save your piece."
+      },
+      "l02": {
+        "title": "Take, move or protect",
+        "p1": "A pawn threatens your pawn. You can take it, move yours or protect yours.",
+        "p2": "The bishop threatens your pawn. You can take the bishop, move the pawn or protect it.",
+        "p3": "The rook threatens your bishop. Save the bishop.",
+        "p4": "You are playing Black. The rook threatens your pawn. Save the pawn.",
+        "p5": "You are playing Black. The bishop threatens your bishop. Save it."
+      },
+      "l03": {
+        "title": "Look first, then move",
+        "p1": "You can take a piece. But look first! What is the opponent threatening?",
+        "p2": "You are playing Black. Look first! What is the opponent threatening?",
+        "p3": "Look first! Is one of your pieces under threat?",
+        "p4": "You are playing Black. Look first, then move.",
+        "p5": "Look first! Save your threatened piece."
+      },
+      "l04": {
+        "title": "Stop the mate",
+        "p1": "The opponent's rook threatens mate on e1. Stop the mate! Give the king air.",
+        "p2": "You are playing Black. The rook threatens mate on a8. Give the king air.",
+        "p3": "The rook threatens mate. Stop the mate!",
+        "p4": "The queen threatens mate. Stop the mate!",
+        "p5": "You are playing Black. The queen threatens mate. Stop the mate!"
+      },
+      "l05": {
+        "title": "Stop the mate in more ways",
+        "p1": "The queen threatens mate. Give the king air or move a piece.",
+        "p2": "You are playing Black. Stop the mate. Can you take the queen?",
+        "p3": "Stop the mate. The bishop can help.",
+        "p4": "You are playing Black. Stop the mate. The knight can help.",
+        "p5": "The rook threatens mate. Give the king air or move the bishop."
+      },
+      "l06": {
+        "title": "Stop the threat",
+        "p1": "You are playing Black. Two of your pieces are under threat. Find the move that saves both.",
+        "p2": "Look first! What is the opponent threatening? Stop the threat.",
+        "p3": "You are playing Black. Two of your pieces are under threat. Save both.",
+        "p4": "Stop the threat. Look carefully!",
+        "p5": "You are playing Black. Stop the threat."
+      },
+      "l07": {
+        "title": "Mate in two moves",
+        "p1": "Mate in two moves: you move, the opponent moves, then you give mate. Find the first move.",
+        "p2": "Give mate in two moves. Find the first move.",
+        "p3": "You are playing Black. Give mate in two moves. Find the first move.",
+        "p4": "Two rooks work together. Find the first move.",
+        "p5": "You are playing Black. Give mate in two moves."
+      },
+      "l08": {
+        "title": "Mate in two: queen and rook",
+        "p1": "The queen and the rook work together. Find the first move to mate in two.",
+        "p2": "Give mate in two moves. Find the first move.",
+        "p3": "You are playing Black. Give mate in two moves.",
+        "p4": "The queen and the king work together. Give mate in two moves.",
+        "p5": "Is there mate in one move? Take it! If not, give mate in two moves."
+      }
     }
   },
   "stickers": {
@@ -581,6 +648,43 @@
     },
     "all-stars-stage": {
       "name": "All stars in a chapter"
+    },
+    "beat-level-1": {
+      "name": "You beat the Mouse!"
+    },
+    "beat-level-2": {
+      "name": "You beat the Rabbit!"
+    },
+    "beat-level-3": {
+      "name": "You beat the Fox!"
+    },
+    "beat-level-4": {
+      "name": "You beat the Bear!"
+    },
+    "beat-level-5": {
+      "name": "You beat the Lion!"
+    }
+  },
+  "stickerBook": {
+    "title": "Stickers",
+    "loading": "Getting your stickers",
+    "empty": "You have no stickers yet. Do a lesson or play a game and you get one!",
+    "count": "{{earned}} of {{total}} stickers",
+    "next": "A sticker to get",
+    "noProfile": {
+      "body": "Choose who is playing and your stickers are kept.",
+      "action": "Choose player"
+    },
+    "unsaved": "Your stickers cannot be saved right now. You can still carry on.",
+    "hub": {
+      "title": "Stickers",
+      "line": "See what you have got"
+    },
+    "earned": {
+      "title_one": "You got a sticker!",
+      "title_other": "You got {{count}} stickers!",
+      "see": "See the stickers",
+      "new": "New sticker!"
     }
   }
 }

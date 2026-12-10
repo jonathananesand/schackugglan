@@ -10,6 +10,7 @@ import { useCoach } from '../coach/useCoach';
 import { useHints } from '../coach/useHints';
 import { Icon } from '../../components/Icon';
 import { Avatar } from '../profiles/Avatar';
+import { useAwardGameStickers } from '../stickers/useAwardGameStickers';
 import { activeProfile, useProfiles } from '../profiles/profiles-store';
 import { useLoadProfiles } from '../profiles/useLoadProfiles';
 import { Board, type BoardMarks } from './board/Board';
@@ -50,6 +51,9 @@ export function GameScreen() {
 
   const over = view.result.status !== 'ongoing';
   const ending = describeEnding(t, { view, plies: moves.length, opponent });
+  // A game against the computer that has ended earns the first-game sticker, whatever the result,
+  // and the animal's sticker when the child won.
+  const newStickers = useAwardGameStickers(view.result, opponent, gameNo);
   const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
 
   const resultBeside = useMediaQuery(SIDE_PANEL);
@@ -243,7 +247,7 @@ export function GameScreen() {
         onChoose={choosePiece}
         onCancel={() => setPending(null)}
       />
-      {ending && <ResultView ending={ending} />}
+      {ending && <ResultView ending={ending} stickers={newStickers} />}
     </main>
   );
 }

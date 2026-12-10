@@ -6,6 +6,8 @@ import { STICKER_IDS, stageStickerId, type StickerId } from './sticker-ids';
 export interface EarnedFacts {
   /** A game against the computer was played to the end, whatever the result. */
   finishedGame?: boolean;
+  /** The levels of the computer (1 to 5) that the child has won against. */
+  levelsBeaten?: readonly number[];
 }
 
 /**
@@ -20,6 +22,8 @@ export interface EarnedFacts {
  * - `first-three-stars`: a lesson has three stars.
  * - `all-stars-stage`: every lesson of one stage has three stars.
  * - `first-game`: from `facts`.
+ * - `beat-level-<n>`: from `facts`: that level was won against. Beating a higher level gives
+ *   nothing for the lower ones.
  *
  * Only lessons that are on the path count: a record for a lesson that is gone is ignored. Stages
  * that have no sticker (such as the test fixture) give no stage sticker, but their lessons count
@@ -43,6 +47,7 @@ export function earned(
     if (stars.some((s) => s === MAX_STARS)) has.add('first-three-stars');
   }
   if (facts.finishedGame) has.add('first-game');
+  for (const level of facts.levelsBeaten ?? []) has.add(`beat-level-${level}`);
 
   return STICKER_IDS.filter((id) => has.has(id));
 }

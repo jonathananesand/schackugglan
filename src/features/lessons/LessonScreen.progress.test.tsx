@@ -5,7 +5,10 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDb } from '../../storage/db';
 import { listProgress } from '../../storage/progress-repo';
+import { stages } from '../../content/stages';
+import { listStickers } from '../../storage/stickers-repo';
 import { useProfiles } from '../profiles/profiles-store';
+import { useStickers } from '../stickers/stickers-store';
 import { LessonScreen } from './LessonScreen';
 import { useProgress } from './progress-store';
 import type { LessonRunnerProps } from './LessonRunner';
@@ -24,12 +27,13 @@ beforeEach(() => {
   localStorage.clear();
   useProfiles.reset();
   useProgress.reset();
+  useStickers.reset();
   runnerProps = undefined;
 });
 
-function open() {
+function open(lessonId = 'fixture-lesson') {
   render(
-    <MemoryRouter initialEntries={['/lessons/fixture-lesson']}>
+    <MemoryRouter initialEntries={[`/lessons/${lessonId}`]}>
       <Routes>
         <Route path="/lessons/:id" element={<LessonScreen />} />
       </Routes>
@@ -96,5 +100,57 @@ describe('LessonScreen and progress', () => {
     await waitFor(() =>
       expect(useProgress.getState().done).toEqual({ 'fixture-lesson': { stars: 2 } }),
     );
+  });
+
+  describe('stickers', () => {
+    const first = stages[0]!.lessons[0]!.id;
+    // Saving goes through the database: allow for a busy machine when all the tests run at once.
+    const SLOW = { timeout: 5000 };
+
+    it('gives the playing profile the stickers a completed lesson earns, and hands them to the end screen', async () => {
+      await useProfiles.getState().load();
+      const created = await useProfiles.getState().create({ name: 'Astrid', animal: 'katt' });
+      if (!created.ok) throw new Error('no profile');
+      open(first);
+      expect(runnerProps?.earnedStickers ?? []).toEqual([]);
+
+      await act(async () => {
+        runnerProps!.onComplete!({ ...finished(5, 5), lessonId: first });
+      });
+
+      await waitFor(
+        () => expect(runnerProps?.earnedStickers).toEqual(['first-lesson', 'first-three-stars']),
+        SLOW,
+      );
+      const db = await openDb();
+      expect((await listStickers(db, created.profile.id)).map((s) => s.stickerId).sort()).toEqual([
+        'first-lesson',
+        'first-three-stars',
+      ]);
+      db.close();
+    });
+
+    it('celebrates a sticker once: doing the lesson again earns nothing new', async () => {
+      await useProfiles.getState().load();
+      await useProfiles.getState().create({ name: 'Astrid', animal: 'katt' });
+      open(first);
+      await act(async () => {
+        runnerProps!.onComplete!({ ...finished(5, 5), lessonId: first });
+      });
+      await waitFor(() => expect(runnerProps?.earnedStickers).toHaveLength(2), SLOW);
+      await act(async () => {
+        runnerProps!.onComplete!({ ...finished(5, 5), lessonId: first });
+      });
+      await waitFor(() => expect(runnerProps?.earnedStickers).toEqual([]), SLOW);
+    });
+
+    it('keeps them for this visit when nobody has been chosen', async () => {
+      open(first);
+      await act(async () => {
+        runnerProps!.onComplete!({ ...finished(4, 5), lessonId: first });
+      });
+      await waitFor(() => expect(runnerProps?.earnedStickers).toEqual(['first-lesson']), SLOW);
+      expect(useStickers.getState().profileId).toBeNull();
+    });
   });
 });

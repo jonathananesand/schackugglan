@@ -1,11 +1,13 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { hasLessonPath } from '../features/lessons/has-lesson-path';
-import { FEATURES } from './features';
+import { FEATURES, type Features } from './features';
 import { HomePage } from './HomePage';
 
-function renderHub(features?: { lessons: boolean; puzzles: boolean }) {
+/** Only the flags that are named are on: the others are off, so a test sees the one card it asks about. */
+function renderHub(flags?: Partial<Features>) {
+  const features = flags && { lessons: false, puzzles: false, stickers: false, ...flags };
   return render(
     <MemoryRouter>
       <HomePage features={features} />
@@ -54,6 +56,32 @@ describe('HomePage (the hub)', () => {
     renderHub({ lessons: true, puzzles: true });
     expect(screen.getByRole('link', { name: /Pussel/ })).toHaveAttribute('href', '/puzzles');
     expect(cards()).toHaveLength(3);
+  });
+
+  it('shows the sticker book next to the lessons, as a link, when its flag is on', () => {
+    renderHub({ lessons: true, stickers: true });
+    expect(screen.getByRole('link', { name: /Klistermärken/ })).toHaveAttribute(
+      'href',
+      '/stickers',
+    );
+    expect(screen.getByRole('link', { name: /Klistermärken/ })).toHaveTextContent(
+      'Se vad du har fått',
+    );
+    expect(cards()).toHaveLength(3);
+    expect(cards().map((card) => card.getAttribute('href'))).toEqual([
+      '/play/new',
+      '/lessons',
+      '/stickers',
+    ]);
+  });
+
+  it('has no sticker book card while its flag is off, and has one by default where there is a path', () => {
+    renderHub({ lessons: true });
+    expect(screen.queryByText('Klistermärken')).not.toBeInTheDocument();
+    cleanup();
+    renderHub();
+    expect(Boolean(screen.queryByRole('link', { name: /Klistermärken/ }))).toBe(FEATURES.stickers);
+    expect(FEATURES.stickers).toBe(hasLessonPath());
   });
 
   it('has the language menu button and no old Svenska/English buttons', () => {

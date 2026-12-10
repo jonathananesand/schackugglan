@@ -546,6 +546,73 @@
         "p5": "Du spelar svart. Bind springaren mot damen.",
         "p6": "Du spelar svart. Ta det som vinner mest."
       }
+    },
+    "stage4": {
+      "title": "Försvara dig och se framåt",
+      "l01": {
+        "title": "Titta först!",
+        "p1": "Titta först! Tornet hotar din springare. Rädda springaren.",
+        "p2": "Löparen hotar din springare. Rädda springaren.",
+        "p3": "Bonden hotar din springare. Rädda springaren.",
+        "p4": "Vad hotar motståndaren? Titta först. Rädda din pjäs.",
+        "p5": "Du spelar svart. Vad hotar motståndaren? Rädda din pjäs."
+      },
+      "l02": {
+        "title": "Ta, flytta eller skydda",
+        "p1": "En bonde hotar din bonde. Du kan ta den, flytta din eller skydda din.",
+        "p2": "Löparen hotar din bonde. Du kan ta löparen, flytta bonden eller skydda den.",
+        "p3": "Tornet hotar din löpare. Rädda löparen.",
+        "p4": "Du spelar svart. Tornet hotar din bonde. Rädda bonden.",
+        "p5": "Du spelar svart. Löparen hotar din löpare. Rädda den."
+      },
+      "l03": {
+        "title": "Titta först, flytta sedan",
+        "p1": "Du kan ta en pjäs. Men titta först! Vad hotar motståndaren?",
+        "p2": "Du spelar svart. Titta först! Vad hotar motståndaren?",
+        "p3": "Titta först! Är någon av dina pjäser hotad?",
+        "p4": "Du spelar svart. Titta först, flytta sedan.",
+        "p5": "Titta först! Rädda din hotade pjäs."
+      },
+      "l04": {
+        "title": "Stoppa mattan",
+        "p1": "Motståndarens torn hotar att sätta matt på e1. Stoppa mattan! Ge kungen luft.",
+        "p2": "Du spelar svart. Tornet hotar att sätta matt på a8. Ge kungen luft.",
+        "p3": "Tornet hotar matt. Stoppa mattan!",
+        "p4": "Damen hotar matt. Stoppa mattan!",
+        "p5": "Du spelar svart. Damen hotar matt. Stoppa mattan!"
+      },
+      "l05": {
+        "title": "Stoppa mattan på fler sätt",
+        "p1": "Damen hotar matt. Ge kungen luft eller flytta en pjäs.",
+        "p2": "Du spelar svart. Stoppa mattan. Kan du ta damen?",
+        "p3": "Stoppa mattan. Löparen kan hjälpa till.",
+        "p4": "Du spelar svart. Stoppa mattan. Springaren kan hjälpa till.",
+        "p5": "Tornet hotar matt. Ge kungen luft eller flytta löparen."
+      },
+      "l06": {
+        "title": "Stoppa hotet",
+        "p1": "Du spelar svart. Två av dina pjäser hotas. Hitta draget som räddar båda.",
+        "p2": "Titta först! Vad hotar motståndaren? Stoppa hotet.",
+        "p3": "Du spelar svart. Två av dina pjäser hotas. Rädda båda.",
+        "p4": "Stoppa hotet. Titta noga!",
+        "p5": "Du spelar svart. Stoppa hotet."
+      },
+      "l07": {
+        "title": "Matt i två drag",
+        "p1": "Matt i två drag: du flyttar, motståndaren flyttar, sedan sätter du matt. Hitta första draget.",
+        "p2": "Sätt matt i två drag. Hitta första draget.",
+        "p3": "Du spelar svart. Sätt matt i två drag. Hitta första draget.",
+        "p4": "Två torn hjälps åt. Hitta första draget.",
+        "p5": "Du spelar svart. Sätt matt i två drag."
+      },
+      "l08": {
+        "title": "Matt i två: dam och torn",
+        "p1": "Damen och tornet hjälps åt. Hitta första draget till matt i två.",
+        "p2": "Sätt matt i två drag. Hitta första draget.",
+        "p3": "Du spelar svart. Sätt matt i två drag.",
+        "p4": "Damen och kungen hjälps åt. Sätt matt i två drag.",
+        "p5": "Finns det matt i ett drag? Ta det! Annars sätter du matt i två drag."
+      }
     }
   },
   "stickers": {
@@ -581,6 +648,43 @@
     },
     "all-stars-stage": {
       "name": "Alla stjärnor i ett kapitel"
+    },
+    "beat-level-1": {
+      "name": "Du slog Musen!"
+    },
+    "beat-level-2": {
+      "name": "Du slog Kaninen!"
+    },
+    "beat-level-3": {
+      "name": "Du slog Räven!"
+    },
+    "beat-level-4": {
+      "name": "Du slog Björnen!"
+    },
+    "beat-level-5": {
+      "name": "Du slog Lejonet!"
+    }
+  },
+  "stickerBook": {
+    "title": "Klistermärken",
+    "loading": "Hämtar dina klistermärken",
+    "empty": "Du har inga klistermärken än. Gör en lektion eller spela ett parti, så får du ett!",
+    "count": "{{earned}} av {{total}} klistermärken",
+    "next": "Ett klistermärke att få",
+    "noProfile": {
+      "body": "Välj vem som spelar, så sparas dina klistermärken.",
+      "action": "Välj spelare"
+    },
+    "unsaved": "Dina klistermärken kan inte sparas just nu. Du kan ändå fortsätta.",
+    "hub": {
+      "title": "Klistermärken",
+      "line": "Se vad du har fått"
+    },
+    "earned": {
+      "title_one": "Du fick ett klistermärke!",
+      "title_other": "Du fick {{count}} klistermärken!",
+      "see": "Visa klistermärkena",
+      "new": "Nytt klistermärke!"
     }
   }
 }

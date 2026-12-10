@@ -4,6 +4,8 @@ import { hasLessonPath } from '../features/lessons/has-lesson-path';
 export interface Features {
   lessons: boolean;
   puzzles: boolean;
+  /** The sticker book. Stickers come from lessons and games, so it shows where the lessons do. */
+  stickers: boolean;
 }
 
 /**
@@ -11,4 +13,8 @@ export interface Features {
  * `content/stages.ts`, and in the dev server and the browser-test build (fixture stage). The
  * deployed site has no card until then, rather than a way into an empty screen.
  */
-export const FEATURES: Features = { lessons: hasLessonPath(), puzzles: false };
+export const FEATURES: Features = {
+  lessons: hasLessonPath(),
+  puzzles: false,
+  stickers: hasLessonPath(),
+};
