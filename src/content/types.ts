@@ -9,15 +9,19 @@ import type { Square } from 'chess.js';
  *   capture in the position is accepted.
  * - `escapeAttack`: the side to move has a piece that can be taken for free, and after every
  *   accepted move none can.
+ * - `giveCheck`: every accepted move gives check, and every checking move in the position is
+ *   accepted.
  * - `mateIn1`: every accepted move checkmates, and every mating move in the position is accepted.
  * - `stalemateOrMate`: every accepted move ends the game, by checkmate or by stalemate.
  */
-export type Goal = 'findMove' | 'captureFree' | 'escapeAttack' | 'mateIn1' | 'stalemateOrMate';
+export type Goal =
+  'findMove' | 'captureFree' | 'escapeAttack' | 'giveCheck' | 'mateIn1' | 'stalemateOrMate';
 
 export const GOALS: readonly Goal[] = [
   'findMove',
   'captureFree',
   'escapeAttack',
+  'giveCheck',
   'mateIn1',
   'stalemateOrMate',
 ];

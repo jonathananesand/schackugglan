@@ -6,7 +6,13 @@
 // Exit code 1 if anything is wrong. Bad data should fail CI, not a child.
 import { fileURLToPath } from 'node:url';
 import { Chess, type Move } from 'chess.js';
-import { freeCaptures, hangingPieces, mateInOne, type Side } from '../src/chess/detectors';
+import {
+  checksAvailable,
+  freeCaptures,
+  hangingPieces,
+  mateInOne,
+  type Side,
+} from '../src/chess/detectors';
 import { stages } from '../src/content/stages';
 import { GOALS, type Exercise, type Stage } from '../src/content/types';
 import en from '../src/i18n/en.json';
@@ -92,6 +98,20 @@ function goalProblems(exercise: Exercise, game: Chess, moves: Move[]): string[] 
         after.move(move);
         if (hangingPieces(after.fen(), side).length > 0) {
           problems.push(`${uciOf(move)} still leaves a piece that can be taken for free`);
+        }
+      }
+      break;
+    }
+    case 'giveCheck': {
+      const checks = new Set(
+        checksAvailable(exercise.fen, side).map((move) => `${move.from}${move.to}`),
+      );
+      for (const move of moves) {
+        if (!checks.has(playedBy(move))) problems.push(`${uciOf(move)} does not give check`);
+      }
+      for (const square of checks) {
+        if (!acceptedSquares.has(square)) {
+          problems.push(`${square} gives check in this position but is not accepted`);
         }
       }
       break;

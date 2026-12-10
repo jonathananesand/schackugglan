@@ -394,6 +394,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/content/stage1/*`, i18n files
 
 - [ ] **T30: Content: Stage 2, check, mate, stalemate** (two batches of 4–5 lessons) (M each)
+  - Status 2026-12-10: content written and validated, not done. `src/content/stage2/*` has 9 lessons (45 exercises, `stage2-01` to `stage2-09`; texts under `lessons.stage2` in `sv.json`/`en.json`), registered in `stages.ts`, with shape and accepted-set tests in `stage2.test.ts`. New goal `giveCheck` (every accepted move gives check, every checking move accepted) is in `types.ts` and `validate-lessons.ts`. Still needed: the user's review of the Swedish text (the unsure strings are listed in the hand-over notes) and one kid completing each batch. `e2e/progress.spec.ts` still looks for the fixture stage and fails now that `stages` is not empty (point it at a real lesson).
   - Check, escape check, mate in 1, back-rank mate, stalemate.
   - Acceptance per batch: as T29.
   - Depends on: T29 (schema work may overlap)

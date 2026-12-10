@@ -3,7 +3,7 @@ import en from '../src/i18n/en.json';
 import sv from '../src/i18n/sv.json';
 import { fixtureLesson, fixtureTranslations } from '../src/content/fixtures';
 import { stages } from '../src/content/stages';
-import type { Exercise, Lesson, Stage } from '../src/content/types';
+import { GOALS, type Exercise, type Lesson, type Stage } from '../src/content/types';
 import { validateStages } from './validate-lessons';
 
 const translations = fixtureTranslations;
@@ -149,6 +149,54 @@ describe('validateStages: goals', () => {
     // Nd4-e2 steps next to the white king, which takes it.
     const problems = problemsWith('fixture-escape', { acceptedMoves: ['d4e2'] });
     expect(messages(problems).join()).toMatch(/d4e2.*still/);
+  });
+
+  describe('giveCheck', () => {
+    // Only Ra8 gives check.
+    const checking: Exercise = {
+      id: 'give-check',
+      fen: '4k3/8/8/8/8/8/8/R3K3 w - - 0 1',
+      goal: 'giveCheck',
+      acceptedMoves: ['a1a8'],
+      promptKey: 'fixture.find',
+    };
+    const check = (changes: Partial<Exercise>) =>
+      validateStages([stageOf({ ...fixtureLesson, exercises: [{ ...checking, ...changes }] })], {
+        sv: translations.sv,
+        en: translations.en,
+      });
+
+    it('is a known goal', () => {
+      expect(GOALS).toContain('giveCheck');
+    });
+
+    it('accepts a position where the accepted move is the only check', () => {
+      expect(check({})).toEqual([]);
+    });
+
+    it('accepts a check that is also mate', () => {
+      expect(
+        check({
+          fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',
+          acceptedMoves: ['a1a8'],
+        }),
+      ).toEqual([]);
+    });
+
+    it('rejects an accepted move that does not give check', () => {
+      expect(messages(check({ acceptedMoves: ['a1a8', 'a1a7'] })).join()).toMatch(
+        /a1a7.*does not give check/,
+      );
+    });
+
+    it('rejects a position with a checking move that is not accepted', () => {
+      // Both rooks can give check on the back rank.
+      const problems = check({
+        fen: '4k3/8/8/8/8/8/7R/R3K3 w - - 0 1',
+        acceptedMoves: ['a1a8'],
+      });
+      expect(messages(problems).join()).toMatch(/h2h8.*gives check.*not accepted/);
+    });
   });
 
   it('mateIn1 rejects a move that does not mate', () => {

@@ -335,6 +335,82 @@
     "missing": {
       "title": "Den lektionen finns inte",
       "back": "Tillbaka"
+    },
+    "stage2": {
+      "title": "Schack, matt och patt",
+      "l01": {
+        "title": "Ge schack",
+        "p1": "Schack betyder att kungen hotas. Ge schack med tornet.",
+        "p2": "Ge schack med damen.",
+        "p3": "Ge schack med löparen.",
+        "p4": "Du spelar svart. Ge schack med springaren.",
+        "p5": "Även en bonde kan ge schack. Ge schack med bonden."
+      },
+      "l02": {
+        "title": "Flytta kungen ur schack",
+        "p1": "Kungen står i schack. Flytta den till en trygg ruta.",
+        "p2": "Löparen ger schack. Flytta kungen.",
+        "p3": "Springaren ger schack. Flytta kungen.",
+        "p4": "Du spelar svart. Damen ger schack. Flytta kungen.",
+        "p5": "Det finns bara en trygg ruta. Hitta den."
+      },
+      "l03": {
+        "title": "Ta eller sätt emellan",
+        "p1": "Ta pjäsen som ger schack. Kungen får ta den!",
+        "p2": "Ta springaren som ger schack.",
+        "p3": "Sätt en pjäs mellan tornet och kungen.",
+        "p4": "Du spelar svart. Ta tornet eller sätt en pjäs emellan.",
+        "p5": "Rädda kungen. Flytta den, ta pjäsen eller sätt en pjäs emellan."
+      },
+      "l04": {
+        "title": "Matt med damen",
+        "p1": "Matt betyder att kungen inte kan komma undan. Sätt matt i ett drag.",
+        "p2": "Sätt matt i ett drag.",
+        "p3": "Du spelar svart. Sätt matt i ett drag.",
+        "p4": "Hitta draget som sätter matt.",
+        "p5": "Damen kan ta en bonde och sätta matt. Hitta draget."
+      },
+      "l05": {
+        "title": "Matt med tornet",
+        "p1": "Sätt matt med tornet i ett drag.",
+        "p2": "Kungen står vid kanten. Sätt matt i ett drag.",
+        "p3": "Tornet kan sätta matt. Hitta draget.",
+        "p4": "Sätt matt i ett drag.",
+        "p5": "Du spelar svart. Sätt matt med tornet."
+      },
+      "l06": {
+        "title": "Matt bakom bönderna",
+        "p1": "Kungen gömmer sig bakom sina bönder. Sätt matt med tornet.",
+        "p2": "Sätt matt med damen.",
+        "p3": "Du spelar svart. Sätt matt bakom bönderna.",
+        "p4": "Ta tornet och sätt matt.",
+        "p5": "Du har två torn. Sätt matt i ett drag."
+      },
+      "l07": {
+        "title": "Matt med andra pjäser",
+        "p1": "Springaren kan sätta matt. Hitta draget.",
+        "p2": "Löparen kan sätta matt. Hitta draget.",
+        "p3": "Springaren och löparen hjälps åt. Sätt matt.",
+        "p4": "Även en bonde kan sätta matt. Hitta draget.",
+        "p5": "Sätt matt i ett drag. Vilken pjäs ska flytta?"
+      },
+      "l08": {
+        "title": "Patt",
+        "p1": "Patt: motståndaren kan inte flytta och står inte i schack. Det blir remi. Ge patt.",
+        "p2": "Ge patt med tornet.",
+        "p3": "Sätt matt, inte patt. Patt blir remi.",
+        "p4": "Du spelar svart. Sätt matt, inte patt.",
+        "p5": "Hitta ett drag så att motståndaren inte kan flytta. Matt och patt går båda bra."
+      },
+      "l09": {
+        "title": "Träna schack, matt och patt",
+        "p1": "Ge schack. Det finns flera sätt.",
+        "p2": "Kungen står i schack. Rädda den på något sätt.",
+        "p3": "Sätt matt i ett drag.",
+        "p4": "Ett av tornen sätter matt. Hitta det.",
+        "p5": "Du spelar svart. Sätt matt, inte patt.",
+        "p6": "Sätt matt i ett drag."
+      }
     }
   }
 }
