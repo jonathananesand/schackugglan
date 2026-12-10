@@ -482,13 +482,14 @@ Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a 
   - Depends on: T31, T32 (shared goals file)
   - Files: `src/content/types.ts`, `fixtures.ts`, `scripts/validate-lessons.ts`, tests
 
-- [ ] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each)
+- [x] **T39: Content: Stage 5, pawns and endings** (two batches of 3–4 lessons) (M each) — written 2026-12-10 (text review and one kid per batch still open). `stage5` has eight lessons (40 exercises, `stage5-01` to `stage5-08`) in `src/content/stage5/`: 1 Så går bonden, 2 Bonden tar snett, 3 Fribonden, 4 Skjut fram fribonden, 5 Bonden blir dam (`promote`), 6 Stoppa bonden (`stopPawn`, bishop and knight), 7 Kapplöpning (`promote` race), 8 Kungen och bonden (`stopPawn` with kings, then two `promote` races where the king helps). Every answer set is re-checked by `stage5.test.ts` and the validator; 15 of 40 are Black to move. Key squares and the opposition are left out: a race has to be decided within four moves, so no goal can check them exactly. `e2e/stage5.spec.ts` plays lessons 1, 5 and 7 at 360x640.
   - Passed pawns, promotion, pawn race (the answer is the move that wins it), king and pawn against king (key squares only as a gentle extra). Same acceptance and files as T33 under `stage5`.
   - Depends on: T38
   - Files: `src/content/stage5/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
-- [ ] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
+- [x] **T40: Content: Stage 6, opening principles** (3–4 lessons) (M)
   - Centre, develop knights and bishops, castle, do not bring the queen out early. Short, `findMove` exercises with hand-picked sets (all sensible developing moves accepted). Same acceptance and files as T33 under `stage6`.
+  - Done: four lessons of five `findMove` exercises (`stage6-01` centre, `-02` develop, `-03` castle, `-04` new pieces and the queen waits), 9 of 20 with Black to move. `src/content/stage6/rules.ts` holds the small rule per lesson (centre pawn move, knight or bishop off the back rank and a knight never to the edge, castling or the move that makes it possible) plus "leaves nothing to be taken for free and no mate in 1"; `stage6.test.ts` checks every accepted set equals exactly the legal moves that follow the rule, from calm positions (no hanging piece, no free capture, no check). Registered in `stages.ts` and `stage-ids.ts`; `e2e/stage6.spec.ts` plays all four lessons at 360px with touch.
   - Depends on: T38
   - Files: `src/content/stage6/*`, `stages.ts`, `stage-ids.ts`, i18n files
 
