@@ -613,6 +613,41 @@
         "p4": "Damen och kungen hjälps åt. Sätt matt i två drag.",
         "p5": "Finns det matt i ett drag? Ta det! Annars sätter du matt i två drag."
       }
+    },
+    "stage6": {
+      "title": "Öppningen",
+      "l01": {
+        "title": "Ta centrum",
+        "p1": "Centrum är de fyra rutorna i mitten: d4, e4, d5 och e5. Flytta en bonde till centrum.",
+        "p2": "Du spelar svart. Flytta en bonde till centrum.",
+        "p3": "Du har redan en bonde i centrum. Flytta ännu en bonde dit.",
+        "p4": "Du spelar svart. Flytta en bonde till centrum.",
+        "p5": "Flytta en bonde till centrum. Den ska inte kunna tas gratis."
+      },
+      "l02": {
+        "title": "Utveckla dina pjäser",
+        "p1": "Pjäser som står kvar hemma hjälper inte till. Utveckla dem! Flytta ut en springare eller löpare. En springare trivs inte på kanten.",
+        "p2": "Du spelar svart. Utveckla en springare eller löpare.",
+        "p3": "Utveckla en springare eller löpare.",
+        "p4": "Du spelar svart. Utveckla en springare eller löpare.",
+        "p5": "Du spelar svart. Ut med en springare eller löpare!"
+      },
+      "l03": {
+        "title": "Rockad",
+        "p1": "Rockad skyddar kungen. Du kan rockera nu: flytta kungen två steg mot tornet.",
+        "p2": "Du spelar svart. Rockera! Flytta kungen två steg mot tornet.",
+        "p3": "Rockera nu, så står kungen säkert.",
+        "p4": "Du vill rockera, men en pjäs står i vägen. Flytta den pjäsen.",
+        "p5": "Du spelar svart. Du vill rockera, men en pjäs står i vägen. Flytta den pjäsen."
+      },
+      "l04": {
+        "title": "Nya pjäser, inte damen",
+        "p1": "Damen är stark, men hon får vänta. Utveckla en springare eller löpare.",
+        "p2": "Du spelar svart. Damen får vänta. Utveckla en springare eller löpare.",
+        "p3": "Ta inte ut damen för tidigt. Utveckla en springare eller löpare.",
+        "p4": "Din springare har redan flyttat. Flytta inte samma pjäs igen. Utveckla en ny pjäs.",
+        "p5": "Du spelar svart. Din springare har redan flyttat. Utveckla en ny pjäs."
+      }
     }
   },
   "stickers": {
