@@ -8,7 +8,7 @@ A free, open-source chess coach for kids, in Swedish and English. It runs in the
 
 Live site: https://jonathananesand.github.io/schackugglan/
 
-## What it does
+## Features
 
 - **Play** a friendly game against Stockfish at five animal levels (Mus, Kanin, Räv, Björn, Lejon), tap or drag, with free takebacks.
 - **Ugglan hjälper mig** (optional): the owl can give hints in three steps, from a question to the actual move, and speaks up only for big things.
