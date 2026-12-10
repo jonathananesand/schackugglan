@@ -8,13 +8,13 @@
  */
 
 export const STICKER_STAGE_IDS = [
+  'stage0',
   'stage1',
   'stage2',
   'stage3',
   'stage4',
   'stage5',
   'stage6',
-  'stage7',
 ] as const;
 export type StickerStageId = (typeof STICKER_STAGE_IDS)[number];
 

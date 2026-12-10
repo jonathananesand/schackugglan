@@ -13,13 +13,13 @@ const stage = (id: string, ...lessons: string[]): Stage => ({
 describe('the list of stickers', () => {
   it('has a sticker for each of the seven stages and the four specials', () => {
     expect([...STICKER_IDS]).toEqual([
+      'stage-stage0',
       'stage-stage1',
       'stage-stage2',
       'stage-stage3',
       'stage-stage4',
       'stage-stage5',
       'stage-stage6',
-      'stage-stage7',
       'first-lesson',
       'first-three-stars',
       'first-game',
@@ -40,7 +40,7 @@ describe('the list of stickers', () => {
   it('names the stage sticker of a stage, and knows its own ids', () => {
     expect(stageStickerId('stage3')).toBe('stage-stage3');
     expect(isStickerId('first-game')).toBe(true);
-    expect(isStickerId('stage-stage8')).toBe(false);
+    expect(isStickerId('stage-stage7')).toBe(false);
     expect(isStickerId('toString')).toBe(false);
   });
 });
