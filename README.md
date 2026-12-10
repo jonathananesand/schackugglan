@@ -16,8 +16,6 @@ Live site: https://jonathananesand.github.io/schackugglan/
 - **Stickers** for finished stages, for beating the animals, and a few specials.
 - One profile per kid. Progress is kept on the device.
 
-Status: a work in progress. Offline use and install guides are planned but not done yet.
-
 ## About this project
 
 Schackugglan is a private family project: a Swedish chess coach for my two kids. It is open source because it might be useful to others, not because it is production-grade.
@@ -55,8 +53,7 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, `validate:lessons`, unit t
 
 ## Where things are
 
-- [`SPEC.md`](SPEC.md): what is being built and why. [`tasks/plan.md`](tasks/plan.md) and [`tasks/todo.md`](tasks/todo.md): the plan and the task list with progress.
-- [`GLOSSARY.md`](GLOSSARY.md): the project's terms. [`docs/decisions/`](docs/decisions): decision records. [`docs/research/curriculum.md`](docs/research/curriculum.md): the lesson path and the Swedish chess terms.
+- [`SPEC.md`](SPEC.md): what the app is and why. [`docs/decisions/`](docs/decisions): decision records. [`GLOSSARY.md`](GLOSSARY.md): the project's terms.
 - `src/features/` (play, coach, lessons, stickers, profiles, settings), `src/content/` (the lessons as data), `src/chess/` (move and tactic detectors), `src/engine/` (Stockfish in a Web Worker), `src/storage/` (IndexedDB).
 
 ## License
