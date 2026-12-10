@@ -142,17 +142,27 @@ describe('stage 2: what each exercise accepts', () => {
   });
 });
 
+const side = (fen: string) => (new Chess(fen).turn() === 'w' ? 'white' : 'black');
+
 describe('stage 2: hints', () => {
   it('asks "can you give check?" in every giveCheck exercise, and "can you give mate?" in every mateIn1', async () => {
     // The hint code looks at the position, not at the goal, so the positions have to be clean:
     // nothing hangs and nothing can be taken for free that would come before the check.
-    const side = (fen: string) => (new Chess(fen).turn() === 'w' ? 'white' : 'black');
     for (const exercise of exercises) {
       if (exercise.goal !== 'giveCheck' && exercise.goal !== 'mateIn1') continue;
       const hint = await getHint(exercise.fen, side(exercise.fen), 1, null as never);
       const expected =
         exercise.goal === 'giveCheck' ? 'coach.hint.tier1.check' : 'coach.hint.tier1.mate';
       expect(hint.messageKey, exercise.id).toBe(expected);
+    }
+  });
+
+  it('says the king is in check, and asks how to save it, in every exercise where the side to move is in check', async () => {
+    const inCheck = exercises.filter((exercise) => new Chess(exercise.fen).isCheck());
+    expect(inCheck.length).toBeGreaterThan(0);
+    for (const exercise of inCheck) {
+      const hint = await getHint(exercise.fen, side(exercise.fen), 1, null as never);
+      expect(hint.messageKey, exercise.id).toBe('coach.hint.tier1.inCheck');
     }
   });
 });
