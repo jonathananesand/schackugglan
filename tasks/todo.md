@@ -372,7 +372,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T25, T8
   - Files: `src/features/lessons/ProgressPath.tsx`, `unlock.ts`, `src/storage/progress-repo.ts`, `migrations.ts`, tests
 
-- [ ] **T27: Owl feedback in lessons** (XS)
+- [x] **T27: Owl feedback in lessons** (XS) — done 2026-12-10. `moodForLesson` (`lesson-mood.ts`, pure, unit tested) replaces `LESSON_MOOD`: glad when solved, hurra on a passed lesson (glad on "Nästan där"), tänker while a hint is shown, neutral otherwise, never oj. No new strings needed.
   - The owl component, its five moods and reduced-motion handling come from D6 (see ADR 0003). This task only wires moods into the lesson runner: `glad` on a correct step, `hurra` on a finished lesson, `tanker` while a hint is shown. Positive and neutral feedback strings only.
   - Acceptance: all text via i18n, owl is decorative (`aria-hidden`) with text carried by the bubble, a wrong move never gets `oj`.
   - Verify: unit test of the mapping, visual check, axe.

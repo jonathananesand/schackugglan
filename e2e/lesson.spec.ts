@@ -16,6 +16,7 @@ async function openLesson(page: Page) {
 }
 
 const owlMessage = (page: Page) => page.getByTestId('owl-message');
+const owl = (page: Page) => page.getByTestId('owl');
 const next = (page: Page) => page.getByRole('button', { name: /^(Nästa|Klar)$/ });
 const pieces = (page: Page) => page.locator('cg-board piece');
 
@@ -39,6 +40,7 @@ test.describe('the fixture lesson', () => {
 
     await play(page, 'e2', 'e4');
     await expect(owlMessage(page)).toHaveText('Bra gjort!');
+    await expect(owl(page)).toHaveAttribute('data-mood', 'glad');
     await expect(next(page)).toBeVisible();
     await expect(next(page)).toBeFocused();
     // The board is locked: the same pawn cannot move again.
@@ -81,6 +83,7 @@ test.describe('the fixture lesson', () => {
     const tips = page.getByRole('button', { name: /tips/i });
     await tips.click();
     await expect(owlMessage(page)).not.toBeEmpty();
+    await expect(owl(page)).toHaveAttribute('data-mood', 'tanker');
     await tips.click();
     await tips.click();
     await expect(owlMessage(page)).toContainText('Flytta bonden från e2 till e4.');
@@ -109,6 +112,7 @@ test.describe('the fixture lesson', () => {
 
     await expect(page.getByRole('heading', { name: 'Bra jobbat!' })).toBeVisible();
     await expect(page.getByText('Du klarade 5 av 5 på första försöket.')).toBeVisible();
+    await expect(owl(page)).toHaveAttribute('data-mood', 'hurra');
     await expectNoAxeViolations(page);
     await page.getByRole('button', { name: 'Klart' }).click();
     await expect(page).toHaveURL(/#\/$/);
