@@ -7,7 +7,13 @@ import { HomePage } from './HomePage';
 
 /** Only the flags that are named are on: the others are off, so a test sees the one card it asks about. */
 function renderHub(flags?: Partial<Features>) {
-  const features = flags && { lessons: false, puzzles: false, stickers: false, ...flags };
+  const features = flags && {
+    lessons: false,
+    puzzles: false,
+    stickers: false,
+    settings: false,
+    ...flags,
+  };
   return render(
     <MemoryRouter>
       <HomePage features={features} />
@@ -82,6 +88,28 @@ describe('HomePage (the hub)', () => {
     renderHub();
     expect(Boolean(screen.queryByRole('link', { name: /Klistermärken/ }))).toBe(FEATURES.stickers);
     expect(FEATURES.stickers).toBe(hasLessonPath());
+  });
+
+  it('shows Inställningar last, as a link to the settings screen, when its flag is on', () => {
+    renderHub({ lessons: true, stickers: true, settings: true });
+    const link = screen.getByRole('link', { name: /Inställningar/ });
+    expect(link).toHaveAttribute('href', '/settings');
+    expect(link).toHaveTextContent('Språk och stjärnor');
+    expect(cards().map((card) => card.getAttribute('href'))).toEqual([
+      '/play/new',
+      '/lessons',
+      '/stickers',
+      '/settings',
+    ]);
+  });
+
+  it('has no settings card while its flag is off, and has one by default', () => {
+    renderHub({ lessons: true });
+    expect(screen.queryByText('Inställningar')).not.toBeInTheDocument();
+    cleanup();
+    renderHub();
+    expect(screen.getByRole('link', { name: /Inställningar/ })).toBeInTheDocument();
+    expect(FEATURES.settings).toBe(true);
   });
 
   it('has the language menu button and no old Svenska/English buttons', () => {

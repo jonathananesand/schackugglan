@@ -168,4 +168,67 @@ describe('the progress store', () => {
       expect.objectContaining({ lessonId: 'a', stars: 3 }),
     ]);
   });
+
+  describe('clearing a profile', () => {
+    it('empties the loaded profile at once and in storage, and leaves the other profile alone', async () => {
+      const store = createProgressStore({ open });
+      await store.getState().complete(2, 'a', 3);
+      await store.getState().complete(1, 'a', 2);
+      await store.getState().complete(1, 'b', 1);
+
+      expect(await store.getState().clear(1)).toBe(true);
+
+      expect(store.getState().done).toEqual({});
+      expect(store.getState().profileId).toBe(1);
+      expect(store.getState().status).toBe('ready');
+      expect(await listProgress(await open(), 1)).toEqual([]);
+      const reread = createProgressStore({ open });
+      await reread.getState().load(2);
+      expect(reread.getState().done).toEqual({ a: { stars: 3 } });
+    });
+
+    it('does not touch what is shown for another profile', async () => {
+      const store = createProgressStore({ open });
+      await store.getState().complete(1, 'a', 2);
+      await store.getState().complete(2, 'a', 3);
+      await store.getState().load(2);
+      expect(await store.getState().clear(1)).toBe(true);
+      expect(store.getState().done).toEqual({ a: { stars: 3 } });
+      await store.getState().load(1);
+      expect(store.getState().done).toEqual({});
+    });
+
+    it('lets the profile earn stars again afterwards', async () => {
+      const store = createProgressStore({ open });
+      await store.getState().complete(1, 'a', 3);
+      await store.getState().clear(1);
+      await store.getState().complete(1, 'a', 1);
+      expect(store.getState().done).toEqual({ a: { stars: 1 } });
+    });
+
+    it('says no and keeps what was shown when storage fails', async () => {
+      const earlier = createProgressStore({ open });
+      await earlier.getState().complete(1, 'a', 2);
+      const store = createProgressStore({
+        open: () => Promise.reject(new StorageError('unavailable')),
+      });
+      await store.getState().complete(1, 'b', 1);
+      expect(await store.getState().clear(1)).toBe(false);
+      expect(store.getState().done).toEqual({ b: { stars: 1 } });
+      expect(await listProgress(await open(), 1)).toHaveLength(1);
+    });
+
+    it('clears the "not saved" notice, since nothing is left to save', async () => {
+      const state = { broken: true };
+      const store = createProgressStore({
+        open: () => (state.broken ? Promise.reject(new StorageError('unavailable')) : open()),
+      });
+      await store.getState().complete(1, 'a', 2);
+      expect(store.getState().unsaved).toBe(true);
+      state.broken = false;
+      expect(await store.getState().clear(1)).toBe(true);
+      expect(store.getState().unsaved).toBe(false);
+      expect(store.getState().done).toEqual({});
+    });
+  });
 });

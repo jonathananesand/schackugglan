@@ -25,6 +25,10 @@ const StickerBook = lazy(() =>
   import('../features/stickers/StickerBook').then((m) => ({ default: m.StickerBook })),
 );
 
+const SettingsScreen = lazy(() =>
+  import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen })),
+);
+
 const ProfilePicker = lazy(() =>
   import('../features/profiles/ProfilePicker').then((m) => ({ default: m.ProfilePicker })),
 );
@@ -87,6 +91,14 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <StickerBook />
+            </Suspense>
+          }
+        />
+        <Route
+          path="settings"
+          element={
+            <Suspense fallback={null}>
+              <SettingsScreen />
             </Suspense>
           }
         />

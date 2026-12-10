@@ -721,5 +721,35 @@
       "see": "See the stickers",
       "new": "New sticker!"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "loading": "Loading the settings",
+    "hub": {
+      "title": "Settings",
+      "line": "Language and stars"
+    },
+    "language": {
+      "title": "Language",
+      "body": "Choose the language Schackugglan speaks."
+    },
+    "reset": {
+      "title": "Start over with the stars",
+      "body": "{{name}} starts again from the beginning. All the stars and stickers for {{name}} are removed. Other players keep theirs.",
+      "action": "Start over with the stars",
+      "confirm": {
+        "title": "Start over with the stars?",
+        "body": "All the stars and stickers for {{name}} are removed from this device. This cannot be undone. Other players keep theirs.",
+        "yes": "Start over",
+        "no": "Keep them",
+        "error": "Could not start over. Try again."
+      },
+      "done": "Done! {{name}} has no stars or stickers now.",
+      "noProfile": {
+        "body": "Choose who is playing, and then you can start over with the stars.",
+        "action": "Choose player"
+      },
+      "unavailable": "Nothing is saved here, so there are no stars to remove."
+    }
   }
 }
