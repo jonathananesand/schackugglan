@@ -470,6 +470,82 @@
         "p5": "Du spelar svart. Sätt matt, inte patt.",
         "p6": "Sätt matt i ett drag."
       }
+    },
+    "stage3": {
+      "title": "Vinn pjäser",
+      "l01": {
+        "title": "Pjäsernas värde",
+        "p1": "Pjäser är värda olika mycket: bonde 1, springare 3, löpare 3, torn 5, dam 9. Ta den pjäs som är värd mest.",
+        "p2": "Du spelar svart. Ta den pjäs som är värd mest.",
+        "p3": "Springaren kan ta två pjäser. Ta den som är värd mest.",
+        "p4": "Damen kan ta tre pjäser. Ta den som är värd mest.",
+        "p5": "Du spelar svart. Bonden kan ta två pjäser. Ta den som är värd mest."
+      },
+      "l02": {
+        "title": "Skyddad eller inte?",
+        "p1": "En skyddad pjäs kan tas tillbaka. Ta det som vinner mest.",
+        "p2": "Ett av tornen är skyddat. Ta det som vinner mest.",
+        "p3": "Damen är skyddad, men den är värd 9 och springaren bara 3. Ta det som vinner mest.",
+        "p4": "Du spelar svart. Båda pjäserna är skyddade. Ta det som vinner mest.",
+        "p5": "En bonde kan ta damen, även om damen är skyddad. Ta det som vinner mest."
+      },
+      "l03": {
+        "title": "Bra byten",
+        "p1": "Ett byte är bra när du tar mer än du ger. Bonde mot springare är bra. Ta det som vinner mest.",
+        "p2": "Springare mot torn är ett bra byte. Ta det som vinner mest.",
+        "p3": "Du spelar svart. Löpare mot torn är ett bra byte. Ta det som vinner mest.",
+        "p4": "Torn mot dam är ett riktigt bra byte. Ta det som vinner mest.",
+        "p5": "Du spelar svart. Räkna vad du tar och vad du ger. Ta det som vinner mest."
+      },
+      "l04": {
+        "title": "Dåliga byten",
+        "p1": "Ett byte är dåligt när du ger mer än du tar. Ta det som vinner något.",
+        "p2": "Du spelar svart. Torn mot löpare är ett dåligt byte. Ta det som vinner något.",
+        "p3": "Torn mot bonde är ett dåligt byte. Ta det som vinner något.",
+        "p4": "Du spelar svart. Dam mot löpare är ett dåligt byte. Ta det som vinner något.",
+        "p5": "Löpare mot löpare är ett lika byte: ingen vinner något. Ta det som vinner något."
+      },
+      "l05": {
+        "title": "Gaffel med springaren",
+        "p1": "En gaffel är ett drag där en pjäs hotar två pjäser på en gång. Gör en gaffel med springaren.",
+        "p2": "Springaren kan hota både kungen och damen. Gör en gaffel.",
+        "p3": "Hota båda tornen med springaren. Det blir en gaffel.",
+        "p4": "Du spelar svart. Gör en gaffel med springaren.",
+        "p5": "Hota både damen och tornet med springaren."
+      },
+      "l06": {
+        "title": "Gaffel med damen och bonden",
+        "p1": "Damen kan också göra en gaffel. Hota både kungen och tornet.",
+        "p2": "Du spelar svart. Gör en gaffel med damen.",
+        "p3": "Hota två pjäser med damen. Det finns två sätt.",
+        "p4": "Även en bonde kan göra en gaffel! Hota båda springarna.",
+        "p5": "Du spelar svart. Hota båda springarna med bonden."
+      },
+      "l07": {
+        "title": "Bindning",
+        "p1": "Att binda en pjäs betyder att den inte vågar flytta. Bakom den står en större pjäs. Bind springaren med löparen.",
+        "p2": "Bind löparen med tornet. Bakom löparen står kungen.",
+        "p3": "Bind springaren med löparen. Bakom springaren står damen.",
+        "p4": "Du spelar svart. Bind springaren med löparen.",
+        "p5": "Tornet kan binda löparen mot kungen. Hitta draget."
+      },
+      "l08": {
+        "title": "Spett",
+        "p1": "Ett spett: du hotar kungen, och bakom den står en pjäs. Kungen måste flytta, och du tar pjäsen bakom. Ge schack med tornet.",
+        "p2": "Ge schack med löparen. Kungen flyttar, och du tar damen.",
+        "p3": "Du spelar svart. Ge schack med tornet. Sedan tar du damen.",
+        "p4": "Ge schack med damen. Sedan tar du tornet.",
+        "p5": "Du spelar svart. Ge schack med löparen. Sedan tar du tornet."
+      },
+      "l09": {
+        "title": "Träna att vinna pjäser",
+        "p1": "Ta det byte som vinner mest.",
+        "p2": "Gör en gaffel med bonden.",
+        "p3": "Du spelar svart. Hitta gaffeln med springaren.",
+        "p4": "Ge schack så att du kan ta damen. Hitta spettet.",
+        "p5": "Du spelar svart. Bind springaren mot damen.",
+        "p6": "Du spelar svart. Ta det som vinner mest."
+      }
     }
   },
   "stickers": {
