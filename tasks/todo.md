@@ -349,7 +349,8 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 
 ## Slice 2: Lessons (Stages 0–2)
 
-- [ ] **T24: Exercise schema and `validate:lessons`** (M, TDD)
+- [x] **T24: Exercise schema and `validate:lessons`** (M, TDD)
+  - Done: T25 imports `Exercise`, `Lesson`, `Stage`, `Goal`, `GOALS` from `src/content/types.ts`, the path `stages` from `src/content/stages.ts` (empty until T28), and `fixtureLesson` (one exercise per goal) from `src/content/fixtures.ts`. `validateStages(stages, {sv, en})` is in `scripts/validate-lessons.ts`. `acceptedMoves` are UCI strings, and `captureFree` and `mateIn1` also require every free capture or mating move to be accepted.
   - Types for `Exercise` (fen, goal, acceptedMoves, promptKey, optional highlights), `Lesson`, `Stage`. Goal types for Stages 0–2: `findMove`, `captureFree`, `escapeAttack`, `mateIn1`, `stalemateOrMate`. The script checks legal FEN, accepted moves legal, the goal truly achieved, i18n keys exist, unique ids.
   - Acceptance: the validator rejects each kind of bad fixture and accepts good ones. `npm run validate:lessons` runs in CI.
   - Verify: `npm test -- scripts` and `npm run validate:lessons`.
