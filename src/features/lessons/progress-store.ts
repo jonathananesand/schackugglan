@@ -20,7 +20,8 @@ export interface ProgressState {
   unsaved: boolean;
   /**
    * Reads the progress of a profile (or of nobody: empty). Does nothing if that is what is
-   * already loaded. Never rejects: if storage does not work, `done` is empty and `unsaved` is set.
+   * already loaded, unless the read failed: then it reads again, and keeps what was completed in
+   * the meantime. Never rejects: if storage does not work, `done` is empty and `unsaved` is set.
    */
   load: (profileId: number | null) => Promise<void>;
   /**
@@ -39,6 +40,8 @@ export interface ProgressDeps {
 export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}) {
   let db: Promise<IDBDatabase> | undefined;
   let loading: { profileId: number | null; promise: Promise<void> } | undefined;
+  /** The last read of the loaded profile failed, so the next `load` of it reads again. */
+  let readFailed = false;
   /** One open per page. A failed open is forgotten, so the next try really tries again. */
   const connect = () =>
     (db ??= open().catch((error: unknown) => {
@@ -54,22 +57,41 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
 
     load(profileId) {
       const { status, profileId: current } = get();
-      if (status !== 'idle' && current === profileId) return loading?.promise ?? Promise.resolve();
-      set({ status: 'loading', profileId, done: {}, unsaved: false });
+      const loaded = status !== 'idle' && current === profileId;
+      if (loaded && loading?.profileId === profileId) return loading.promise;
+      if (loaded && !readFailed) return Promise.resolve();
+      // A new read after a failed one keeps showing what is there; a read for someone else starts clean.
+      const retry = loaded;
+      if (!retry) set({ status: 'loading', profileId, done: {}, unsaved: false });
+      readFailed = false;
       const promise = (async () => {
         const done: Record<string, { stars: number }> = {};
-        let unsaved = false;
+        let failed = false;
         if (profileId !== null) {
           try {
             for (const record of await listProgress(await connect(), profileId)) {
               done[record.lessonId] = { stars: record.stars };
             }
           } catch {
-            unsaved = true;
+            failed = true;
           }
         }
         // Someone else was asked for in the meantime: this answer is too late.
-        if (get().profileId === profileId) set({ status: 'ready', done, unsaved });
+        if (get().profileId === profileId) {
+          // Lessons completed while the read was failing are only in memory: they stay, and are
+          // still not saved.
+          let unsaved = failed;
+          if (retry) {
+            for (const [lessonId, { stars }] of Object.entries(get().done)) {
+              if (stars > (done[lessonId]?.stars ?? 0)) {
+                done[lessonId] = { stars };
+                unsaved = true;
+              }
+            }
+          }
+          readFailed = failed;
+          set({ status: 'ready', done, unsaved });
+        }
         if (loading?.profileId === profileId) loading = undefined;
       })();
       loading = { profileId, promise };
@@ -79,17 +101,20 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
     async complete(profileId, lessonId, stars) {
       const now = get();
       if (now.status !== 'ready' || now.profileId !== profileId) await get().load(profileId);
-      set((state) => ({
-        done: {
-          ...state.done,
-          [lessonId]: { stars: Math.max(stars, state.done[lessonId]?.stars ?? 0) },
-        },
-      }));
+      // Another profile may have been loaded while this waited: its progress is not touched.
+      if (get().profileId === profileId) {
+        set((state) => ({
+          done: {
+            ...state.done,
+            [lessonId]: { stars: Math.max(stars, state.done[lessonId]?.stars ?? 0) },
+          },
+        }));
+      }
       if (profileId === null) return;
       try {
         await saveLessonProgress(await connect(), profileId, lessonId, stars);
       } catch {
-        set({ unsaved: true });
+        if (get().profileId === profileId) set({ unsaved: true });
       }
     },
   }));
@@ -103,6 +128,7 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
       );
       db = undefined;
       loading = undefined;
+      readFailed = false;
       store.setState(store.getInitialState(), true);
     },
   });

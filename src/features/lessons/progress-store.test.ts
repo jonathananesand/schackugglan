@@ -92,4 +92,80 @@ describe('the progress store', () => {
     expect(store.getState().done).toEqual({ a: { stars: 3 } });
     expect(store.getState().unsaved).toBe(true);
   });
+  describe('after a failed read', () => {
+    /** An `open` that fails while `broken` is set. */
+    function flaky() {
+      const state = { broken: true };
+      return {
+        state,
+        open: () => (state.broken ? Promise.reject(new StorageError('unavailable')) : open()),
+      };
+    }
+
+    it('reads again at the next load for the same profile, and then has what was saved', async () => {
+      const earlier = createProgressStore({ open });
+      await earlier.getState().complete(1, 'a', 2);
+      const { state, open: flakyOpen } = flaky();
+      const store = createProgressStore({ open: flakyOpen });
+      await store.getState().load(1);
+      expect(store.getState().unsaved).toBe(true);
+      expect(store.getState().done).toEqual({});
+
+      state.broken = false;
+      await store.getState().load(1);
+      expect(store.getState().status).toBe('ready');
+      expect(store.getState().done).toEqual({ a: { stars: 2 } });
+      expect(store.getState().unsaved).toBe(false);
+    });
+
+    it('keeps trying at each load while storage still fails', async () => {
+      const earlier = createProgressStore({ open });
+      await earlier.getState().complete(1, 'a', 2);
+      const { state, open: flakyOpen } = flaky();
+      const store = createProgressStore({ open: flakyOpen });
+      await store.getState().load(1);
+      await store.getState().load(1);
+      expect(store.getState().unsaved).toBe(true);
+      state.broken = false;
+      await store.getState().load(1);
+      expect(store.getState().done).toEqual({ a: { stars: 2 } });
+    });
+
+    it('keeps what was completed meanwhile, and still says it was not saved', async () => {
+      const earlier = createProgressStore({ open });
+      await earlier.getState().complete(1, 'a', 2);
+      const { state, open: flakyOpen } = flaky();
+      const store = createProgressStore({ open: flakyOpen });
+      await store.getState().load(1);
+      await store.getState().complete(1, 'b', 3);
+      state.broken = false;
+      await store.getState().load(1);
+      expect(store.getState().done).toEqual({ a: { stars: 2 }, b: { stars: 3 } });
+      expect(store.getState().unsaved).toBe(true);
+    });
+
+    it('does not read again after a read that worked', async () => {
+      const store = createProgressStore({ open });
+      await store.getState().load(1);
+      // Something else writes to the database; a second load of the same profile is not a new read.
+      const other = createProgressStore({ open });
+      await other.getState().complete(1, 'a', 2);
+      await store.getState().load(1);
+      expect(store.getState().done).toEqual({});
+    });
+  });
+
+  it('does not write a completed lesson into another profile that was loaded while it waited', async () => {
+    const store = createProgressStore({ open });
+    const completing = store.getState().complete(1, 'a', 3);
+    // Nobody has nothing to read, so this is ready before the read for profile 1 is back.
+    await store.getState().load(null);
+    await completing;
+    expect(store.getState().profileId).toBeNull();
+    expect(store.getState().done).toEqual({});
+    // It is still saved, for the profile that did it.
+    expect(await listProgress(await open(), 1)).toEqual([
+      expect.objectContaining({ lessonId: 'a', stars: 3 }),
+    ]);
+  });
 });
