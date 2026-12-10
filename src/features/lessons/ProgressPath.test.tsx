@@ -69,9 +69,9 @@ describe('ProgressPath', () => {
     expect(screen.getByRole('link', { name: 'Spela' })).toHaveAttribute('href', '/play/new');
   });
 
-  it('lists the lessons of the first stage as links, and shuts the stages after it', async () => {
+  it('lists the lessons of every stage as links from the start, with nothing shut', async () => {
     await playerWith('Astrid');
-    renderPath();
+    const { container } = renderPath();
     const first = (await screen.findByRole('heading', { name: 'Steg ett' })).closest('section')!;
     expect(within(first).getByRole('link', { name: /Lektion A/ })).toHaveAttribute(
       'href',
@@ -82,8 +82,11 @@ describe('ProgressPath', () => {
       '/lessons/l2',
     );
     const second = screen.getByRole('heading', { name: /Steg två/ }).closest('section')!;
-    expect(within(second).queryByRole('link')).not.toBeInTheDocument();
-    expect(within(second).getByText('Öppnas när du har klarat steget före.')).toBeVisible();
+    expect(within(second).getByRole('link', { name: /Lektion C/ })).toHaveAttribute(
+      'href',
+      '/lessons/l3',
+    );
+    expect(container).not.toHaveTextContent(/låst|öppnas när/i);
   });
 
   it('points at the next lesson to do', async () => {
@@ -104,15 +107,12 @@ describe('ProgressPath', () => {
     ).toHaveAccessibleName('2 av 3 stjärnor');
   });
 
-  it('opens the next stage when the stage before is done, and lets done lessons be played again', async () => {
+  it('lets done lessons be played again, and points at the next one in the next stage', async () => {
     await playerWith('Astrid', { l1: 1, l2: 3 });
     renderPath();
-    expect(await screen.findByRole('link', { name: /Lektion C/ })).toHaveAttribute(
-      'href',
-      '/lessons/l3',
-    );
+    const c = await screen.findByRole('link', { name: /Lektion C/ });
+    expect(within(c).getByText('Din tur')).toBeVisible();
     expect(screen.getByRole('link', { name: /Lektion A/ })).toHaveAttribute('href', '/lessons/l1');
-    expect(screen.queryByText('Öppnas när du har klarat steget före.')).not.toBeInTheDocument();
   });
 
   it('shows "Klar" for a lesson that was skipped without stars', async () => {
@@ -139,11 +139,11 @@ describe('ProgressPath', () => {
     expect(screen.getByRole('link', { name: 'Välj spelare' })).toHaveAttribute('href', '/profiles');
   });
 
-  it('never says failed, wrong or locked-out in the words of a test', async () => {
+  it('never says failed, wrong or locked in the words of a test', async () => {
     await playerWith('Astrid');
     const { container } = renderPath();
     await screen.findByRole('heading', { name: 'Steg ett' });
-    expect(container).not.toHaveTextContent(/misslyck|fel|failed|wrong/i);
+    expect(container).not.toHaveTextContent(/misslyck|fel|failed|wrong|låst|locked/i);
   });
 
   it('speaks English too', async () => {
@@ -152,6 +152,5 @@ describe('ProgressPath', () => {
     renderPath();
     const a = await screen.findByRole('link', { name: /Lektion A/ });
     expect(within(a).getByRole('img', { name: '3 of 3 stars' })).toBeVisible();
-    expect(screen.getByText('Opens when you have finished the step before.')).toBeVisible();
   });
 });

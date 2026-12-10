@@ -4,7 +4,6 @@ import { Link } from 'react-router';
 import { buttonClasses } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { cx } from '../../components/cx';
-import { Icon } from '../../components/Icon';
 import type { Stage } from '../../content/types';
 import { Frame } from '../profiles/Frame';
 import { useProfiles } from '../profiles/profiles-store';
@@ -41,8 +40,8 @@ function LessonRow({ status, next }: { status: LessonStatus; next: boolean }) {
 
 /**
  * `#/lessons`: the path. Each stage with its lessons and the stars the playing profile has earned.
- * A stage opens when the one before is done (see `unlock.ts`); a lesson that is open can always be
- * played again. Only the player's own stars are shown, never anyone else's.
+ * Every stage and lesson is open, so a child can explore what they like (see `unlock.ts`), and
+ * any lesson can be played again. Only the player's own stars are shown, never anyone else's.
  */
 export function ProgressPath({ stages = pathStages() }: { stages?: Stage[] }) {
   const { t } = useTranslation();
@@ -105,34 +104,21 @@ export function ProgressPath({ stages = pathStages() }: { stages?: Stage[] }) {
             </p>
           </Card>
         )}
-        {status.map(({ stage, unlocked, lessons }) => (
+        {status.map(({ stage, lessons }) => (
           <Card key={stage.id} className="p-4 sm:p-5">
             <section aria-labelledby={`stage-${stage.id}`} className="flex flex-col gap-3">
-              <h2
-                id={`stage-${stage.id}`}
-                className="flex items-center gap-2 text-2xl leading-tight text-ink"
-              >
-                {!unlocked && (
-                  <>
-                    <Icon name="las" className="size-6" />
-                    <span className="sr-only">{t('path.lockedLabel')}: </span>
-                  </>
-                )}
+              <h2 id={`stage-${stage.id}`} className="text-2xl leading-tight text-ink">
                 {t(stage.titleKey as 'common.close')}
               </h2>
-              {unlocked ? (
-                <ul className="flex flex-col gap-2">
-                  {lessons.map((lesson) => (
-                    <LessonRow
-                      key={lesson.lesson.id}
-                      status={lesson}
-                      next={lesson.lesson.id === next}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-base font-bold text-ink-muted">{t('path.locked')}</p>
-              )}
+              <ul className="flex flex-col gap-2">
+                {lessons.map((lesson) => (
+                  <LessonRow
+                    key={lesson.lesson.id}
+                    status={lesson}
+                    next={lesson.lesson.id === next}
+                  />
+                ))}
+              </ul>
             </section>
           </Card>
         ))}
