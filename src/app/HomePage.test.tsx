@@ -38,7 +38,7 @@ describe('HomePage (the hub)', () => {
   });
 
   it('shows Lektioner by default only where there is a path to open', () => {
-    // In the unit tests that is the fixture stage; the deployed site has none until stages are registered.
+    // Stage 1 is registered, so the path exists everywhere (the fixture stage only fills in while no stage is.)
     renderHub();
     expect(screen.queryByRole('link', { name: /Lektioner/ })).toHaveAttribute('href', '/lessons');
     expect(FEATURES.lessons).toBe(hasLessonPath());

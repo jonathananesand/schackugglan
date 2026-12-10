@@ -388,6 +388,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/content/stage0/*`, `sv.json`, `en.json`
 
 - [ ] **T29: Content: Stage 1, safe and unsafe pieces** (two batches of 4–5 lessons) (M each)
+  - Content written 2026-12-10 (both batches in one go): `stage1` with eight lessons (42 exercises) in `src/content/stage1/` (`take.ts` lessons 1-3, `safe.ts` 4-6, `pieces.ts` 7-8), registered in `stages.ts`, texts under `lessons.stage1.*` in `sv.json` and `en.json`. `validate:lessons`, unit tests and e2e pass, and all eight lessons were played through at 360x640. **Still open: the user's review of the Swedish text, and one kid completing the batch.** Lessons: 1 Ta en pjäs, 2 Ta en gratis pjäs, 3 Skyddade pjäser, 4 Rädda pjäsen, 5 Skydda pjäsen, 6 Ta eller flytta?, 7 Alla pjäser, 8 Allt tillsammans. Every answer set was checked with a script that lists all legal moves (free captures, or all moves after which nothing can be taken), 5 of 42 positions are Black to move (the board turns round). `e2e/progress.spec.ts` now plays lesson `stage1-01`, `e2e/hub.spec.ts` expects the Lektioner card everywhere; the fixture stage no longer shows (the fixture lesson is still reachable by id for `e2e/lesson.spec.ts`).
   - Attack, defend, take the undefended piece. About 5 exercises per lesson, short sentences.
   - Acceptance per batch: validator passes, user reviewed Swedish text, one kid completed the batch.
   - Depends on: T28
