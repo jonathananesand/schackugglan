@@ -237,6 +237,48 @@ describe('LessonRunner: hints', () => {
     expect(screen.getByRole('heading', { name: 'Nästan där!' })).toBeInTheDocument();
   });
 
+  /** Opens the three tiers of the hint, up to the move itself, and closes the hint again. */
+  async function showTheMoveAndClose(move: [string, string]) {
+    for (let i = 0; i < 3; i++) {
+      await userEvent.click(screen.getByRole('button', { name: /tips/i }));
+    }
+    await waitFor(() => expect(board.props!.marks).toEqual({ move }));
+    await userEvent.click(screen.getByRole('button', { name: 'Stäng' }));
+    expect(board.props!.marks).not.toEqual({ move });
+  }
+
+  it('does not count an exercise as solved at the first try when the move was shown and the hint closed', async () => {
+    setup({ ...lesson, exercises: [find!] });
+    await showTheMoveAndClose(['e2', 'e4']);
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Nästan där!' })).toBeInTheDocument();
+  });
+
+  it('counts the next exercise on its own after one where the move was shown', async () => {
+    setup({ ...fixtureLesson, exercises: [find!, capture!, escape!, mate!, find!] });
+    await showTheMoveAndClose(['e2', 'e4']);
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    for (const moves of [[CAPTURE_RIGHT], [ESCAPE_RIGHT], [['a1', 'a8']], [FIND_RIGHT]]) {
+      for (const [from, to] of moves) drag(from!, to!);
+      await userEvent.click(next());
+    }
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: 4, passed: true }));
+  });
+
+  it('counts the exercises again from the start when the lesson is done over', async () => {
+    setup({ ...lesson, exercises: [find!] });
+    await showTheMoveAndClose(['e2', 'e4']);
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    await userEvent.click(screen.getByRole('button', { name: 'Försök igen' }));
+    drag(...FIND_RIGHT);
+    await userEvent.click(next());
+    expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ correct: 1, passed: true }));
+  });
+
   it('gives no hint unless asked', () => {
     setup();
     expect(screen.getByTestId('owl-message')).toBeEmptyDOMElement();

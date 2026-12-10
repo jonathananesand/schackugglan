@@ -94,6 +94,9 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
   // Identifies the exercise (and the run) for the hints: a new one starts again from tier 1.
   const [hintKey, setHintKey] = useState(() => ({}));
   const nextButton = useRef<HTMLButtonElement>(null);
+  // Whether the move was shown (the last tier of the hint) for this exercise. Closing the hint does
+  // not take it back, so it is kept here and not read from the hint on the screen.
+  const answerShown = useRef(false);
 
   const finished = state.phase === 'finished';
   const exercise = finished ? null : currentExercise(state, lesson);
@@ -113,6 +116,10 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
     getEngine,
   });
   const { hint } = hints;
+  const moveShown = hint?.move !== undefined;
+  useEffect(() => {
+    if (moveShown) answerShown.current = true;
+  }, [moveShown]);
   const mood = moodForLesson({
     phase: state.phase,
     passed: finished && lessonResult(state).passed,
@@ -134,7 +141,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
   function answer(from: string, to: string, promotion?: PromotionPiece) {
     if (!exercise) return;
     const uci = from + to + (promotion ?? '');
-    const after = submitMove(state, lesson, uci, { answerShown: hint?.move !== undefined });
+    const after = submitMove(state, lesson, uci, { answerShown: answerShown.current });
     setState(after);
     if (after.phase === 'solved') {
       // The hint has done its work; the owl says "Bra gjort!" instead.
@@ -162,6 +169,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
     setState(after);
     setPlayed(null);
     setHintKey({});
+    answerShown.current = false;
     if (after.phase === 'finished') {
       const result = lessonResult(after);
       if (result.passed) onComplete?.({ lessonId: lesson.id, ...result });
@@ -172,6 +180,7 @@ export function LessonRunner({ lesson, onComplete, leaveTo = '/' }: LessonRunner
     setState(startLesson(lesson));
     setPlayed(null);
     setHintKey({});
+    answerShown.current = false;
   }
 
   if (finished) {
