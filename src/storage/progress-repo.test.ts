@@ -4,6 +4,7 @@ import { openDb } from './db';
 import { MIGRATIONS } from './migrations';
 import { createProfile, deleteProfile } from './profiles-repo';
 import { listProgress, saveLessonProgress } from './progress-repo';
+import { CURRENT_VERSION } from './schema';
 
 let factory: IDBFactory;
 let db: IDBDatabase;
@@ -107,7 +108,7 @@ describe('the upgrade from version 1', () => {
 
     const v2 = await openDb({ factory });
 
-    expect(v2.version).toBe(2);
+    expect(v2.version).toBe(CURRENT_VERSION);
     const read = v2.transaction(['profiles', 'settings', 'games'], 'readonly');
     const profiles = read.objectStore('profiles').getAll();
     const settings = read.objectStore('settings').getAll();

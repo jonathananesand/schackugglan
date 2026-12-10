@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import type { Lesson, Stage } from '../../content/types';
+import { earned } from './earned';
+import { isStickerId, STICKER_IDS, STICKERS, stageStickerId } from './sticker-ids';
+
+const lesson = (id: string): Lesson => ({ id, titleKey: `t.${id}`, exercises: [] });
+const stage = (id: string, ...lessons: string[]): Stage => ({
+  id,
+  titleKey: `t.${id}`,
+  lessons: lessons.map(lesson),
+});
+
+describe('the list of stickers', () => {
+  it('has a sticker for each of the seven stages and the four specials', () => {
+    expect([...STICKER_IDS]).toEqual([
+      'stage-stage1',
+      'stage-stage2',
+      'stage-stage3',
+      'stage-stage4',
+      'stage-stage5',
+      'stage-stage6',
+      'stage-stage7',
+      'first-lesson',
+      'first-three-stars',
+      'first-game',
+      'all-stars-stage',
+    ]);
+  });
+
+  it('says which are for a stage and which are special', () => {
+    expect(STICKERS.filter((s) => s.kind === 'stage')).toHaveLength(7);
+    expect(STICKERS.filter((s) => s.kind === 'special')).toHaveLength(4);
+    expect(STICKERS.find((s) => s.id === 'stage-stage3')).toEqual({
+      id: 'stage-stage3',
+      kind: 'stage',
+      stageId: 'stage3',
+    });
+  });
+
+  it('names the stage sticker of a stage, and knows its own ids', () => {
+    expect(stageStickerId('stage3')).toBe('stage-stage3');
+    expect(isStickerId('first-game')).toBe(true);
+    expect(isStickerId('stage-stage8')).toBe(false);
+    expect(isStickerId('toString')).toBe(false);
+  });
+});
+
+describe('earned', () => {
+  const stages = [stage('stage1', 'a', 'b'), stage('stage2', 'c')];
+
+  it('is nothing when nothing is done', () => {
+    expect(earned(stages, {})).toEqual([]);
+  });
+
+  it('gives "first-lesson" for the first lesson done', () => {
+    expect(earned(stages, { a: { stars: 1 } })).toEqual(['first-lesson']);
+  });
+
+  it('gives "first-three-stars" for a lesson with three stars', () => {
+    expect(earned(stages, { a: { stars: 3 } })).toEqual(['first-lesson', 'first-three-stars']);
+  });
+
+  it('gives the stage sticker when every lesson of the stage is done, with any stars', () => {
+    expect(earned(stages, { a: { stars: 1 }, b: { stars: 2 } })).toEqual([
+      'stage-stage1',
+      'first-lesson',
+    ]);
+  });
+
+  it('gives no stage sticker while a lesson of the stage is missing', () => {
+    expect(earned(stages, { b: { stars: 3 } })).not.toContain('stage-stage1');
+  });
+
+  it('gives "all-stars-stage" when every lesson of one stage has three stars', () => {
+    expect(earned(stages, { c: { stars: 3 } })).toEqual([
+      'stage-stage2',
+      'first-lesson',
+      'first-three-stars',
+      'all-stars-stage',
+    ]);
+    expect(earned(stages, { a: { stars: 3 }, b: { stars: 2 } })).not.toContain('all-stars-stage');
+  });
+
+  it('gives "first-game" only when a game was finished, whatever the result', () => {
+    expect(earned(stages, {})).not.toContain('first-game');
+    expect(earned(stages, {}, { finishedGame: false })).not.toContain('first-game');
+    expect(earned(stages, {}, { finishedGame: true })).toEqual(['first-game']);
+  });
+
+  it('gives nothing for a stage with no lessons yet, however much else is done', () => {
+    const withEmpty = [stage('stage1'), stage('stage3', 'x')];
+    expect(earned(withEmpty, { x: { stars: 3 } })).toEqual([
+      'stage-stage3',
+      'first-lesson',
+      'first-three-stars',
+      'all-stars-stage',
+    ]);
+    expect(earned([stage('stage1')], {})).toEqual([]);
+  });
+
+  it('ignores a lesson that is no longer on the path', () => {
+    expect(earned(stages, { gone: { stars: 3 } })).toEqual([]);
+    // Another lesson is done, so the stage is not, even though a record for a removed one exists.
+    expect(earned(stages, { a: { stars: 3 }, gone: { stars: 3 } })).not.toContain('stage-stage1');
+  });
+
+  it('does not count a lesson that the placement check skipped as one the child played', () => {
+    expect(earned(stages, { a: { stars: 0 } })).toEqual([]);
+    // Skipped lessons still make a stage done, as they do on the path.
+    expect(earned(stages, { c: { stars: 0 } })).toEqual(['stage-stage2']);
+  });
+
+  it('has no sticker for a stage it has no art for (such as the fixture stage)', () => {
+    expect(earned([stage('fixture-stage', 'f')], { f: { stars: 3 } })).toEqual([
+      'first-lesson',
+      'first-three-stars',
+      'all-stars-stage',
+    ]);
+  });
+
+  it('does not mistake an inherited name for a done lesson', () => {
+    expect(earned([stage('stage1', 'toString')], {})).toEqual([]);
+  });
+});
