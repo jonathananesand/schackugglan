@@ -4,17 +4,9 @@
 
 # Schackugglan
 
-A free, open-source chess coach for kids, in Swedish and English. It runs in the browser with no backend, no accounts and no tracking.
+A free, open-source chess coach for kids, in Swedish and English: play against the computer, work through short lessons and collect stars and stickers. It runs in the browser with no backend, no accounts and no tracking.
 
-Live site: https://jonathananesand.github.io/schackugglan/
-
-## Features
-
-- **Play** a friendly game against Stockfish at five animal levels (Mus, Kanin, Räv, Björn, Lejon), tap or drag, with free takebacks.
-- **Ugglan hjälper mig** (optional): the owl can give hints in three steps, from a question to the actual move, and speaks up only for big things.
-- **Lessons** in short Swedish exercises, from safe and unsafe pieces to forks, pins, mate in two and passed pawns. Every lesson is open from the start, and the kids earn stars.
-- **Stickers** for finished stages, for beating the animals, and a few specials.
-- One profile per kid. Progress is kept on the device.
+**Try it:** https://jonathananesand.github.io/schackugglan/
 
 ## About this project
 
