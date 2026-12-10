@@ -15,13 +15,13 @@ for (const { name, width, height } of sizes) {
       await page.goto('#/');
     });
 
-    test('shows the owl, the name and the cards that are ready (Spela, Lektioner and Klistermärken)', async ({
+    test('shows the owl, the name and the cards that are ready (Spela, Lektioner, Klistermärken and Inställningar)', async ({
       page,
     }) => {
       await expect(page.getByRole('heading', { name: 'Schackugglan', level: 1 })).toBeVisible();
       await expect(page.getByText('Lär dig schack med ugglan')).toBeVisible();
       await expect(page.getByTestId('owl')).toBeVisible();
-      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(3);
+      await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
       await expect(page.getByText('Lektioner')).toHaveCount(1);
       await expect(page.getByText('Pussel')).toHaveCount(0);
       expect(

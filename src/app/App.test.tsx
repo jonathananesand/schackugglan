@@ -28,6 +28,14 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Language: English' })).toBeInTheDocument();
   });
 
+  it('has a settings screen at /settings, with its own language choice', async () => {
+    renderAt('/settings');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Inställningar' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Språk: Svenska' }));
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'English' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  });
+
   it('shows a friendly page for unknown routes, with a way home', () => {
     renderAt('/finns-inte');
     expect(screen.getByRole('heading', { name: 'Hittar inte sidan' })).toBeInTheDocument();

@@ -5,7 +5,7 @@ import { MIGRATIONS } from './migrations';
 import { createProfile, deleteProfile } from './profiles-repo';
 import { listProgress, saveLessonProgress } from './progress-repo';
 import { CURRENT_VERSION } from './schema';
-import { awardStickers, listStickers } from './stickers-repo';
+import { awardStickers, deleteStickersFor, listStickers } from './stickers-repo';
 
 let factory: IDBFactory;
 let db: IDBDatabase;
@@ -19,6 +19,21 @@ afterEach(() => {
 });
 
 describe('stickers', () => {
+  it("deleteStickersFor clears one profile's stickers and leaves the others alone", async () => {
+    await awardStickers(db, 1, ['first-lesson', 'stage-stage1']);
+    await awardStickers(db, 2, ['first-game']);
+    await deleteStickersFor(db, 1);
+    expect(await listStickers(db, 1)).toEqual([]);
+    expect((await listStickers(db, 2)).map((s) => s.stickerId)).toEqual(['first-game']);
+  });
+
+  it('deleteStickersFor does nothing for a profile with none, and they can be earned again after', async () => {
+    await deleteStickersFor(db, 1);
+    await awardStickers(db, 1, ['first-lesson']);
+    await deleteStickersFor(db, 1);
+    expect(await awardStickers(db, 1, ['first-lesson'])).toHaveLength(1);
+  });
+
   it('starts empty', async () => {
     expect(await listStickers(db, 1)).toEqual([]);
   });

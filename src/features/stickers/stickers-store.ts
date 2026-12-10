@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { openDb } from '../../storage/db';
-import { awardStickers, listStickers } from '../../storage/stickers-repo';
+import { awardStickers, deleteStickersFor, listStickers } from '../../storage/stickers-repo';
 import { isStickerId, STICKER_IDS, type StickerId } from './sticker-ids';
 
 /**
@@ -31,6 +31,11 @@ export interface StickersState {
    * and nothing is ever taken back. Never rejects. For nobody it is only kept in memory.
    */
   award: (profileId: number | null, stickerIds: readonly string[]) => Promise<StickerId[]>;
+  /**
+   * Takes back every sticker a profile has earned, in storage and on screen. Answers whether it
+   * worked; if not, nothing changed. Never rejects. Another profile that is loaded is untouched.
+   */
+  clear: (profileId: number) => Promise<boolean>;
 }
 
 export interface StickersDeps {
@@ -124,6 +129,20 @@ export function createStickersStore({ open = () => openDb() }: StickersDeps = {}
         if (get().profileId === profileId) set({ unsaved: true });
         return fresh ?? [];
       }
+    },
+
+    async clear(profileId) {
+      try {
+        await deleteStickersFor(await connect(), profileId);
+      } catch {
+        return false;
+      }
+      if (get().profileId === profileId) {
+        // Nothing is left to save, and what is shown is now the truth.
+        readFailed = false;
+        set({ owned: [], unsaved: false });
+      }
+      return true;
     },
   }));
 
