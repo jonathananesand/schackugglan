@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openDb } from './db';
 import { MIGRATIONS } from './migrations';
 import { createProfile, deleteProfile } from './profiles-repo';
-import { listProgress, saveLessonProgress } from './progress-repo';
+import { deleteProgressFor, listProgress, saveLessonProgress } from './progress-repo';
 import { CURRENT_VERSION } from './schema';
 
 let factory: IDBFactory;
@@ -18,6 +18,25 @@ afterEach(() => {
 });
 
 describe('progress', () => {
+  it("deleteProgressFor clears one profile's lessons and leaves the others alone", async () => {
+    await saveLessonProgress(db, 1, 'a', 3);
+    await saveLessonProgress(db, 1, 'b', 1);
+    const other = await saveLessonProgress(db, 2, 'a', 2);
+    await deleteProgressFor(db, 1);
+    expect(await listProgress(db, 1)).toEqual([]);
+    expect(await listProgress(db, 2)).toEqual([other]);
+  });
+
+  it('deleteProgressFor does nothing for a profile with no progress, and the profile itself stays', async () => {
+    const astrid = await createProfile(db, { name: 'Astrid', animal: 'fox' });
+    await saveLessonProgress(db, 2, 'a', 2);
+    await deleteProgressFor(db, astrid.id);
+    expect(await listProgress(db, 2)).toHaveLength(1);
+    const read = db.transaction('profiles', 'readonly').objectStore('profiles').get(astrid.id);
+    await new Promise((resolve) => (read.onsuccess = resolve));
+    expect(read.result).toEqual(astrid);
+  });
+
   it('starts empty', async () => {
     expect(await listProgress(db, 1)).toEqual([]);
   });

@@ -686,5 +686,35 @@
       "see": "Visa klistermärkena",
       "new": "Nytt klistermärke!"
     }
+  },
+  "settings": {
+    "title": "Inställningar",
+    "loading": "Hämtar inställningarna",
+    "hub": {
+      "title": "Inställningar",
+      "line": "Språk och stjärnor"
+    },
+    "language": {
+      "title": "Språk",
+      "body": "Välj vilket språk Schackugglan pratar."
+    },
+    "reset": {
+      "title": "Börja om med stjärnorna",
+      "body": "{{name}} får börja om från början. Alla stjärnor och klistermärken för {{name}} tas bort. Andra spelare behåller sina.",
+      "action": "Börja om med stjärnorna",
+      "confirm": {
+        "title": "Börja om med stjärnorna?",
+        "body": "Alla stjärnor och klistermärken för {{name}} tas bort från den här enheten. Det går inte att ångra. Andra spelare behåller sina.",
+        "yes": "Börja om",
+        "no": "Behåll",
+        "error": "Det gick inte att börja om. Försök igen."
+      },
+      "done": "Klart! {{name}} har inga stjärnor eller klistermärken nu.",
+      "noProfile": {
+        "body": "Välj vem som spelar, så kan du börja om med stjärnorna.",
+        "action": "Välj spelare"
+      },
+      "unavailable": "Här sparas ingenting, så det finns inga stjärnor att ta bort."
+    }
   }
 }

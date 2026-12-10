@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from './cx';
 import { HOLD_MS, useHold } from './useHold';
@@ -19,12 +19,15 @@ export function HoldButton({
   onComplete,
   durationMs = HOLD_MS,
   className,
+  ref,
 }: {
   /** What the button does, as a short name ("Ta bort Astrid"). */
   children: ReactNode;
   onComplete: () => void;
   durationMs?: number;
   className?: string;
+  /** For giving focus back to the button after a question that it opened. */
+  ref?: Ref<HTMLButtonElement>;
 }) {
   const { t } = useTranslation();
   const { holding, secondsLeft, totalSeconds, start, cancel } = useHold({ onComplete, durationMs });
@@ -32,6 +35,7 @@ export function HoldButton({
 
   return (
     <button
+      ref={ref}
       type="button"
       onPointerDown={(event) => {
         if (event.button === 0) start();

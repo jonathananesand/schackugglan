@@ -10,6 +10,16 @@ export function listProgress(db: IDBDatabase, profileId: number): Promise<Progre
   );
 }
 
+/** Clears every lesson this profile has completed, and nobody else's. The profile itself stays. */
+export function deleteProgressFor(db: IDBDatabase, profileId: number): Promise<void> {
+  return transact(db, progress, 'readwrite', async (tx) => {
+    const store = tx.objectStore(progress);
+    for (const key of await promisify(store.index('profileId').getAllKeys(profileId))) {
+      store.delete(key);
+    }
+  });
+}
+
 /**
  * Records that a profile completed a lesson with this many stars (0 for done without stars, which
  * is what the placement check writes for a lesson it skips). Doing a lesson again keeps the best

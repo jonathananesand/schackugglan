@@ -168,4 +168,50 @@ describe('the stickers store', () => {
       expect.objectContaining({ stickerId: 'first-lesson' }),
     ]);
   });
+
+  describe('clearing a profile', () => {
+    it('empties the loaded profile at once and in storage, and leaves the other profile alone', async () => {
+      const store = createStickersStore({ open });
+      await store.getState().award(2, ['first-game']);
+      await store.getState().award(1, ['first-lesson', 'stage-stage1']);
+
+      expect(await store.getState().clear(1)).toBe(true);
+
+      expect(store.getState().owned).toEqual([]);
+      expect(store.getState().profileId).toBe(1);
+      expect(store.getState().status).toBe('ready');
+      expect(await listStickers(await open(), 1)).toEqual([]);
+      const reread = createStickersStore({ open });
+      await reread.getState().load(2);
+      expect(reread.getState().owned).toEqual(['first-game']);
+    });
+
+    it('does not touch what is shown for another profile', async () => {
+      const store = createStickersStore({ open });
+      await store.getState().award(1, ['first-lesson']);
+      await store.getState().award(2, ['first-game']);
+      await store.getState().load(2);
+      expect(await store.getState().clear(1)).toBe(true);
+      expect(store.getState().owned).toEqual(['first-game']);
+    });
+
+    it('lets the profile earn the same sticker again, as new', async () => {
+      const store = createStickersStore({ open });
+      await store.getState().award(1, ['first-lesson']);
+      await store.getState().clear(1);
+      expect(await store.getState().award(1, ['first-lesson'])).toEqual(['first-lesson']);
+    });
+
+    it('says no and changes nothing when storage fails', async () => {
+      const earlier = createStickersStore({ open });
+      await earlier.getState().award(1, ['first-lesson']);
+      const store = createStickersStore({
+        open: () => Promise.reject(new StorageError('unavailable')),
+      });
+      await store.getState().award(1, ['first-game']);
+      expect(await store.getState().clear(1)).toBe(false);
+      expect(store.getState().owned).toEqual(['first-game']);
+      expect(await listStickers(await open(), 1)).toHaveLength(1);
+    });
+  });
 });

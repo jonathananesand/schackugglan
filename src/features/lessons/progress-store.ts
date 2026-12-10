@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { openDb } from '../../storage/db';
-import { listProgress, saveLessonProgress } from '../../storage/progress-repo';
+import { deleteProgressFor, listProgress, saveLessonProgress } from '../../storage/progress-repo';
 import type { DoneLessons } from './unlock';
 
 /**
@@ -30,6 +30,11 @@ export interface ProgressState {
    * is only kept in memory.
    */
   complete: (profileId: number | null, lessonId: string, stars: number) => Promise<void>;
+  /**
+   * Takes back everything a profile has completed, in storage and on screen. Answers whether it
+   * worked; if not, nothing changed. Never rejects. Another profile that is loaded is untouched.
+   */
+  clear: (profileId: number) => Promise<boolean>;
 }
 
 export interface ProgressDeps {
@@ -116,6 +121,20 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
       } catch {
         if (get().profileId === profileId) set({ unsaved: true });
       }
+    },
+
+    async clear(profileId) {
+      try {
+        await deleteProgressFor(await connect(), profileId);
+      } catch {
+        return false;
+      }
+      if (get().profileId === profileId) {
+        // Nothing is left to save, and what is shown is now the truth.
+        readFailed = false;
+        set({ done: {}, unsaved: false });
+      }
+      return true;
     },
   }));
 
