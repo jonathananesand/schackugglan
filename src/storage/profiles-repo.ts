@@ -49,13 +49,15 @@ export function updateProfile(
 export function deleteProfile(db: IDBDatabase, id: number): Promise<void> {
   return transact(
     db,
-    [profiles, STORES.games, STORES.progress, STORES.settings],
+    [profiles, STORES.games, STORES.progress, STORES.stickers, STORES.settings],
     'readwrite',
     async (tx) => {
       tx.objectStore(profiles).delete(id);
-      const progress = tx.objectStore(STORES.progress);
-      for (const key of await promisify(progress.index('profileId').getAllKeys(id))) {
-        progress.delete(key);
+      for (const name of [STORES.progress, STORES.stickers]) {
+        const store = tx.objectStore(name);
+        for (const key of await promisify(store.index('profileId').getAllKeys(id))) {
+          store.delete(key);
+        }
       }
       // A few records at most, so reading the keys is simpler than a key range.
       const prefix = profileSettingPrefix(id);
