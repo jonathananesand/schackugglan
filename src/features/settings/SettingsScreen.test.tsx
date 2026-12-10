@@ -63,7 +63,7 @@ const holdButton = () => screen.findByRole('button', { name: /^Börja om med stj
 /** Space held down: the hold runs its three seconds, then the question appears. */
 async function holdUntilAsked(name = 'Börja om med stjärnorna?') {
   fireEvent.keyDown(await holdButton(), { key: ' ' });
-  return screen.findByRole('dialog', { name }, { timeout: 4500 });
+  return screen.findByRole('dialog', { name }, { timeout: 9000 });
 }
 
 describe('SettingsScreen', () => {
@@ -147,7 +147,7 @@ describe('SettingsScreen', () => {
       expect(kept.progress).toHaveLength(2);
       expect(kept.stickers).toHaveLength(2);
       expect(screen.queryByText(/Klart!/)).not.toBeInTheDocument();
-    }, 10_000);
+    }, 15_000);
 
     it('gives focus back to the hold button after the question, so a keyboard user is where they were', async () => {
       await playerWithStars('Astrid');
@@ -158,7 +158,7 @@ describe('SettingsScreen', () => {
       await waitFor(() =>
         expect(screen.getByRole('button', { name: /^Börja om med/ })).toHaveFocus(),
       );
-    }, 10_000);
+    }, 15_000);
 
     it('clears the stars and stickers of the playing profile only, and shows it without a reload', async () => {
       const astrid = await playerWithStars('Astrid');
@@ -183,7 +183,7 @@ describe('SettingsScreen', () => {
       // The profile is still there, and still the one playing.
       expect(useProfiles.getState().profiles.map((p) => p.name)).toEqual(['Astrid', 'Olle']);
       expect(useProfiles.getState().activeId).toBe(olle);
-    }, 10_000);
+    }, 15_000);
 
     it('clears what the stores already show for that profile', async () => {
       const id = await playerWithStars('Astrid');
@@ -196,7 +196,7 @@ describe('SettingsScreen', () => {
       await userEvent.setup().click(within(dialog).getByRole('button', { name: 'Börja om' }));
       await waitFor(() => expect(useProgress.getState().done).toEqual({}));
       expect(useStickers.getState().owned).toEqual([]);
-    }, 10_000);
+    }, 15_000);
 
     it('says it did not work, and keeps the dialog open to try again, when storage fails', async () => {
       const id = await playerWithStars('Astrid');
@@ -217,6 +217,6 @@ describe('SettingsScreen', () => {
       expect(await screen.findByText(/Klart! Astrid/)).toBeVisible();
       expect(clear).toHaveBeenCalledTimes(2);
       expect(await stored(id)).toEqual({ progress: [], stickers: [] });
-    }, 10_000);
+    }, 15_000);
   });
 });

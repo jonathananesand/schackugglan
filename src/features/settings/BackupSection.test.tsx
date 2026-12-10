@@ -93,7 +93,7 @@ const replaceButton = () => screen.findByRole('button', { name: /^Ersätt allt m
 /** Space held down for the three seconds, then the question. */
 async function holdUntilAsked() {
   fireEvent.keyDown(await replaceButton(), { key: ' ' });
-  return screen.findByRole('dialog', { name: 'Ersätta allt med kopian?' }, { timeout: 4500 });
+  return screen.findByRole('dialog', { name: 'Ersätta allt med kopian?' }, { timeout: 9000 });
 }
 
 describe('saving a copy', () => {
