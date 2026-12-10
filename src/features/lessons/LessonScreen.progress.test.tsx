@@ -7,6 +7,7 @@ import { openDb } from '../../storage/db';
 import { listProgress } from '../../storage/progress-repo';
 import { stages } from '../../content/stages';
 import { listStickers } from '../../storage/stickers-repo';
+import * as award from '../stickers/award';
 import { useProfiles } from '../profiles/profiles-store';
 import { useStickers } from '../stickers/stickers-store';
 import { LessonScreen } from './LessonScreen';
@@ -138,10 +139,18 @@ describe('LessonScreen and progress', () => {
         runnerProps!.onComplete!({ ...finished(5, 5), lessonId: first });
       });
       await waitFor(() => expect(runnerProps?.earnedStickers).toHaveLength(2), SLOW);
+      const awarding = vi.spyOn(award, 'awardEarned');
       await act(async () => {
         runnerProps!.onComplete!({ ...finished(5, 5), lessonId: first });
       });
-      await waitFor(() => expect(runnerProps?.earnedStickers).toEqual([]), SLOW);
+      // The screen shows [] while it saves, so that alone does not say it is done: wait for the
+      // award itself. Left running, it would reach into the next test's stores.
+      await waitFor(() => expect(awarding).toHaveBeenCalledTimes(1), SLOW);
+      await act(async () => {
+        await awarding.mock.results[0]!.value;
+      });
+      expect(runnerProps?.earnedStickers).toEqual([]);
+      awarding.mockRestore();
     });
 
     it('keeps them for this visit when nobody has been chosen', async () => {
