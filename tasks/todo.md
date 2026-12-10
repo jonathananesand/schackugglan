@@ -357,7 +357,8 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T17, T2
   - Files: `src/content/types.ts`, `scripts/validate-lessons.ts`, tests, CI workflow
 
-- [ ] **T25: Lesson runner** (M)
+- [x] **T25: Lesson runner** (M)
+  - Done: T26 imports `LessonRunner` (props `lesson`, `onComplete(completion: {lessonId, correct, total, passed})` called once, and only, when about 80% were solved at the first try, and `leaveTo`) and `findLesson(id)` from `src/features/lessons/`, and the route is `#/lessons/:id` (`LessonScreen`). T27 wires moods in `LessonRunner.tsx` (one constant, `LESSON_MOOD`, is neutral for now) on the pure `LessonState` phases in `lesson-state.ts` (`asking`, `retry`, `solved`, `finished`). The fixture lesson is only reachable in the dev server and the e2e build, not in the deployed site.
   - Runs a lesson's exercises on the board: prompt, accepted-move check, unlimited retries with "försök igen" (no red, no "failed" state), optional hint (reuses T18), completion at about 80% correct, simple short sentences.
   - Acceptance: with a three-exercise fixture lesson, correct/incorrect/retry flows work, completion rule is unit tested, and a wrong move is never labelled "wrong".
   - Verify: unit tests plus Playwright.

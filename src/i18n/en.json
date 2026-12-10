@@ -295,5 +295,27 @@
       "withFriend": "Play with a friend"
     },
     "takeBack": "Undo"
+  },
+  "lessons": {
+    "progress": "Exercise {{current}} of {{total}}",
+    "tryAgain": "Try again!",
+    "solved": "Well done!",
+    "next": "Next",
+    "finish": "Done",
+    "done": {
+      "title": "Great job!",
+      "body": "You got {{correct}} of {{total}} at the first try.",
+      "leave": "Finish",
+      "again": "Do the lesson again"
+    },
+    "almost": {
+      "title": "Almost there!",
+      "body": "Let's do the lesson once more. Then it will stick!",
+      "again": "Try again"
+    },
+    "missing": {
+      "title": "That lesson does not exist",
+      "back": "Back"
+    }
   }
 }

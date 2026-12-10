@@ -14,6 +14,21 @@ export function isPromotion(fen: string, from: Square, to: Square): boolean {
     .some((move) => move.to === to && move.promotion !== undefined);
 }
 
+/** The position after the move `uci` (`e2e4`, or `e7e8q` for a promotion), or null if it is not legal there. */
+export function fenAfter(fen: string, uci: string): string | null {
+  const game = new Chess(fen);
+  try {
+    game.move({
+      from: uci.slice(0, 2),
+      to: uci.slice(2, 4),
+      ...(uci.length > 4 && { promotion: uci.slice(4) }),
+    });
+  } catch {
+    return null;
+  }
+  return game.fen();
+}
+
 export interface PositionInfo {
   turn: 'white' | 'black';
   inCheck: boolean;

@@ -295,5 +295,27 @@
       "withFriend": "Spela med en kompis"
     },
     "takeBack": "Ångra"
+  },
+  "lessons": {
+    "progress": "Uppgift {{current}} av {{total}}",
+    "tryAgain": "Försök igen!",
+    "solved": "Bra gjort!",
+    "next": "Nästa",
+    "finish": "Klar",
+    "done": {
+      "title": "Bra jobbat!",
+      "body": "Du klarade {{correct}} av {{total}} på första försöket.",
+      "leave": "Klart",
+      "again": "Gör om lektionen"
+    },
+    "almost": {
+      "title": "Nästan där!",
+      "body": "Vi tar lektionen en gång till. Då sitter det!",
+      "again": "Försök igen"
+    },
+    "missing": {
+      "title": "Den lektionen finns inte",
+      "back": "Tillbaka"
+    }
   }
 }
