@@ -224,6 +224,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
 ## Slice 1e: Game lifecycle
 
 - [ ] **T15: Autosave, resume and finished games** (M)
+  - **Status 2026-12-10: not built.** Nothing writes the `games` store, so closing the tab loses a game in progress. When this is built, the backup (`src/features/settings/backup-repo.ts`, T42) must start saving finished games: its format number goes to 2, and the importer today refuses a file with games in it.
   - Persist the unfinished game (FEN/PGN, colour, level, undo history) after every move, per profile. Resume prompt on start. Keep a short list (last 20) of finished games with result.
   - Acceptance: reload mid-game resumes the same position for the same profile and not for the other. Finished games listed. Storage failure does not break play.
   - Verify: Playwright (play, reload, resume; switch profile).
@@ -232,6 +233,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/storage/games-repo.ts`, `src/features/play/game-store.ts`, `ResumeDialog.tsx`, `SavedGames.tsx`, `e2e/resume.spec.ts`
 
 - [ ] **T16: Resign, draw offer, new game and free takebacks** (M)
+  - **Status 2026-12-10: partly built.** Free takebacks work. Resign, draw offer, the new-game flow and stored results do not exist.
   - Buttons with confirm dialogs. Takeback undoes the last move pair (or last move if the engine has not replied). Draw offer uses the rule in plan Open Question 1. Results stored.
   - Acceptance: takeback is always available, unlimited, and works after a resume. Resign ends the game without negative wording. Draw offer behaves per the rule.
   - Verify: unit tests for the takeback logic, Playwright for the flows.
@@ -327,6 +329,7 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Files: `src/features/parent/*`, `src/features/profiles/ParentGate.tsx`, tests
 
 - [ ] **T22: Sounds and install guides** (S)
+  - **Updated 2026-12-10:** there is no Parent area or parent gate (see T10, T41). The install guide and the Android install button go on the settings screen, `#/settings`.
   - CC0 move, capture and check sounds with a mute toggle (per profile). Parent area: Android "Installera" button (`beforeinstallprompt`) and an iPad "Lägg till på hemskärmen" guide with the eviction warning.
   - Acceptance: sounds default on and mute persists. Install guide is shown on iPad user agents. Sound sources and licenses listed in `docs/credits.md`.
   - Verify: unit tests for the settings, manual on devices.
@@ -381,8 +384,8 @@ Brief: `docs/design/HANDOFF.md`. Deviations and reasons: `docs/decisions/0003-br
   - Depends on: T25, D6
   - Files: `src/features/lessons/*`, `src/features/play/owl-mood.ts`, `sv.json`
 
-- [ ] **T28: Content: Stage 0 and placement check** (M)
-  - 2–3 warm-up lessons (board, moves, capture) and a placement check that can skip to Stage 1 or 2. User reviews Swedish text. **Since 2026-12-10 nothing is locked, so the placement check is optional: it would only mark lessons as done and move "Din tur"; decide with the user whether it is still wanted.**
+- [ ] **T28: Content: Stage 0 warm-up lessons** (M)
+  - 2–3 warm-up lessons (board, moves, capture). User reviews Swedish text. **Updated 2026-12-10: the placement check is dropped, because nothing is locked.** Not built yet: the path starts at Stage 1, and the Stage 0 sticker (`stage-stage0`, "Uppvärmning") cannot be earned until these lessons exist. Stage 1 lesson 1 assumes a child already knows how the pieces move.
   - Acceptance: `validate:lessons` passes. A 6-year-old can follow the first lesson (playtest).
   - Verify: validator, playtest.
   - Depends on: T26
@@ -513,7 +516,15 @@ Decisions (the user, 2026-12-10): **no parent gate** (T10 is replaced by T41, a 
 
 ---
 
+## Next (agreed 2026-12-10)
+
+1. The kids play what exists (Stages 1 to 6, stickers, settings), and we note what they trip over. This decides the order below.
+2. T15 and T16: autosave and resume, then resign, draw offer and the new-game flow.
+3. T21 and T22: offline use (PWA), then sounds and the install guide on the settings screen.
+4. T23: the accessibility and responsive pass (a screen-reader user cannot get past the 3 second hold).
+5. T28: the Stage 0 warm-up lessons, earlier if the 6-year-old struggles with lesson 1 of Stage 1.
+6. Human checks still open: the Swedish text of Stages 3 to 6 and the backup screens, the sticker art and names, one kid per lesson batch, and the real-device checks (iPad and Android).
+
 ## Later (not yet broken down)
 
 - **Guided whole games** (end of Stage 6): a new lesson type that starts a game from a position with the owl beside the board. Plan it after the kids have used Stages 3–6.
-- T22 install guides and the rest of Slice 1g (T21, T23) are still open and are not part of Slices 3 and 4.
