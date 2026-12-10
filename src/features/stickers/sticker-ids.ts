@@ -30,14 +30,21 @@ export const SPECIAL_STICKER_IDS = [
 ] as const;
 export type SpecialStickerId = (typeof SPECIAL_STICKER_IDS)[number];
 
+/** The five computer opponents (Mus, Kanin, Räv, Björn, Lejon), weakest first. */
+export const STICKER_LEVELS = [1, 2, 3, 4, 5] as const;
+export type StickerLevel = (typeof STICKER_LEVELS)[number];
+
 export type StageStickerId = `stage-${StickerStageId}`;
-export type StickerId = StageStickerId | SpecialStickerId;
+/** A win against one level of the computer. */
+export type LevelStickerId = `beat-level-${StickerLevel}`;
+export type StickerId = StageStickerId | SpecialStickerId | LevelStickerId;
 
 export type Sticker =
   | { id: StageStickerId; kind: 'stage'; stageId: StickerStageId }
-  | { id: SpecialStickerId; kind: 'special' };
+  | { id: SpecialStickerId; kind: 'special' }
+  | { id: LevelStickerId; kind: 'level'; level: StickerLevel };
 
-/** All stickers, in the order of the book: the stages first, then the specials. */
+/** All stickers, in the order of the book: the stages, then the specials, then the animals. */
 export const STICKERS: readonly Sticker[] = [
   ...STICKER_STAGE_IDS.map((stageId): Sticker => ({
     id: `stage-${stageId}`,
@@ -45,6 +52,7 @@ export const STICKERS: readonly Sticker[] = [
     stageId,
   })),
   ...SPECIAL_STICKER_IDS.map((id): Sticker => ({ id, kind: 'special' })),
+  ...STICKER_LEVELS.map((level): Sticker => ({ id: `beat-level-${level}`, kind: 'level', level })),
 ];
 
 export const STICKER_IDS: readonly StickerId[] = STICKERS.map((sticker) => sticker.id);

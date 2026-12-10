@@ -64,7 +64,7 @@ test('finishing a lesson shows the new stickers, they are in the book after a re
   await expect(page.getByRole('heading', { name: 'Klistermärken', level: 1 })).toBeVisible();
   await expect(page.getByText(/Du har inga klistermärken än/)).toBeVisible();
   await expect(earnedPlaces(page)).toHaveCount(0);
-  await expect(emptyPlaces(page)).toHaveCount(11);
+  await expect(emptyPlaces(page)).toHaveCount(16);
   await expectNoAxeViolations(page);
 
   // The earning moment on the end screen of the lesson.
@@ -79,10 +79,10 @@ test('finishing a lesson shows the new stickers, they are in the book after a re
   // On to the book.
   await page.getByRole('link', { name: 'Visa klistermärkena' }).click();
   await expect(page).toHaveURL(/#\/stickers$/);
-  await expect(page.getByText('2 av 11 klistermärken')).toBeVisible();
+  await expect(page.getByText('2 av 16 klistermärken')).toBeVisible();
   await expect(earnedPlaces(page)).toHaveCount(2);
   await expect(earnedPlaces(page).first()).toContainText('Första lektionen');
-  await expect(emptyPlaces(page)).toHaveCount(9);
+  await expect(emptyPlaces(page)).toHaveCount(14);
   await expect(emptyPlaces(page).first()).toContainText('?');
   await expect(page.locator('body')).not.toContainText(/låst|saknas/i);
   await expectNoAxeViolations(page);
@@ -119,7 +119,7 @@ test('the book works for someone who has not chosen a player, and says how stick
   await expect(book(page)).toBeVisible();
   await expect(page.getByText('Välj vem som spelar, så sparas dina klistermärken.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Välj spelare' })).toBeVisible();
-  await expect(emptyPlaces(page)).toHaveCount(11);
+  await expect(emptyPlaces(page)).toHaveCount(16);
   await expectNoAxeViolations(page);
 });
 
@@ -160,6 +160,78 @@ test.describe('a game against the computer', () => {
     await page.goto('#/stickers');
     await expect(book(page)).toBeVisible();
     await expect(earnedPlaces(page)).toHaveCount(0);
+  });
+
+  // The child (Black) mates the computer (White) at once: the quickest win there is.
+  const WIN = '1. f3 e5 2. g4 Qh4#';
+
+  test('beating the mouse earns its sticker, told under the result and found in the book', async ({
+    page,
+  }) => {
+    await makePlayer(page, 'Astrid', 'katt', true);
+    await finishGame(page, { pgn: WIN, opponent: { level: 1, plays: 'white' } });
+    await expect(page.getByRole('heading', { name: 'Du vann mot Musen!' })).toBeVisible();
+    const moment = page.getByTestId('new-stickers');
+    await expect(moment).toContainText('Nytt klistermärke!');
+    await expect(moment).toContainText('Du slog Musen!');
+    await expectNoAxeViolations(page);
+
+    await page.goto('#/stickers');
+    await expect(page.getByText('2 av 16 klistermärken')).toBeVisible();
+    await expect(earnedPlaces(page)).toHaveCount(2);
+    await expect(earnedPlaces(page).nth(0)).toContainText('Första partiet');
+    await expect(earnedPlaces(page).nth(1)).toContainText('Du slog Musen!');
+    // The others are still just a question mark, never a word about missing or locked.
+    await expect(emptyPlaces(page)).toHaveCount(14);
+    await expect(page.locator('body')).not.toContainText(/låst|saknas/i);
+    await expectNoAxeViolations(page);
+  });
+
+  test('a loss gives nothing for the mouse, a win against another level gives that animal', async ({
+    page,
+  }) => {
+    await makePlayer(page, 'Astrid', 'katt', true);
+    // The child is White and is mated.
+    await finishGame(page, { pgn: WIN, opponent: { level: 1, plays: 'black' } });
+    await expect(page.getByTestId('new-stickers')).toContainText('Första partiet');
+    await expect(page.getByTestId('new-stickers')).not.toContainText('Du slog');
+    await finishGame(page, { pgn: WIN, opponent: { level: 5, plays: 'white' } });
+    await expect(page.getByTestId('new-stickers')).toContainText('Du slog Lejonet!');
+    await page.goto('#/stickers');
+    await expect(earnedPlaces(page)).toHaveCount(2);
+    await expect(page.getByText('Du slog Musen!')).toHaveCount(0);
+    await expect(page.getByText('Du slog Lejonet!')).toHaveCount(1);
+  });
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 360, height: 640 } });
+
+    test('the result with the new sticker and a full row of animals fit 360px', async ({
+      page,
+    }) => {
+      await makePlayer(page, 'Astrid', 'katt', true);
+      const fits = async () =>
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          'no sideways scrolling',
+        ).toBeLessThanOrEqual(360);
+      for (const level of [1, 2, 3, 4, 5]) {
+        await finishGame(page, { pgn: WIN, opponent: { level, plays: 'white' } });
+        await expect(page.getByTestId('new-stickers')).toContainText('Du slog');
+        await fits();
+        // The result is still there, and the next step is within reach of a thumb.
+        await expect(page.getByRole('heading', { level: 1 })).toContainText('Du vann mot');
+        const again = (await page.getByRole('button', { name: 'Spela igen' }).boundingBox())!;
+        expect(again.height).toBeGreaterThanOrEqual(48);
+        expect(again.x + again.width).toBeLessThanOrEqual(360);
+      }
+      await page.goto('#/stickers');
+      await expect(page.getByText('6 av 16 klistermärken')).toBeVisible();
+      await expect(earnedPlaces(page)).toHaveCount(6);
+      await expect(emptyPlaces(page)).toHaveCount(10);
+      await fits();
+      await expectNoAxeViolations(page);
+    });
   });
 });
 

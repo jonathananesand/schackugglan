@@ -11,7 +11,7 @@ const stage = (id: string, ...lessons: string[]): Stage => ({
 });
 
 describe('the list of stickers', () => {
-  it('has a sticker for each of the seven stages and the four specials', () => {
+  it('has a sticker for each of the seven stages, the four specials and the five animals', () => {
     expect([...STICKER_IDS]).toEqual([
       'stage-stage0',
       'stage-stage1',
@@ -24,12 +24,24 @@ describe('the list of stickers', () => {
       'first-three-stars',
       'first-game',
       'all-stars-stage',
+      'beat-level-1',
+      'beat-level-2',
+      'beat-level-3',
+      'beat-level-4',
+      'beat-level-5',
     ]);
+    expect(STICKERS).toHaveLength(16);
   });
 
-  it('says which are for a stage and which are special', () => {
+  it('says which are for a stage, which are special and which are for beating a level', () => {
     expect(STICKERS.filter((s) => s.kind === 'stage')).toHaveLength(7);
     expect(STICKERS.filter((s) => s.kind === 'special')).toHaveLength(4);
+    expect(STICKERS.filter((s) => s.kind === 'level')).toHaveLength(5);
+    expect(STICKERS.find((s) => s.id === 'beat-level-4')).toEqual({
+      id: 'beat-level-4',
+      kind: 'level',
+      level: 4,
+    });
     expect(STICKERS.find((s) => s.id === 'stage-stage3')).toEqual({
       id: 'stage-stage3',
       kind: 'stage',
@@ -85,6 +97,16 @@ describe('earned', () => {
     expect(earned(stages, {})).not.toContain('first-game');
     expect(earned(stages, {}, { finishedGame: false })).not.toContain('first-game');
     expect(earned(stages, {}, { finishedGame: true })).toEqual(['first-game']);
+  });
+
+  it('gives the sticker of each level that was beaten, and only those', () => {
+    expect(earned(stages, {}, { levelsBeaten: [] })).toEqual([]);
+    expect(earned(stages, {}, { levelsBeaten: [1] })).toEqual(['beat-level-1']);
+    expect(earned(stages, {}, { levelsBeaten: [5, 3] })).toEqual(['beat-level-3', 'beat-level-5']);
+    // Beating a higher level gives nothing for the lower ones.
+    expect(earned(stages, {}, { levelsBeaten: [5] })).not.toContain('beat-level-1');
+    // A level that does not exist gives nothing.
+    expect(earned(stages, {}, { levelsBeaten: [0, 6] })).toEqual([]);
   });
 
   it('gives nothing for a stage with no lessons yet, however much else is done', () => {

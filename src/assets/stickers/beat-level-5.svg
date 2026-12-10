@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" aria-hidden="true" focusable="false">
+  <circle cx="128" cy="134" r="120" fill="#1A2452" opacity="0.15"/>
+  <circle cx="128" cy="128" r="120" fill="#FFFFFF"/>
+  <circle cx="128" cy="128" r="108" fill="#22306B"/>
+  <g transform="translate(128 118) scale(0.88) translate(-128 -128)">
+  <circle cx="194" cy="128" r="27" fill="#FF8A1F"/><circle cx="185" cy="161" r="27" fill="#FF8A1F"/><circle cx="161" cy="185" r="27" fill="#FF8A1F"/><circle cx="128" cy="194" r="27" fill="#FF8A1F"/><circle cx="95" cy="185" r="27" fill="#FF8A1F"/><circle cx="71" cy="161" r="27" fill="#FF8A1F"/><circle cx="62" cy="128" r="27" fill="#FF8A1F"/><circle cx="71" cy="95" r="27" fill="#FF8A1F"/><circle cx="95" cy="71" r="27" fill="#FF8A1F"/><circle cx="128" cy="62" r="27" fill="#FF8A1F"/><circle cx="161" cy="71" r="27" fill="#FF8A1F"/><circle cx="185" cy="95" r="27" fill="#FF8A1F"/>
+  <circle cx="128" cy="128" r="70" fill="#FF8A1F"/>
+  <circle cx="84" cy="88" r="16" fill="#FFC53D"/><circle cx="172" cy="88" r="16" fill="#FFC53D"/>
+  <circle cx="128" cy="132" r="52" fill="#FFC53D"/>
+  <ellipse cx="128" cy="154" rx="27" ry="21" fill="#FFE9A8"/>
+  <path d="M116 142 h24 l-12 13 Z" fill="#22306B" stroke="#22306B" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M128 156 v7 M113 165 q7 8 15 -2 q8 10 15 2" fill="none" stroke="#22306B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="106" cy="122" r="7" fill="#22306B"/><circle cx="108.4" cy="119.4" r="2.52" fill="#FFFFFF"/>
+  <circle cx="150" cy="122" r="7" fill="#22306B"/><circle cx="152.4" cy="119.4" r="2.52" fill="#FFFFFF"/>
+  <circle cx="88" cy="146" r="7" fill="#FF9FB0"/><circle cx="168" cy="146" r="7" fill="#FF9FB0"/>
+  </g>
+  <circle cx="88" cy="216" r="7" fill="#FFC53D"/>
+  <circle cx="108" cy="216" r="7" fill="#FFC53D"/>
+  <circle cx="128" cy="216" r="7" fill="#FFC53D"/>
+  <circle cx="148" cy="216" r="7" fill="#FFC53D"/>
+  <circle cx="168" cy="216" r="7" fill="#FFC53D"/>
+</svg>
