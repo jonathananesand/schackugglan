@@ -10,6 +10,7 @@ import { useCoach } from '../coach/useCoach';
 import { useHints } from '../coach/useHints';
 import { Icon } from '../../components/Icon';
 import { Avatar } from '../profiles/Avatar';
+import { useAwardFirstGame } from '../stickers/useAwardFirstGame';
 import { activeProfile, useProfiles } from '../profiles/profiles-store';
 import { useLoadProfiles } from '../profiles/useLoadProfiles';
 import { Board, type BoardMarks } from './board/Board';
@@ -50,6 +51,8 @@ export function GameScreen() {
 
   const over = view.result.status !== 'ongoing';
   const ending = describeEnding(t, { view, plies: moves.length, opponent });
+  // A game against the computer that has ended earns the first-game sticker, whatever the result.
+  useAwardFirstGame(over && opponent !== null);
   const engineToMove = opponent !== null && opponent.plays === view.turn && !over;
 
   const resultBeside = useMediaQuery(SIDE_PANEL);

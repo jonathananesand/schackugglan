@@ -506,5 +506,26 @@
     "all-stars-stage": {
       "name": "All stars in a chapter"
     }
+  },
+  "stickerBook": {
+    "title": "Stickers",
+    "loading": "Getting your stickers",
+    "empty": "You have no stickers yet. Do a lesson or play a game and you get one!",
+    "count": "{{earned}} of {{total}} stickers",
+    "next": "A sticker to get",
+    "noProfile": {
+      "body": "Choose who is playing and your stickers are kept.",
+      "action": "Choose player"
+    },
+    "unsaved": "Your stickers cannot be saved right now. You can still carry on.",
+    "hub": {
+      "title": "Stickers",
+      "line": "See what you have got"
+    },
+    "earned": {
+      "title_one": "You got a sticker!",
+      "title_other": "You got {{count}} stickers!",
+      "see": "See the stickers"
+    }
   }
 }

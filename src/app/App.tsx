@@ -21,6 +21,10 @@ const ProgressPath = lazy(() =>
   import('../features/lessons/ProgressPath').then((m) => ({ default: m.ProgressPath })),
 );
 
+const StickerBook = lazy(() =>
+  import('../features/stickers/StickerBook').then((m) => ({ default: m.StickerBook })),
+);
+
 const ProfilePicker = lazy(() =>
   import('../features/profiles/ProfilePicker').then((m) => ({ default: m.ProfilePicker })),
 );
@@ -75,6 +79,14 @@ export function App() {
           element={
             <Suspense fallback={null}>
               <LessonScreen />
+            </Suspense>
+          }
+        />
+        <Route
+          path="stickers"
+          element={
+            <Suspense fallback={null}>
+              <StickerBook />
             </Suspense>
           }
         />

@@ -506,5 +506,26 @@
     "all-stars-stage": {
       "name": "Alla stjärnor i ett kapitel"
     }
+  },
+  "stickerBook": {
+    "title": "Klistermärken",
+    "loading": "Hämtar dina klistermärken",
+    "empty": "Du har inga klistermärken än. Gör en lektion eller spela ett parti, så får du ett!",
+    "count": "{{earned}} av {{total}} klistermärken",
+    "next": "Ett klistermärke att få",
+    "noProfile": {
+      "body": "Välj vem som spelar, så sparas dina klistermärken.",
+      "action": "Välj spelare"
+    },
+    "unsaved": "Dina klistermärken kan inte sparas just nu. Du kan ändå fortsätta.",
+    "hub": {
+      "title": "Klistermärken",
+      "line": "Se vad du har fått"
+    },
+    "earned": {
+      "title_one": "Du fick ett klistermärke!",
+      "title_other": "Du fick {{count}} klistermärken!",
+      "see": "Visa klistermärkena"
+    }
   }
 }
