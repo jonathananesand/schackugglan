@@ -471,5 +471,40 @@
         "p6": "Sätt matt i ett drag."
       }
     }
+  },
+  "stickers": {
+    "stage-stage0": {
+      "name": "Uppvärmning"
+    },
+    "stage-stage1": {
+      "name": "Skyddade pjäser"
+    },
+    "stage-stage2": {
+      "name": "Schack och matt"
+    },
+    "stage-stage3": {
+      "name": "Gaffeln"
+    },
+    "stage-stage4": {
+      "name": "Se framåt"
+    },
+    "stage-stage5": {
+      "name": "Bonden blir drottning"
+    },
+    "stage-stage6": {
+      "name": "Öppningen"
+    },
+    "first-lesson": {
+      "name": "Första lektionen"
+    },
+    "first-three-stars": {
+      "name": "Tre stjärnor"
+    },
+    "first-game": {
+      "name": "Första partiet"
+    },
+    "all-stars-stage": {
+      "name": "Alla stjärnor i ett kapitel"
+    }
   }
 }

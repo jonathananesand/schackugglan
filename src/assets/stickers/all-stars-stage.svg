@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" aria-hidden="true" focusable="false">
+  <circle cx="128" cy="134" r="120" fill="#1A2452" opacity="0.15"/>
+  <circle cx="128" cy="128" r="120" fill="#FFFFFF"/>
+  <circle cx="128" cy="128" r="108" fill="#33479E"/>
+  <path d="M88 100 C58 96 56 136 90 140" fill="none" stroke="#F4B225" stroke-width="12" stroke-linecap="round"/>
+  <path d="M168 100 C198 96 200 136 166 140" fill="none" stroke="#F4B225" stroke-width="12" stroke-linecap="round"/>
+  <path d="M86 80 L170 80 L170 118 C170 148 152 162 128 166 C104 162 86 148 86 118 Z" fill="#FFC53D"/>
+  <polygon transform="translate(128 114) rotate(0)" points="0,-24 7.1,-9.7 22.8,-7.4 11.4,3.7 14.1,19.4 0,12 -14.1,19.4 -11.4,3.7 -22.8,-7.4 -7.1,-9.7" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6.7" stroke-linejoin="round"/>
+  <rect x="116" y="162" width="24" height="24" fill="#F4B225"/>
+  <rect x="92" y="184" width="72" height="18" rx="9" fill="#FF8A1F"/>
+  <polygon transform="translate(58 62) rotate(-10)" points="0,-15 4.4,-6.1 14.3,-4.6 7.1,2.3 8.8,12.1 0,7.5 -8.8,12.1 -7.1,2.3 -14.3,-4.6 -4.4,-6.1" fill="#FFE9A8" stroke="#FFE9A8" stroke-width="4.2" stroke-linejoin="round"/>
+  <polygon transform="translate(198 60) rotate(10)" points="0,-15 4.4,-6.1 14.3,-4.6 7.1,2.3 8.8,12.1 0,7.5 -8.8,12.1 -7.1,2.3 -14.3,-4.6 -4.4,-6.1" fill="#FFE9A8" stroke="#FFE9A8" stroke-width="4.2" stroke-linejoin="round"/>
+  <polygon transform="translate(128 50) rotate(0)" points="0,-17 5,-6.9 16.2,-5.3 8.1,2.6 10,13.8 0,8.5 -10,13.8 -8.1,2.6 -16.2,-5.3 -5,-6.9" fill="#FFE9A8" stroke="#FFE9A8" stroke-width="4.8" stroke-linejoin="round"/>
+  <path transform="translate(54 170) scale(1)" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z" fill="#FFFFFF"/>
+  <path transform="translate(204 172) scale(1.1)" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10 Z" fill="#FFFFFF"/>
+</svg>

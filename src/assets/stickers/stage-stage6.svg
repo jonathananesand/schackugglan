@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" aria-hidden="true" focusable="false">
+  <rect x="8" y="14" width="240" height="240" rx="64" fill="#1A2452" opacity="0.15"/>
+  <rect x="8" y="8" width="240" height="240" rx="64" fill="#FFFFFF"/>
+  <rect x="20" y="20" width="216" height="216" rx="52" fill="#33479E"/>
+  <rect x="40" y="44" width="176" height="176" rx="14" fill="#FFFFFF"/>
+  <rect x="48" y="52" width="40" height="40" fill="#FFE9A8"/>
+  <rect x="88" y="52" width="40" height="40" fill="#5068CF"/>
+  <rect x="128" y="52" width="40" height="40" fill="#FFE9A8"/>
+  <rect x="168" y="52" width="40" height="40" fill="#5068CF"/>
+  <rect x="48" y="92" width="40" height="40" fill="#5068CF"/>
+  <rect x="88" y="92" width="40" height="40" fill="#FFC53D"/>
+  <rect x="128" y="92" width="40" height="40" fill="#F4B225"/>
+  <rect x="168" y="92" width="40" height="40" fill="#FFE9A8"/>
+  <rect x="48" y="132" width="40" height="40" fill="#FFE9A8"/>
+  <rect x="88" y="132" width="40" height="40" fill="#F4B225"/>
+  <rect x="128" y="132" width="40" height="40" fill="#FFC53D"/>
+  <rect x="168" y="132" width="40" height="40" fill="#5068CF"/>
+  <rect x="48" y="172" width="40" height="40" fill="#5068CF"/>
+  <rect x="88" y="172" width="40" height="40" fill="#FFE9A8"/>
+  <rect x="128" y="172" width="40" height="40" fill="#5068CF"/>
+  <rect x="168" y="172" width="40" height="40" fill="#FFE9A8"/>
+  <g transform="translate(148 114) rotate(0 0 42) scale(0.44)"><g fill="#22306B"><circle cx="0" cy="-24" r="15"/><rect x="-14" y="-10" width="28" height="9" rx="4.5"/><path d="M-11 -3 C-11 14 -17 22 -22 32 L22 32 C17 22 11 14 11 -3 Z"/><rect x="-30" y="30" width="60" height="12" rx="6"/></g></g>
+  <g transform="translate(108 154) scale(0.46)"><g fill="#22306B"><path d="M-24 32 C-24 8 -4 4 -2 -6 C-12 -4 -22 2 -32 -4 C-36 -10 -32 -18 -24 -26 L-20 -42 L-10 -34 C0 -40 14 -36 22 -24 C34 -8 36 14 28 32 Z"/><rect x="-30" y="30" width="60" height="12" rx="6"/></g></g>
+  <g transform="translate(188 194) scale(0.44)"><g fill="#22306B"><path d="M-24 -44 L-12 -44 L-12 -35 L-5 -35 L-5 -44 L5 -44 L5 -35 L12 -35 L12 -44 L24 -44 L24 -24 L15 -16 L15 20 L26 32 L-26 32 L-15 20 L-15 -16 L-24 -24 Z"/><rect x="-30" y="30" width="60" height="12" rx="6"/></g></g>
+</svg>
