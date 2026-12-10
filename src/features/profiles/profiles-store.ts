@@ -52,6 +52,11 @@ export interface ProfilesState {
    * a failure it tries again, which is what a retry button calls.
    */
   load: () => Promise<void>;
+  /**
+   * Reads the profiles and the remembered choice again, also when they are loaded already (a
+   * backup restore changes them under the store). The old list stays on screen while it reads.
+   */
+  reload: () => Promise<void>;
   /** Makes and stores a profile, and makes it the active one. Never rejects: failures are in the result. */
   create: (input: { name: string; animal: string }) => Promise<CreateResult>;
   /**
@@ -96,6 +101,28 @@ export function createProfilesStore({ open = () => openDb() }: ProfilesDeps = {}
     if (store.getState().activeId === id) store.getState().select(null);
   };
 
+  /** Reads the profiles and the remembered choice. Shows "loading" only when there is nothing to show yet. */
+  const read = () =>
+    (loading ??= (async () => {
+      if (store.getState().status !== 'ready') store.setState({ status: 'loading', error: null });
+      try {
+        const profiles = await listProfiles(await connect());
+        const remembered = loadActiveProfileId();
+        const activeId = profiles.some((p) => p.id === remembered) ? remembered : null;
+        if (activeId !== remembered) saveActiveProfileId(null);
+        store.setState({ status: 'ready', profiles, activeId, error: null });
+      } catch (error) {
+        const code = codeOf(error);
+        store.setState(
+          code === 'unavailable'
+            ? { status: 'unavailable', profiles: [], activeId: null }
+            : { status: 'error', error: code },
+        );
+      } finally {
+        loading = undefined;
+      }
+    })());
+
   const store = create<ProfilesState>((set, get) => ({
     status: 'idle',
     profiles: [],
@@ -103,28 +130,10 @@ export function createProfilesStore({ open = () => openDb() }: ProfilesDeps = {}
     error: null,
 
     load() {
-      if (get().status === 'ready') return Promise.resolve();
-      loading ??= (async () => {
-        set({ status: 'loading', error: null });
-        try {
-          const profiles = await listProfiles(await connect());
-          const remembered = loadActiveProfileId();
-          const activeId = profiles.some((p) => p.id === remembered) ? remembered : null;
-          if (activeId !== remembered) saveActiveProfileId(null);
-          set({ status: 'ready', profiles, activeId });
-        } catch (error) {
-          const code = codeOf(error);
-          set(
-            code === 'unavailable'
-              ? { status: 'unavailable', profiles: [], activeId: null }
-              : { status: 'error', error: code },
-          );
-        } finally {
-          loading = undefined;
-        }
-      })();
-      return loading;
+      return get().status === 'ready' ? Promise.resolve() : read();
     },
+
+    reload: () => read(),
 
     async create({ name, animal }) {
       const trimmed = name.trim();

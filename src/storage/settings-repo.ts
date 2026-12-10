@@ -12,7 +12,7 @@ interface Setting {
 /** The key of a setting that belongs to one profile. `deleteProfile` removes every key with this prefix. */
 export const profileSettingPrefix = (profileId: number) => `profile:${profileId}:`;
 
-const owlHelpsKey = (profileId: number) => `${profileSettingPrefix(profileId)}owlHelps`;
+export const owlHelpsKey = (profileId: number) => `${profileSettingPrefix(profileId)}owlHelps`;
 
 /** Whether "Ugglan hjälper mig" is on for this profile. Off when it was never set. */
 export function getOwlHelps(db: IDBDatabase, profileId: number): Promise<boolean> {

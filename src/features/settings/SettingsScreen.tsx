@@ -7,6 +7,7 @@ import { Card } from '../../components/Card';
 import { Frame } from '../profiles/Frame';
 import { activeProfile, useProfiles } from '../profiles/profiles-store';
 import { useLoadProfiles } from '../profiles/useLoadProfiles';
+import { BackupSection } from './BackupSection';
 import { ResetStarsSection } from './ResetStarsSection';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -68,7 +69,8 @@ function Reset() {
 }
 
 /**
- * `#/settings`: a plain screen for the language and for starting over with the stars. There is
+ * `#/settings`: a plain screen for the language, for starting over with the stars and for the
+ * backup (saving everything as a file, and getting it back). There is
  * no parent gate (a decision of 2026-12-10): what could do harm is behind the three second hold.
  */
 export function SettingsScreen() {
@@ -87,7 +89,9 @@ export function SettingsScreen() {
         <Section title={t('settings.reset.title')}>
           <Reset />
         </Section>
-        {/* Säkerhetskopia (T42): `<BackupSection />` goes here, as a `<Section>`. Empty until then. */}
+        <Section title={t('backup.title')}>
+          <BackupSection />
+        </Section>
       </div>
     </Frame>
   );

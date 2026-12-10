@@ -25,6 +25,12 @@ export interface ProgressState {
    */
   load: (profileId: number | null) => Promise<void>;
   /**
+   * Reads again what is in storage for the profile that is loaded, even if it is loaded already
+   * (a backup restore changes storage under the store). Does nothing if nothing was loaded.
+   * Never rejects.
+   */
+  reload: () => Promise<void>;
+  /**
    * Records a completed lesson for a profile. It counts at once; the returned promise is done when
    * it is saved (or has failed to: `unsaved`). Keeps the best stars. Never rejects. For nobody it
    * is only kept in memory.
@@ -101,6 +107,14 @@ export function createProgressStore({ open = () => openDb() }: ProgressDeps = {}
       })();
       loading = { profileId, promise };
       return promise;
+    },
+
+    reload() {
+      const { status, profileId } = get();
+      if (status === 'idle') return Promise.resolve();
+      // As if nothing was loaded: the read replaces what is shown, also what was only in memory.
+      set({ status: 'idle' });
+      return get().load(profileId);
     },
 
     async complete(profileId, lessonId, stars) {

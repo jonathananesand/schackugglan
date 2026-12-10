@@ -818,5 +818,56 @@
       },
       "unavailable": "Här sparas ingenting, så det finns inga stjärnor att ta bort."
     }
+  },
+  "backup": {
+    "title": "Säkerhetskopia",
+    "body": "Spara en kopia av alla spelare, stjärnor och klistermärken som en fil. Då finns de kvar om något går fel, eller om ni byter surfplatta. Ingenting skickas någonstans: filen hamnar bara på den här enheten.",
+    "count": {
+      "players_one": "{{count}} spelare",
+      "players_other": "{{count}} spelare",
+      "lessons_one": "{{count}} lektion",
+      "lessons_other": "{{count}} lektioner",
+      "stickers_one": "{{count}} klistermärke",
+      "stickers_other": "{{count}} klistermärken",
+      "summary": "{{players}}, {{lessons}}, {{stickers}}"
+    },
+    "export": {
+      "action": "Spara en kopia",
+      "busy": "Gör en kopia",
+      "done": "Klart! Kopian sparades som {{file}}. Titta bland hämtade filer.",
+      "empty": "Det finns inga spelare att spara än.",
+      "error": "Det gick inte att göra en kopia. Försök igen."
+    },
+    "import": {
+      "title": "Hämta tillbaka en kopia",
+      "body": "Välj en kopia som du har sparat. Först visas vad som finns i den. Ingenting ändras förrän du har bekräftat.",
+      "action": "Välj en kopia",
+      "file": "Fil med en kopia",
+      "reading": "Läser filen",
+      "found": "I filen finns {{summary}}.",
+      "players": "Spelare: {{names}}.",
+      "skipped_one": "{{count}} sak i filen känns inte igen av den här versionen och tas inte med.",
+      "skipped_other": "{{count}} saker i filen känns inte igen av den här versionen och tas inte med.",
+      "warning": "Allt som finns på den här enheten tas bort och byts mot innehållet i filen.",
+      "replace": "Ersätt allt med kopian",
+      "cancel": "Välj en annan fil"
+    },
+    "confirm": {
+      "title": "Ersätta allt med kopian?",
+      "body": "Alla spelare, stjärnor och klistermärken på den här enheten tas bort och byts mot de i filen ({{summary}}). Det går inte att ångra.",
+      "yes": "Ersätt allt",
+      "no": "Behåll",
+      "error": "Det gick inte att läsa in kopian. Ingenting har ändrats. Försök igen."
+    },
+    "done": "Klart! Kopian är tillbaka: {{summary}}.",
+    "problem": {
+      "tooBig": "Filen är för stor för att vara en kopia från Schackugglan. Ingenting har ändrats.",
+      "empty": "Filen är tom eller har inga spelare i sig. Ingenting har ändrats.",
+      "unreadable": "Det gick inte att läsa filen. Försök välja den igen. Ingenting har ändrats.",
+      "notJson": "Det här är inte en kopia från Schackugglan. Leta efter en fil som heter schackugglan-backup och slutar på .json. Ingenting har ändrats.",
+      "format": "Det här är inte en kopia från Schackugglan. Leta efter en fil som heter schackugglan-backup och slutar på .json. Ingenting har ändrats.",
+      "newer": "Kopian är gjord med en nyare version av Schackugglan. Uppdatera appen och försök igen. Ingenting har ändrats.",
+      "invalid": "Filen är skadad eller ofullständig, så den kan inte läsas in. Ingenting har ändrats."
+    }
   }
 }

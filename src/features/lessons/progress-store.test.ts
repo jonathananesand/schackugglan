@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openDb, StorageError } from '../../storage/db';
-import { listProgress } from '../../storage/progress-repo';
+import { deleteProgressFor, listProgress, saveLessonProgress } from '../../storage/progress-repo';
 import { createProgressStore } from './progress-store';
 
 let factory: IDBFactory;
@@ -230,5 +230,27 @@ describe('the progress store', () => {
       expect(store.getState().unsaved).toBe(false);
       expect(store.getState().done).toEqual({});
     });
+  });
+});
+
+describe('reload', () => {
+  it('reads again what is in storage, also when another page or a restore changed it', async () => {
+    const store = createProgressStore({ open });
+    await store.getState().complete(1, 'a', 2);
+    await deleteProgressFor(await open(), 1);
+    await saveLessonProgress(await open(), 1, 'c', 1);
+    expect(store.getState().done).toEqual({ a: { stars: 2 } });
+    await store.getState().reload();
+    expect(store.getState()).toMatchObject({
+      status: 'ready',
+      done: { c: { stars: 1 } },
+      unsaved: false,
+    });
+  });
+
+  it('does nothing before anything was loaded', async () => {
+    const store = createProgressStore({ open });
+    await store.getState().reload();
+    expect(store.getState().status).toBe('idle');
   });
 });
