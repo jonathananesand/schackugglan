@@ -218,8 +218,15 @@ test('a second tab reloads after a restore, and the tab that restored does not',
 
   // Neither page is reloaded unless the marker disappears.
   const mark = (p: Page) => p.evaluate(() => ((window as unknown as { tab: string }).tab = 'old'));
+  // A reload that lands in the middle of the check destroys the page's context and makes the
+  // evaluate throw: that is the page reloading, so it counts as the marker being gone.
   const marked = (p: Page) =>
-    p.evaluate(() => (window as unknown as { tab?: string }).tab === 'old');
+    p
+      .evaluate(() => (window as unknown as { tab?: string }).tab === 'old')
+      .catch((error: unknown) => {
+        if (String(error).includes('Execution context was destroyed')) return false;
+        throw error;
+      });
   await mark(other);
 
   // A file with another child under the id Astrid has here.
