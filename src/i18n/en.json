@@ -792,10 +792,6 @@
   "settings": {
     "title": "Settings",
     "loading": "Loading the settings",
-    "hub": {
-      "title": "Settings",
-      "line": "Language and stars"
-    },
     "language": {
       "title": "Language",
       "body": "Choose the language Schackugglan speaks."

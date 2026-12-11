@@ -159,9 +159,10 @@ test('without storage the child is told, and can still play', async ({ page }) =
 });
 
 test('English', async ({ page }) => {
-  await page.goto('#/');
+  await page.goto('#/settings');
   await page.getByRole('button', { name: 'Språk: Svenska' }).click();
   await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await page.goto('#/');
   await chip(page, 'Who is playing?').click();
   await page.getByLabel('What is your name?').fill('Astrid');
   await page.getByRole('radio', { name: 'cat', exact: true }).click();

@@ -135,7 +135,7 @@ Use the icons on controls that already exist. Mapping:
 | `vand-bradet.svg` | Vänd brädet (flip board) |
 | `tips.svg` | Tips / ledtråd (hint) |
 | `ljud.svg`, `ljud-av.svg` | Sound on / sound off |
-| `installningar.svg` | Inställningar (settings) |
+| `installningar.svg` | Inställningar (settings). Not used on the start screen: there a gear (`src/assets/brand/icons/kugghjul.svg`, drawn in the same style) is the cog link top right, chosen on purpose over the sliders |
 | `hem.svg` | Hem / start |
 | `tillbaka.svg` | Tillbaka (icon-only back button on the play screen) |
 | `stang.svg` | Stäng (the X in the top-right corner of every dialog) |

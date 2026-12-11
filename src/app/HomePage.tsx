@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cx } from '../components/cx';
 import { Icon, type IconName } from '../components/Icon';
+import { ICON_BUTTON_CLASS } from '../components/iconButtonClass';
 import { Owl } from '../components/Owl';
 import { ProfileChip } from '../features/profiles/ProfileChip';
 import { FEATURES, type Features } from './features';
-import { LanguageMenu } from './LanguageMenu';
 
 interface HubCardProps {
   to: string;
@@ -57,6 +57,7 @@ function HubCard({ to, icon, title, line, primary }: HubCardProps) {
 /**
  * The start screen: the owl and the name, then a card for each area of the app. Sunny and loud
  * on purpose (chosen by the kids at B2). Areas that are not built yet are left out, not greyed.
+ * The settings are a cog in the top right, not a card: they are for the grown-ups.
  */
 export function HomePage({ features = FEATURES }: { features?: Features }) {
   const { t } = useTranslation();
@@ -65,9 +66,13 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
       <div className="absolute top-2 left-3 z-10 sm:top-4 sm:left-6">
         <ProfileChip />
       </div>
-      <div className="absolute top-2 right-3 z-10 sm:top-4 sm:right-6">
-        <LanguageMenu />
-      </div>
+      {features.settings && (
+        <div className="absolute top-2 right-3 z-10 sm:top-4 sm:right-6">
+          <Link to="/settings" aria-label={t('settings.title')} className={ICON_BUTTON_CLASS}>
+            <Icon name="kugghjul" className="size-7" />
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-col items-center gap-3 text-center lg:flex-row lg:gap-14 lg:text-left short:flex-row short:gap-6 short:text-left">
         <Owl mood="glad" className="size-[150px] sm:size-[180px] lg:size-[220px] short:size-24" />
@@ -109,14 +114,6 @@ export function HomePage({ features = FEATURES }: { features?: Features }) {
             icon="pussel"
             title={t('hub.puzzles.title')}
             line={t('hub.puzzles.line')}
-          />
-        )}
-        {features.settings && (
-          <HubCard
-            to="/settings"
-            icon="penna"
-            title={t('settings.hub.title')}
-            line={t('settings.hub.line')}
           />
         )}
       </nav>
