@@ -408,7 +408,11 @@ describe('removing a player', () => {
       { timeout: 9000 },
     );
     await user.click(within(dialog).getByRole('button', { name: 'Ta bort' }));
-    expect(await screen.findByLabelText('Vad heter du?')).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1, name: 'Ny spelare' })).toBeVisible();
+    // Wait for the new form first: until then the edit form of the removed player is still
+    // there, with the same label, and it is about to be replaced.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ny spelare' })).toBeVisible();
+    const name = screen.getByLabelText('Vad heter du?');
+    expect(name).toBeVisible();
+    expect(name).toHaveValue('');
   }, 15_000);
 });
